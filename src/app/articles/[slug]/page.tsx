@@ -1,70 +1,75 @@
-import React, { Suspense } from "react";
+import React from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { connection } from "next/server";
 import { ArrowLeft, ArrowRight, BookOpen, Clock, Calendar } from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
 import { ReadingProgress } from "@/components/ReadingProgress";
 import { ShareButtons } from "@/components/ShareButtons";
 import { ArticleCard } from "@/components/ArticleCard";
-import { PageSkeleton } from "@/components/PageSkeleton";
 import { getCategoryLabel } from "@/lib/constants";
 import { formatArabicDate, toArabicDigits } from "@/lib/format";
 import {
-  getAdjacentPublications,
-  getBookById,
-  getPublicationBySlug,
-  getRelatedPublications,
-  getScholarProfile,
-} from "@/lib/queries";
+  MOCK_BOOKS,
+  MOCK_PROFILE,
+  MOCK_PUBLICATIONS,
+} from "@/lib/mock-data";
+
+export function generateStaticParams() {
+  return MOCK_PUBLICATIONS.map((p) => ({ slug: p.slug }));
+}
 
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
-  await connection();
   const { slug } = await params;
-  const article = await getPublicationBySlug(slug);
+  const decoded = decodeURIComponent(slug);
+  const article = MOCK_PUBLICATIONS.find((p) => p.slug === decoded);
   if (!article) {
     return { title: "مقال غير موجود" };
   }
   return {
     title: article.title,
     description: article.excerpt,
-    openGraph: {
-      title: article.title,
-      description: article.excerpt,
-      type: "article",
-      images: article.coverImage ? [article.coverImage] : undefined,
-    },
   };
 }
 
-async function ArticleDetailContent({
+export default async function ArticlePage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  await connection();
   const { slug } = await params;
-  const article = await getPublicationBySlug(slug);
-  if (!article) {
+  const decoded = decodeURIComponent(slug);
+  const sorted = [...MOCK_PUBLICATIONS].sort((a, b) =>
+    b.publishedAt.localeCompare(a.publishedAt)
+  );
+  const idx = sorted.findIndex((p) => p.slug === decoded);
+  if (idx === -1) {
     notFound();
   }
 
-  const profile = await getScholarProfile();
-  const { prev, next } = await getAdjacentPublications(article.publishedAt, article.id);
-  const related = await getRelatedPublications(article.category, article.id, 3);
-  const linkedBook = article.bookId ? await getBookById(article.bookId) : null;
+  const article = sorted[idx];
+  const next = idx > 0 ? sorted[idx - 1] : null;
+  const prev = idx < sorted.length - 1 ? sorted[idx + 1] : null;
+  const related = sorted
+    .filter((p) => p.id !== article.id)
+    .sort((a, b) =>
+      a.category === article.category && b.category !== article.category ? -1 : 0
+    )
+    .slice(0, 3);
+  const linkedBook = article.bookId
+    ? MOCK_BOOKS.find((b) => b.id === article.bookId) ?? null
+    : null;
 
   return (
     <>
       <ReadingProgress />
-      <PublicShell profile={profile}>
+      <PublicShell profile={MOCK_PROFILE}>
         <article className="space-y-8 animate-editorial">
-          {/* Wide Hero Cover Container (TURUQ Reading Style) */}
+          {/* Wide Hero Cover Container */}
           <div className="rounded-2xl border border-[#D9C9B5] bg-[#FBF3EA] p-3 sm:p-5">
             <div className="overflow-hidden rounded-xl border border-[#D9C9B5]/80 aspect-[16/9] sm:aspect-[21/10] bg-[#F1E5D6]">
               <img
@@ -75,23 +80,22 @@ async function ArticleDetailContent({
             </div>
           </div>
 
-          {/* 2-Column Reading Spread: Author & Tools Sidebar + Naskh Reading Body */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-start">
             {/* Sidebar (Start / Right in RTL) */}
             <aside className="lg:col-span-3 space-y-5 lg:sticky lg:top-20 order-2 lg:order-1">
               <div className="rounded-2xl border border-[#D9C9B5] bg-[#FBF3EA] p-5 text-center space-y-3.5">
                 <img
-                  src={profile.portraitUrl}
-                  alt={article.authorName}
+                  src="/images/essay-qalam.jpg"
+                  alt="شارة الإرشاد الأدبية"
                   className="w-16 h-16 rounded-full object-cover mx-auto border border-[#D9C9B5]"
                 />
                 <div>
-                  <span className="text-[11px] text-[#6A5F55]">بقلم</span>
+                  <span className="text-[11px] text-[#6A5F55]">تحرير</span>
                   <h2 className="text-base font-bold text-[#24211E] mt-0.5">
                     {article.authorName}
                   </h2>
                   <p className="text-xs text-[#6A5F55] mt-1 line-clamp-2">
-                    {profile.title}
+                    أرشيف الإرشاد — مادة عرض نموذجية
                   </p>
                 </div>
 
@@ -99,7 +103,7 @@ async function ArticleDetailContent({
                   href="/about"
                   className="block w-full py-2 rounded-xl border border-[#D9C9B5] bg-[#F8EBDD] text-xs font-bold text-[#24211E] hover:border-[#B51F28] hover:text-[#B51F28] transition-colors"
                 >
-                  السيرة العلمية
+                  عن الإرشاد
                 </Link>
 
                 <div className="pt-2 border-t border-[#D9C9B5]">
@@ -150,7 +154,6 @@ async function ArticleDetailContent({
             {/* Main Article Column */}
             <div className="lg:col-span-9 order-1 lg:order-2">
               <div className="rounded-2xl border border-[#D9C9B5] bg-[#FBF3EA] p-5 sm:p-9 lg:p-12">
-                {/* Article Header Metadata */}
                 <header className="space-y-4 pb-6 mb-7 border-b border-[#D9C9B5]">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <Link
@@ -176,20 +179,17 @@ async function ArticleDetailContent({
                     {article.title}
                   </h1>
 
-                  {/* TURUQ-style Framed Lead Excerpt Box */}
                   <div className="rounded-xl border border-[#D9C9B5] bg-[#F8EBDD] p-4 sm:p-5 text-base sm:text-lg text-[#24211E] leading-[1.9] font-reading">
                     {article.excerpt}
                   </div>
                 </header>
 
-                {/* Article Rich HTML Content in Noto Naskh Arabic */}
                 <div
                   className="editorial-prose max-w-[70ch] mx-auto"
                   dangerouslySetInnerHTML={{ __html: article.contentHtml }}
                 />
               </div>
 
-              {/* Previous / Next Article Navigation */}
               {(prev || next) && (
                 <nav
                   aria-label="المقال السابق والتالي"
@@ -231,7 +231,6 @@ async function ArticleDetailContent({
             </div>
           </div>
 
-          {/* Related Publications */}
           {related.length > 0 && (
             <section className="rounded-2xl border border-[#D9C9B5] bg-[#FBF3EA] p-5 sm:p-7">
               <div className="flex items-center justify-between pb-4 mb-5 border-b border-[#D9C9B5]">
@@ -256,17 +255,5 @@ async function ArticleDetailContent({
         </article>
       </PublicShell>
     </>
-  );
-}
-
-export default function ArticlePage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  return (
-    <Suspense fallback={<PageSkeleton />}>
-      <ArticleDetailContent params={params} />
-    </Suspense>
   );
 }

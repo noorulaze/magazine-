@@ -1,33 +1,26 @@
-import React, { Suspense } from "react";
+import React from "react";
 import Link from "next/link";
-import { connection } from "next/server";
 import { ArrowLeft } from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
 import { HeroSlider } from "@/components/HeroSlider";
 import { ArticleCard } from "@/components/ArticleCard";
 import { HomeArchiveSection } from "@/components/HomeArchiveSection";
 import { NewsletterCard } from "@/components/NewsletterCard";
-import { PageSkeleton } from "@/components/PageSkeleton";
 import { getCategoryLabel } from "@/lib/constants";
 import { formatArabicDate } from "@/lib/format";
 import {
-  getBooks,
-  getFeaturedPublications,
-  getHeroPublications,
-  getLatestPublications,
-  getScholarProfile,
-  queryPublications,
-} from "@/lib/queries";
+  MOCK_BOOKS,
+  MOCK_PROFILE,
+  MOCK_PUBLICATIONS,
+} from "@/lib/mock-data";
 
-async function HomeContent() {
-  await connection();
-
-  const profile = await getScholarProfile();
-  const heroItems = await getHeroPublications(5);
-  const featuredItems = await getFeaturedPublications(4);
-  const latestItems = await getLatestPublications(4);
-  const archiveItems = (await queryPublications({ page: 1, pageSize: 12 })).items;
-  const books = await getBooks({ limit: 3 });
+export default function HomePage() {
+  const profile = MOCK_PROFILE;
+  const heroItems = MOCK_PUBLICATIONS.filter((p) => p.heroFeatured).slice(0, 5);
+  const featuredItems = MOCK_PUBLICATIONS.filter((p) => p.featured).slice(0, 4);
+  const latestItems = MOCK_PUBLICATIONS.slice(0, 4);
+  const archiveItems = MOCK_PUBLICATIONS;
+  const books = MOCK_BOOKS.slice(0, 3);
 
   const leadLatest = latestItems[0];
   const sideLatest = latestItems.slice(1, 4);
@@ -35,7 +28,7 @@ async function HomeContent() {
   return (
     <PublicShell profile={profile}>
       <div className="space-y-8 sm:space-y-10 animate-editorial">
-        {/* Editorial Masthead & Scholarly Introduction */}
+        {/* Editorial Masthead & Literary Introduction */}
         <section className="rounded-2xl border border-[#D9C9B5] bg-[#FBF3EA] px-5 py-5 sm:px-8 sm:py-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
             <div className="flex items-center gap-4">
@@ -44,8 +37,8 @@ async function HomeContent() {
                 className="shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border border-[#D9C9B5] bg-[#F1E5D6]"
               >
                 <img
-                  src={profile.portraitUrl}
-                  alt={profile.name}
+                  src="/images/essay-qalam.jpg"
+                  alt="الإرشاد — القلم والقرطاس"
                   className="w-full h-full object-cover"
                 />
               </Link>
@@ -55,20 +48,22 @@ async function HomeContent() {
                     أرشيف الإرشاد الأدبي والفكري
                   </span>
                   <span className="text-xs text-[#6A5F55]">•</span>
-                  <span className="text-xs text-[#6A5F55]">{profile.name}</span>
+                  <span className="text-xs text-[#6A5F55]">
+                    نماذج عرض تحريرية للواجهة
+                  </span>
                 </div>
                 <p className="text-sm sm:text-base text-[#24211E] font-reading leading-relaxed max-w-2xl">
-                  {profile.tagline} — مساحةٌ معرفية تحفظ المقالات والبحوث والقصائد والمؤلفات في صياغةٍ تحريرية رصينة.
+                  {profile.tagline} — مساحةٌ معرفية تحفظ المقالات والبحوث والقصائد والمؤلفات في صياغةٍ طباعية رصينة.
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2.5 shrink-0">
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
               <Link
                 href="/about"
                 className="px-4 py-2 rounded-xl border border-[#D9C9B5] bg-[#F8EBDD] text-xs font-bold text-[#24211E] hover:border-[#B51F28] hover:text-[#B51F28] transition-colors"
               >
-                السيرة العلمية
+                عن الإرشاد
               </Link>
               <Link
                 href="/archive"
@@ -91,8 +86,8 @@ async function HomeContent() {
               مقالات وكتابات مختارة
             </h2>
             <Link
-              href="/archive?featured=1"
-              aria-label="عرض جميع المختارات"
+              href="/articles"
+              aria-label="عرض جميع المقالات"
               className="inline-flex items-center gap-1.5 text-sm font-bold text-[#B51F28] hover:underline"
             >
               <span>المزيد</span>
@@ -120,56 +115,50 @@ async function HomeContent() {
                 والكتب المؤرشفة
               </h2>
               <p className="text-sm text-[#6A5F55] leading-relaxed">
-                مجموعة الأعمال المطبوعة والدراسات المنهجية مع بطاقات التعريف وفهارس الأبواب والمقالات المرتبطة بكل كتاب.
+                مجموعة أعمال تمثيلية مع بطاقات التعريف وفهارس الأبواب والمقالات المرتبطة بكل كتاب.
               </p>
               <div className="pt-2">
                 <Link
                   href="/books"
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#B51F28] text-[#F8EBDD] text-sm font-bold hover:bg-[#96171F] transition-colors"
                 >
-                  <span>عرض الكتب</span>
+                  <span>عرض مكتبة الكتب</span>
                   <ArrowLeft className="w-4 h-4" />
                 </Link>
               </div>
             </div>
 
             <div className="lg:col-span-7 flex items-center justify-center">
-              {books.length === 0 ? (
-                <div className="w-full py-12 text-center rounded-xl border border-dashed border-[#D9C9B5] bg-[#F8EBDD]/60 text-sm text-[#6A5F55]">
-                  لا توجد كتب مضافة بعد. يمكن إضافتها من لوحة الإدارة.
-                </div>
-              ) : (
-                <div className="flex items-end justify-center gap-2.5 sm:gap-5 py-2 w-full">
-                  {books.map((book, idx) => {
-                    const isCenter = books.length === 3 ? idx === 1 : idx === 0;
-                    return (
-                      <Link
-                        key={book.id}
-                        href={`/books/${book.slug}`}
-                        title={book.title}
-                        className={`group block rounded-xl overflow-hidden border border-[#D9C9B5] bg-[#F8EBDD] transition-transform duration-300 hover:-translate-y-2 ${
-                          isCenter
-                            ? "w-32 sm:w-48 z-10 shadow-[0_18px_35px_rgba(36,33,30,0.18)]"
-                            : "w-24 sm:w-40 opacity-95 shadow-[0_10px_22px_rgba(36,33,30,0.12)]"
-                        }`}
-                      >
-                        <div className="aspect-[3/4] relative">
-                          <img
-                            src={book.coverImage}
-                            alt={book.title}
-                            className="w-full h-full object-cover"
-                          />
-                          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#181512]/90 via-[#181512]/55 to-transparent p-2.5 pt-8">
-                            <p className="text-[11px] sm:text-xs font-bold text-[#F8EBDD] line-clamp-2 font-reading leading-snug">
-                              {book.title}
-                            </p>
-                          </div>
+              <div className="flex items-end justify-center gap-2.5 sm:gap-5 py-2 w-full">
+                {books.map((book, idx) => {
+                  const isCenter = books.length === 3 ? idx === 1 : idx === 0;
+                  return (
+                    <Link
+                      key={book.id}
+                      href={`/books/${book.slug}`}
+                      title={book.title}
+                      className={`group block rounded-xl overflow-hidden border border-[#D9C9B5] bg-[#F8EBDD] transition-transform duration-300 hover:-translate-y-2 ${
+                        isCenter
+                          ? "w-32 sm:w-48 z-10 shadow-[0_18px_35px_rgba(36,33,30,0.18)]"
+                          : "w-24 sm:w-40 opacity-95 shadow-[0_10px_22px_rgba(36,33,30,0.12)]"
+                      }`}
+                    >
+                      <div className="aspect-[3/4] relative">
+                        <img
+                          src={book.coverImage}
+                          alt={book.title}
+                          className="w-full h-full object-cover"
+                        />
+                        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#181512]/90 via-[#181512]/55 to-transparent p-2.5 pt-8">
+                          <p className="text-[11px] sm:text-xs font-bold text-[#F8EBDD] line-clamp-2 font-reading leading-snug">
+                            {book.title}
+                          </p>
                         </div>
-                      </Link>
-                    );
-                  })}
-                </div>
-              )}
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </section>
@@ -191,7 +180,6 @@ async function HomeContent() {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              {/* Primary Latest Card */}
               <article className="lg:col-span-7 group rounded-xl border border-[#D9C9B5] bg-[#F8EBDD]/65 p-4 sm:p-5 flex flex-col justify-between gap-4 hover:border-[#B51F28]/65 transition-colors">
                 <div className="space-y-4">
                   <Link
@@ -232,7 +220,6 @@ async function HomeContent() {
                 </div>
               </article>
 
-              {/* Stacked Compact Cards */}
               <div className="lg:col-span-5 flex flex-col gap-4 justify-between">
                 {sideLatest.map((item) => (
                   <Link
@@ -271,18 +258,20 @@ async function HomeContent() {
         {/* 5. Interactive Literary Archive Timeline */}
         <HomeArchiveSection items={archiveItems} />
 
-        {/* 6. About Usthad (TURUQ About Spread + Dark Spotlight Card) */}
+        {/* 6. About AL IRSHAD Spread (Literary Objects Only, No Human Photos) */}
         <section className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div className="lg:col-span-5 rounded-2xl border border-[#D9C9B5] bg-[#FBF3EA] p-6 sm:p-7 flex flex-col justify-between gap-5">
               <div className="flex items-center gap-4">
                 <img
-                  src={profile.portraitUrl}
-                  alt={profile.name}
+                  src="/images/cover-heritage.jpg"
+                  alt="رواق المعرفة والمكتبة"
                   className="w-20 h-24 rounded-xl object-cover border border-[#D9C9B5]"
                 />
                 <div>
-                  <span className="text-xs font-bold text-[#B51F28]">عن الأستاذ</span>
+                  <span className="text-xs font-bold text-[#B51F28]">
+                    عن منصة الإرشاد
+                  </span>
                   <h2 className="text-xl sm:text-2xl font-bold text-[#24211E] mt-1 font-reading">
                     {profile.name}
                   </h2>
@@ -295,12 +284,12 @@ async function HomeContent() {
               </blockquote>
 
               <div className="pt-2 border-t border-[#D9C9B5] flex items-center justify-between text-xs">
-                <span className="text-[#6A5F55]">النشاط العلمي والأدبي</span>
+                <span className="text-[#6A5F55]">الرؤية والمسيرة</span>
                 <Link
                   href="/about"
                   className="font-bold text-[#B51F28] inline-flex items-center gap-1 hover:underline"
                 >
-                  <span>السيرة الكاملة</span>
+                  <span>قراءة المزيد</span>
                   <ArrowLeft className="w-3.5 h-3.5" />
                 </Link>
               </div>
@@ -337,7 +326,6 @@ async function HomeContent() {
             </div>
           </div>
 
-          {/* Dark Spotlight Card inspired by TURUQ About */}
           <div className="rounded-2xl bg-[#181512] text-[#F8EBDD] p-6 sm:p-10">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div className="space-y-2.5 max-w-2xl">
@@ -350,10 +338,10 @@ async function HomeContent() {
               </div>
               <div className="flex flex-wrap items-center gap-3 shrink-0">
                 <Link
-                  href="/archive"
+                  href="/poetry"
                   className="px-5 py-2.5 rounded-full bg-[#F8EBDD] text-[#181512] text-xs sm:text-sm font-bold hover:bg-[#B51F28] hover:text-[#F8EBDD] transition-colors inline-flex items-center gap-2"
                 >
-                  <span>استكشف المقالات</span>
+                  <span>ديوان الشعر</span>
                   <ArrowLeft className="w-4 h-4" />
                 </Link>
                 <Link
@@ -371,13 +359,5 @@ async function HomeContent() {
         <NewsletterCard />
       </div>
     </PublicShell>
-  );
-}
-
-export default function HomePage() {
-  return (
-    <Suspense fallback={<PageSkeleton />}>
-      <HomeContent />
-    </Suspense>
   );
 }

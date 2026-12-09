@@ -35,7 +35,7 @@ export function SiteFooter({ profile }: { profile: ScholarProfile }) {
 
           <nav
             aria-label="روابط التذييل"
-            className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-medium"
+            className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium"
           >
             <Link href="/" className="hover:text-[#B51F28] transition-colors">
               الرئيسية
@@ -43,11 +43,17 @@ export function SiteFooter({ profile }: { profile: ScholarProfile }) {
             <Link href="/archive" className="hover:text-[#B51F28] transition-colors">
               الأرشيف
             </Link>
+            <Link href="/articles" className="hover:text-[#B51F28] transition-colors">
+              المقالات
+            </Link>
             <Link href="/books" className="hover:text-[#B51F28] transition-colors">
               الكتب
             </Link>
             <Link href="/research" className="hover:text-[#B51F28] transition-colors">
               البحوث
+            </Link>
+            <Link href="/poetry" className="hover:text-[#B51F28] transition-colors">
+              الشعر
             </Link>
             <Link href="/about" className="hover:text-[#B51F28] transition-colors">
               من نحن
@@ -55,7 +61,7 @@ export function SiteFooter({ profile }: { profile: ScholarProfile }) {
           </nav>
 
           {socials.length > 0 && (
-            <div className="flex flex-wrap items-center gap-3 text-xs font-medium">
+            <div className="flex flex-wrap items-center gap-2.5 text-xs font-medium">
               {socials.map((s) => (
                 <a
                   key={s.label}
@@ -72,23 +78,17 @@ export function SiteFooter({ profile }: { profile: ScholarProfile }) {
         </div>
 
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#6A5F55]">
-          <p>© ٢٠٢٦ الإرشاد — جميع الحقوق محفوظة للأرشيف الأدبي والعلمي</p>
-          <div className="flex items-center gap-4">
-            <Link
-              href="/admin"
-              className="hover:text-[#B51F28] transition-colors"
-            >
-              لوحة الإدارة
-            </Link>
-            <button
-              type="button"
-              onClick={scrollToTop}
-              aria-label="العودة إلى الأعلى"
-              className="w-9 h-9 rounded-full bg-[#B51F28] text-[#F8EBDD] flex items-center justify-center hover:bg-[#96171F] transition-colors shadow-sm"
-            >
-              <ArrowUp className="w-4 h-4" />
-            </button>
-          </div>
+          <p>
+            © ٢٠٢٦ الإرشاد — جميع الحقوق محفوظة • نصوص العرض الحالية نماذج تحريرية قابلة للتعديل
+          </p>
+          <button
+            type="button"
+            onClick={scrollToTop}
+            aria-label="العودة إلى الأعلى"
+            className="w-9 h-9 rounded-full bg-[#B51F28] text-[#F8EBDD] flex items-center justify-center hover:bg-[#96171F] transition-colors shadow-sm"
+          >
+            <ArrowUp className="w-4 h-4" />
+          </button>
         </div>
       </div>
     </footer>

@@ -6,33 +6,14 @@ import { Mail, ArrowLeft, CheckCircle2 } from "lucide-react";
 export function NewsletterCard() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
-  const [message, setMessage] = useState("");
+  const [submitted, setSubmitted] = useState(false);
 
-  async function handleSubmit(e: React.FormEvent) {
+  function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setStatus("loading");
-    setMessage("");
-    try {
-      const res = await fetch("/api/subscribe", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setStatus("error");
-        setMessage(data.error || "تعذر إتمام الاشتراك.");
-        return;
-      }
-      setStatus("success");
-      setMessage(data.message || "تم الاشتراك بنجاح.");
-      setName("");
-      setEmail("");
-    } catch {
-      setStatus("error");
-      setMessage("حدث خطأ في الاتصال.");
-    }
+    if (!name.trim() || !email.includes("@")) return;
+    setSubmitted(true);
+    setName("");
+    setEmail("");
   }
 
   return (
@@ -59,7 +40,10 @@ export function NewsletterCard() {
               type="text"
               required
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {
+                setName(e.target.value);
+                if (submitted) setSubmitted(false);
+              }}
               placeholder="الاسم الكامل"
               className="w-full rounded-xl border border-[#D9C9B5] bg-[#F8EBDD] px-4 py-3 text-sm text-[#24211E] placeholder:text-[#8E8174] focus:outline-none focus:border-[#B51F28]"
             />
@@ -67,28 +51,26 @@ export function NewsletterCard() {
               type="email"
               required
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (submitted) setSubmitted(false);
+              }}
               placeholder="البريد الإلكتروني"
               className="w-full rounded-xl border border-[#D9C9B5] bg-[#F8EBDD] px-4 py-3 text-sm text-[#24211E] placeholder:text-[#8E8174] focus:outline-none focus:border-[#B51F28]"
             />
           </div>
           <button
             type="submit"
-            disabled={status === "loading"}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#24211E] text-[#F8EBDD] text-sm font-bold hover:bg-[#B51F28] transition-colors disabled:opacity-60"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#24211E] text-[#F8EBDD] text-sm font-bold hover:bg-[#B51F28] transition-colors"
           >
-            <span>{status === "loading" ? "جاري التسجيل..." : "اشترك الآن"}</span>
+            <span>اشترك الآن</span>
             <ArrowLeft className="w-4 h-4" />
           </button>
 
-          {message && (
-            <div
-              className={`flex items-center gap-2 text-xs font-medium pt-1 ${
-                status === "success" ? "text-emerald-800" : "text-[#B51F28]"
-              }`}
-            >
-              {status === "success" && <CheckCircle2 className="w-4 h-4 shrink-0" />}
-              <span>{message}</span>
+          {submitted && (
+            <div className="flex items-center gap-2 text-xs font-medium pt-1 text-emerald-800">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <span>تم تسجيل طلب الاشتراك بنجاح (معاينة الواجهة الأمامية).</span>
             </div>
           )}
         </form>

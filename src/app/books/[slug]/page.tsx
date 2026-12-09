@@ -1,65 +1,61 @@
-import React, { Suspense } from "react";
+import React from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { connection } from "next/server";
 import { ArrowLeft, ArrowRight, BookOpen, Calendar, FileText, Layers } from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
 import { ArticleCard } from "@/components/ArticleCard";
 import { ShareButtons } from "@/components/ShareButtons";
-import { PageSkeleton } from "@/components/PageSkeleton";
 import {
-  getBookBySlug,
-  getRelatedArticlesForBook,
-  getScholarProfile,
-} from "@/lib/queries";
+  MOCK_BOOKS,
+  MOCK_PROFILE,
+  MOCK_PUBLICATIONS,
+} from "@/lib/mock-data";
+
+export function generateStaticParams() {
+  return MOCK_BOOKS.map((b) => ({ slug: b.slug }));
+}
 
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
-  await connection();
   const { slug } = await params;
-  const book = await getBookBySlug(slug);
+  const decoded = decodeURIComponent(slug);
+  const book = MOCK_BOOKS.find((b) => b.slug === decoded);
   if (!book) return { title: "كتاب غير موجود" };
   return {
     title: book.title,
     description: book.shortDescription,
-    openGraph: {
-      title: book.title,
-      description: book.shortDescription,
-      images: book.coverImage ? [book.coverImage] : undefined,
-    },
   };
 }
 
-async function BookDetailContent({
+export default async function BookPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  await connection();
   const { slug } = await params;
-  const book = await getBookBySlug(slug);
+  const decoded = decodeURIComponent(slug);
+  const book = MOCK_BOOKS.find((b) => b.slug === decoded);
   if (!book) {
     notFound();
   }
 
-  const profile = await getScholarProfile();
-  const relatedArticles = await getRelatedArticlesForBook(book.id);
+  const relatedArticles = MOCK_PUBLICATIONS.filter((p) => p.bookId === book.id);
 
   const infoRows = [
-    { label: "المؤلف", value: book.author },
-    { label: "سنة الإصدار", value: book.publicationYear },
+    { label: "الصفة / المؤلف", value: book.author },
+    { label: "سنة العرض", value: book.publicationYear },
     { label: "جهة النشر", value: book.publisher },
     { label: "عدد الصفحات", value: book.pagesCount },
     { label: "الطبعة", value: book.edition },
-    { label: "الترقيم", value: book.isbn },
+    { label: "ملاحظة التوثيق", value: book.isbn },
   ].filter((r) => Boolean(r.value));
 
   return (
-    <PublicShell profile={profile}>
+    <PublicShell profile={MOCK_PROFILE}>
       <div className="space-y-8 animate-editorial">
         <div className="flex items-center justify-between">
           <Link
@@ -67,14 +63,12 @@ async function BookDetailContent({
             className="inline-flex items-center gap-1.5 text-xs font-bold text-[#6A5F55] hover:text-[#B51F28] transition-colors"
           >
             <ArrowRight className="w-3.5 h-3.5" />
-            <span>العودة إلى قائمة الكتب</span>
+            <span>العودة إلى مكتبة الكتب</span>
           </Link>
         </div>
 
-        {/* Hero Book Presentation */}
         <section className="rounded-2xl border border-[#D9C9B5] bg-[#FBF3EA] p-6 sm:p-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            {/* Cover */}
             <div className="lg:col-span-4 space-y-4">
               <div className="overflow-hidden rounded-2xl border border-[#D9C9B5] bg-[#F1E5D6] aspect-[3/4] shadow-[0_18px_40px_rgba(36,33,30,0.14)]">
                 <img
@@ -87,12 +81,11 @@ async function BookDetailContent({
               <ShareButtons title={book.title} />
             </div>
 
-            {/* Book Details */}
             <div className="lg:col-span-8 space-y-6">
               <div className="space-y-3 pb-5 border-b border-[#D9C9B5]">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded border border-[#D9C9B5] bg-[#F8EBDD] text-xs font-bold text-[#B51F28]">
                   <BookOpen className="w-3.5 h-3.5" />
-                  <span>بطاقة كتاب</span>
+                  <span>بطاقة كتاب — نموذج عرض</span>
                 </span>
 
                 <h1 className="text-2xl sm:text-4xl font-extrabold text-[#B51F28] leading-snug font-reading">
@@ -100,7 +93,7 @@ async function BookDetailContent({
                 </h1>
 
                 <p className="text-sm sm:text-base font-bold text-[#24211E]">
-                  تأليف: {book.author}
+                  {book.author}
                 </p>
               </div>
 
@@ -118,11 +111,10 @@ async function BookDetailContent({
                 </p>
               </div>
 
-              {/* Publication Information Grid */}
               <div className="space-y-3 pt-4 border-t border-[#D9C9B5]">
                 <h2 className="text-lg font-bold text-[#24211E] flex items-center gap-2">
                   <Calendar className="w-4 h-4 text-[#B51F28]" />
-                  <span>معلومات النشر</span>
+                  <span>بيانات الإصدار التمثيلية</span>
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {infoRows.map((row) => (
@@ -141,12 +133,11 @@ async function BookDetailContent({
                 </div>
               </div>
 
-              {/* Table of Contents */}
               {book.toc.length > 0 && (
                 <div className="space-y-3 pt-4 border-t border-[#D9C9B5]">
                   <h2 className="text-lg font-bold text-[#24211E] flex items-center gap-2">
                     <Layers className="w-4 h-4 text-[#B51F28]" />
-                    <span>محتويات الكتاب</span>
+                    <span>فهرس الفصول النموذجي</span>
                   </h2>
                   <ul className="space-y-2">
                     {book.toc.map((chapter, idx) => (
@@ -164,7 +155,6 @@ async function BookDetailContent({
           </div>
         </section>
 
-        {/* Related Articles Linked to this Book */}
         <section className="rounded-2xl border border-[#D9C9B5] bg-[#FBF3EA] p-5 sm:p-7">
           <div className="flex items-center justify-between pb-4 mb-5 border-b border-[#D9C9B5]">
             <h2 className="text-xl font-bold text-[#24211E]">
@@ -193,17 +183,5 @@ async function BookDetailContent({
         </section>
       </div>
     </PublicShell>
-  );
-}
-
-export default function BookPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  return (
-    <Suspense fallback={<PageSkeleton />}>
-      <BookDetailContent params={params} />
-    </Suspense>
   );
 }
