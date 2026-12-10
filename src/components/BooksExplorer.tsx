@@ -29,14 +29,14 @@ export function BooksExplorer({ books }: { books: Book[] }) {
 
   return (
     <div className="space-y-6">
-      <div className="py-3.5 border-y border-[#E3D8C9] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        <div className="flex-1 flex items-center gap-2.5 rounded-lg border border-[#E3D8C9] bg-[#FFFFFF] px-3.5 py-2 focus-within:border-[#76232C]">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div className="flex-1 flex items-center gap-2.5 rounded-full border border-[#D5BE94] bg-[#FFFDF9] px-4 py-2.5 shadow-sm focus-within:border-[#76232C]">
           <Search className="w-4 h-4 text-[#76232C] shrink-0" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="ابحث في عناوين الكتب أو الموضوعات..."
+            placeholder="ابحث في الكتب أو الموضوعات..."
             className="w-full bg-transparent text-sm text-[#282421] placeholder:text-[#77716A] focus:outline-none"
           />
           {query && (
@@ -57,10 +57,10 @@ export function BooksExplorer({ books }: { books: Book[] }) {
           <button
             type="button"
             onClick={() => setSort("newest")}
-            className={`min-h-[38px] px-3 rounded-lg border font-medium ${
+            className={`min-h-[38px] px-3.5 rounded-full border font-bold transition-colors ${
               sort === "newest"
-                ? "bg-[#282421] border-[#282421] text-[#FAF6EF]"
-                : "bg-[#FAF6EF] border-[#E3D8C9]"
+                ? "bg-[#244C3B] border-[#244C3B] text-[#FAF6EF]"
+                : "bg-[#FFFDF9] border-[#E3D8C9]"
             }`}
           >
             الأحدث
@@ -68,10 +68,10 @@ export function BooksExplorer({ books }: { books: Book[] }) {
           <button
             type="button"
             onClick={() => setSort("oldest")}
-            className={`min-h-[38px] px-3 rounded-lg border font-medium ${
+            className={`min-h-[38px] px-3.5 rounded-full border font-bold transition-colors ${
               sort === "oldest"
-                ? "bg-[#282421] border-[#282421] text-[#FAF6EF]"
-                : "bg-[#FAF6EF] border-[#E3D8C9]"
+                ? "bg-[#244C3B] border-[#244C3B] text-[#FAF6EF]"
+                : "bg-[#FFFDF9] border-[#E3D8C9]"
             }`}
           >
             الأقدم
@@ -80,7 +80,7 @@ export function BooksExplorer({ books }: { books: Book[] }) {
       </div>
 
       {filtered.length === 0 ? (
-        <div className="py-12 border-y border-dashed border-[#E3D8C9] text-center space-y-2">
+        <div className="py-12 rounded-xl border border-dashed border-[#D5BE94] bg-[#EFE2D1]/40 text-center space-y-2">
           <p className="text-sm font-bold text-[#282421]">
             لا توجد كتب مطابقة لعبارة البحث «{query}»
           </p>
@@ -94,8 +94,8 @@ export function BooksExplorer({ books }: { books: Book[] }) {
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {filtered.map((book) => (
-            <BookCard key={book.id} book={book} />
+          {filtered.map((book, idx) => (
+            <BookCard key={book.id} book={book} index={idx} />
           ))}
         </div>
       )}

@@ -1,0 +1,115 @@
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
+
+export function ScrollReveal({
+  children,
+  className = "",
+  delayMs = 0,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  delayMs?: number;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      const raf = requestAnimationFrame(() => setVisible(true));
+      return () => cancelAnimationFrame(raf);
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -30px 0px" }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      style={{ transitionDelay: `${delayMs}ms` }}
+      className={`transition-all duration-700 ease-out motion-reduce:transition-none ${
+        visible
+          ? "opacity-100 translate-y-0"
+          : "opacity-0 translate-y-4 motion-reduce:opacity-100 motion-reduce:translate-y-0"
+      } ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
+
+export function EditorialDivider({ title }: { title: string }) {
+  return (
+    <div className="flex items-center gap-4 my-1">
+      <span className="h-px flex-1 bg-gradient-to-l from-[#B89554]/60 to-transparent" />
+      <div className="inline-flex items-center gap-2 text-sm sm:text-base font-bold text-[#76232C]">
+        <span className="text-[#B89554] text-xs" aria-hidden="true">
+          ✦
+        </span>
+        <span>{title}</span>
+        <span className="text-[#B89554] text-xs" aria-hidden="true">
+          ✦
+        </span>
+      </div>
+      <span className="h-px flex-1 bg-gradient-to-r from-[#B89554]/60 to-transparent" />
+    </div>
+  );
+}
+
+export function BotanicalCorner({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 80 80"
+      fill="none"
+      className={`pointer-events-none select-none ${className}`}
+    >
+      <path
+        d="M10 70 C24 48, 42 32, 68 12"
+        stroke="#B89554"
+        strokeWidth="1.2"
+        strokeOpacity="0.65"
+      />
+      <path
+        d="M28 50 C20 40, 22 28, 34 26 C36 36, 34 44, 28 50 Z"
+        fill="#B89554"
+        fillOpacity="0.22"
+        stroke="#B89554"
+        strokeWidth="0.9"
+        strokeOpacity="0.55"
+      />
+      <path
+        d="M46 34 C56 36, 66 28, 62 18 C52 20, 48 26, 46 34 Z"
+        fill="#244C3B"
+        fillOpacity="0.16"
+        stroke="#244C3B"
+        strokeWidth="0.9"
+        strokeOpacity="0.45"
+      />
+      <path
+        d="M18 60 C10 56, 8 44, 18 42 C22 48, 22 54, 18 60 Z"
+        fill="#B96848"
+        fillOpacity="0.2"
+        stroke="#B96848"
+        strokeWidth="0.8"
+        strokeOpacity="0.45"
+      />
+    </svg>
+  );
+}

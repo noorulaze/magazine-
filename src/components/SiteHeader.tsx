@@ -44,7 +44,7 @@ export function SiteHeader() {
     };
   }, [searchQuery]);
 
-  // Strictly 4 primary navigation destinations
+  // 4 primary navigation destinations
   const navLinks = [
     { href: "/", label: "الرئيسية" },
     { href: "/archive", label: "الأرشيف" },
@@ -57,12 +57,13 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-[#E3D8C9] bg-[#FAF6EF]/95 backdrop-blur-md">
-      <div className="max-w-[1140px] mx-auto px-4 sm:px-6 relative">
+      <div className="h-[3px] w-full bg-gradient-to-l from-[#76232C] via-[#B89554] to-[#244C3B]" />
+      <div className="max-w-[1160px] mx-auto px-4 sm:px-6 relative">
         <nav
           aria-label="التنقل الرئيسي"
           className="h-16 flex items-center justify-between gap-4"
         >
-          {/* Start side (Right in RTL): Brand + Mobile Menu Button */}
+          {/* Start side (Right in RTL): Compact Logo + Mobile Toggle */}
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -72,7 +73,7 @@ export function SiteHeader() {
               }}
               aria-label={menuOpen ? "إغلاق القائمة" : "فتح القائمة"}
               aria-expanded={menuOpen}
-              className="md:hidden w-11 h-11 -mr-2 rounded-lg flex items-center justify-center text-[#282421] hover:bg-[#F1E7D9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#76232C] transition-colors"
+              className="md:hidden w-11 h-11 -mr-2 rounded-lg flex items-center justify-center text-[#282421] hover:bg-[#EFE2D1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#76232C] transition-colors"
             >
               {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -83,13 +84,16 @@ export function SiteHeader() {
                 setMenuOpen(false);
                 setSearchOpen(false);
               }}
-              className="text-2xl sm:text-[28px] font-extrabold tracking-tight text-[#76232C] hover:opacity-85 transition-opacity font-reading"
+              className="group flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#76232C] rounded"
             >
-              الإرشاد
+              <span className="w-2.5 h-2.5 rounded-full bg-[#B89554] ring-4 ring-[#76232C]/15 group-hover:scale-110 transition-transform" />
+              <span className="text-2xl sm:text-[26px] font-extrabold tracking-tight text-[#76232C] font-reading">
+                الإرشاد
+              </span>
             </Link>
           </div>
 
-          {/* Center: 4 Primary Navigation Links (Desktop) */}
+          {/* Center: 4 Primary Navigation Links with Animated Underlines */}
           <div className="hidden md:flex items-center gap-7 text-sm">
             {navLinks.map((item) => {
               const active =
@@ -100,19 +104,24 @@ export function SiteHeader() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`py-2 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#76232C] rounded ${
+                  className={`relative py-2 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#76232C] rounded group ${
                     active
-                      ? "text-[#76232C] font-bold border-b-2 border-[#76232C]"
+                      ? "text-[#76232C] font-bold"
                       : "text-[#282421] font-medium hover:text-[#76232C]"
                   }`}
                 >
-                  {item.label}
+                  <span>{item.label}</span>
+                  <span
+                    className={`absolute bottom-0 right-0 h-[2px] bg-[#76232C] transition-all duration-300 ${
+                      active ? "w-full" : "w-0 group-hover:w-full"
+                    }`}
+                  />
                 </Link>
               );
             })}
           </div>
 
-          {/* End side (Left in RTL): Accessible Search Button */}
+          {/* End side (Left in RTL): Visible Search Trigger */}
           <button
             type="button"
             onClick={() => {
@@ -121,10 +130,10 @@ export function SiteHeader() {
             }}
             aria-label="بحث في الأرشيف والمكتبة"
             aria-expanded={searchOpen}
-            className={`min-h-[40px] px-3.5 rounded-lg border flex items-center gap-2 text-xs sm:text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#76232C] ${
+            className={`min-h-[40px] px-3.5 rounded-full border flex items-center gap-2 text-xs sm:text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#76232C] ${
               searchOpen
-                ? "bg-[#76232C] border-[#76232C] text-[#FAF6EF]"
-                : "border-[#E3D8C9] bg-[#F1E7D9]/60 text-[#282421] hover:border-[#76232C] hover:text-[#76232C]"
+                ? "bg-[#76232C] border-[#76232C] text-[#FAF6EF] shadow-sm"
+                : "border-[#D5BE94] bg-[#EFE2D1]/70 text-[#282421] hover:border-[#76232C] hover:bg-[#76232C] hover:text-[#FAF6EF]"
             }`}
           >
             <Search className="w-4 h-4 shrink-0" />
@@ -132,9 +141,9 @@ export function SiteHeader() {
           </button>
         </nav>
 
-        {/* Compact Mobile Navigation Drawer */}
+        {/* Animated Mobile Navigation Drawer */}
         {menuOpen && (
-          <div className="md:hidden border-t border-[#E3D8C9] py-4 space-y-4 animate-editorial">
+          <div className="md:hidden border-t border-[#E3D8C9] py-4 space-y-4 animate-dropdown">
             <div className="grid grid-cols-2 gap-2">
               {navLinks.map((l) => {
                 const active =
@@ -149,7 +158,7 @@ export function SiteHeader() {
                     className={`min-h-[44px] px-4 rounded-lg border flex items-center justify-between text-sm font-bold transition-colors ${
                       active
                         ? "bg-[#76232C] border-[#76232C] text-[#FAF6EF]"
-                        : "bg-[#F1E7D9]/55 border-[#E3D8C9] text-[#282421]"
+                        : "bg-[#EFE2D1]/60 border-[#E3D8C9] text-[#282421] hover:border-[#76232C]"
                     }`}
                   >
                     <span>{l.label}</span>
@@ -161,7 +170,7 @@ export function SiteHeader() {
 
             <div className="pt-3 border-t border-[#E3D8C9]">
               <p className="text-xs text-[#77716A] mb-2 font-medium">
-                تصفح أقسام الأرشيف:
+                أقسام الأرشيف:
               </p>
               <div className="flex flex-wrap gap-2">
                 {CATEGORIES.map((cat) => (
@@ -169,7 +178,7 @@ export function SiteHeader() {
                     key={cat.slug}
                     href={getCategoryTargetHref(cat.slug)}
                     onClick={() => setMenuOpen(false)}
-                    className="px-3 py-1.5 rounded-md border border-[#E3D8C9] bg-[#FAF6EF] text-xs font-medium text-[#282421] hover:border-[#76232C]"
+                    className="px-3 py-1.5 rounded-full border border-[#E3D8C9] bg-[#FFFDF9] text-xs font-medium text-[#244C3B] hover:border-[#244C3B] transition-colors"
                   >
                     {cat.label}
                   </Link>
@@ -179,10 +188,10 @@ export function SiteHeader() {
           </div>
         )}
 
-        {/* Accessible Search Panel */}
+        {/* Animated Search Modal / Dropdown */}
         {searchOpen && (
-          <div className="border-t border-[#E3D8C9] py-4 sm:py-5 animate-editorial">
-            <div className="flex items-center gap-3 border border-[#E3D8C9] bg-[#FFFFFF] rounded-lg px-4 py-2.5 focus-within:border-[#76232C] focus-within:ring-1 focus-within:ring-[#76232C]">
+          <div className="border-t border-[#E3D8C9] py-4 sm:py-5 animate-dropdown">
+            <div className="flex items-center gap-3 border border-[#D5BE94] bg-[#FFFDF9] rounded-xl px-4 py-2.5 focus-within:border-[#76232C] focus-within:ring-2 focus-within:ring-[#76232C]/20">
               <Search className="w-4 h-4 text-[#76232C] shrink-0" />
               <input
                 type="search"
@@ -196,7 +205,7 @@ export function SiteHeader() {
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
-                  className="text-xs font-medium text-[#77716A] hover:text-[#76232C] px-2 py-1"
+                  className="text-xs font-bold text-[#77716A] hover:text-[#76232C] px-2 py-1"
                 >
                   مسح
                 </button>
@@ -220,7 +229,7 @@ export function SiteHeader() {
                       key={c.slug}
                       href={getCategoryTargetHref(c.slug)}
                       onClick={() => setSearchOpen(false)}
-                      className="px-3 py-1.5 rounded-md border border-[#E3D8C9] bg-[#F1E7D9]/50 text-[#282421] hover:border-[#76232C] hover:text-[#76232C] transition-colors"
+                      className="px-3 py-1.5 rounded-full border border-[#E3D8C9] bg-[#EFE2D1]/55 text-[#282421] hover:border-[#76232C] hover:bg-[#76232C] hover:text-[#FAF6EF] transition-colors"
                     >
                       {c.label}
                     </Link>
@@ -243,13 +252,15 @@ export function SiteHeader() {
                       key={`pub-${pub.id}`}
                       href={`/articles/${pub.slug}`}
                       onClick={() => setSearchOpen(false)}
-                      className="flex items-start gap-3 p-3 rounded-lg border border-[#E3D8C9] bg-[#FFFFFF] hover:border-[#76232C] transition-colors"
+                      className="flex items-start gap-3 p-3 rounded-xl border border-[#E3D8C9] bg-[#FFFDF9] hover:border-[#76232C] transition-colors"
                     >
                       <FileText className="w-4 h-4 text-[#76232C] mt-1 shrink-0" />
                       <div className="min-w-0">
-                        <span className="text-[11px] text-[#77716A]">
+                        <span className="text-[11px] font-bold text-[#244C3B]">
                           {getCategoryLabel(pub.category)} •{" "}
-                          {formatArabicDate(pub.publishedAt)}
+                          <span className="font-normal text-[#77716A]">
+                            {formatArabicDate(pub.publishedAt)}
+                          </span>
                         </span>
                         <h4 className="text-sm font-bold text-[#282421] line-clamp-1">
                           {pub.title}
@@ -265,11 +276,11 @@ export function SiteHeader() {
                       key={`book-${book.id}`}
                       href={`/books/${book.slug}`}
                       onClick={() => setSearchOpen(false)}
-                      className="flex items-start gap-3 p-3 rounded-lg border border-[#E3D8C9] bg-[#FFFFFF] hover:border-[#76232C] transition-colors"
+                      className="flex items-start gap-3 p-3 rounded-xl border border-[#E3D8C9] bg-[#FFFDF9] hover:border-[#244C3B] transition-colors"
                     >
-                      <BookOpen className="w-4 h-4 text-[#76232C] mt-1 shrink-0" />
+                      <BookOpen className="w-4 h-4 text-[#244C3B] mt-1 shrink-0" />
                       <div className="min-w-0">
-                        <span className="text-[11px] text-[#77716A]">
+                        <span className="text-[11px] font-bold text-[#B89554]">
                           المؤلفات • {book.publicationYear}
                         </span>
                         <h4 className="text-sm font-bold text-[#282421] line-clamp-1">

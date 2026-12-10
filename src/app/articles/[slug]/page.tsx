@@ -7,6 +7,7 @@ import { PublicShell } from "@/components/PublicShell";
 import { ReadingProgress } from "@/components/ReadingProgress";
 import { ShareButtons } from "@/components/ShareButtons";
 import { ArticleCard } from "@/components/ArticleCard";
+import { BotanicalCorner } from "@/components/EditorialDecor";
 import { getCategoryLabel } from "@/lib/constants";
 import { formatArabicDate, toArabicDigits } from "@/lib/format";
 import {
@@ -84,7 +85,7 @@ export default async function ArticlePage({
             <ChevronLeft className="w-3.5 h-3.5 shrink-0" />
             <Link
               href={`/archive?category=${article.category}`}
-              className="hover:text-[#76232C] transition-colors font-medium text-[#76232C]"
+              className="hover:text-[#76232C] transition-colors font-bold text-[#244C3B]"
             >
               {getCategoryLabel(article.category)}
             </Link>
@@ -92,37 +93,39 @@ export default async function ArticlePage({
             <span className="text-[#282421] line-clamp-1">{article.title}</span>
           </nav>
 
-          {/* Article Header + Wide Cover */}
-          <header className="space-y-5 max-w-[820px] mx-auto">
+          {/* Atmospheric Editorial Article Header */}
+          <header className="relative overflow-hidden rounded-2xl border border-[#D5BE94]/70 bg-gradient-to-bl from-[#FAF6EF] via-[#EFE2D1]/45 to-[#FAF6EF] p-5 sm:p-8 max-w-[900px] mx-auto space-y-5">
+            <BotanicalCorner className="hidden sm:block w-16 h-16 absolute -top-1 -left-1 rotate-90 opacity-65" />
+
             <div className="flex flex-wrap items-center justify-between gap-3">
               <Link
                 href={`/archive?category=${article.category}`}
-                className="inline-block px-3 py-1 rounded bg-[#76232C] text-[#FAF6EF] text-xs font-bold"
+                className="inline-block px-3 py-1 rounded-full bg-[#76232C] text-[#FAF6EF] text-xs font-bold"
               >
                 {getCategoryLabel(article.category)}
               </Link>
 
               <div className="flex flex-wrap items-center gap-4 text-xs text-[#77716A]">
                 <span className="inline-flex items-center gap-1.5">
-                  <Calendar className="w-3.5 h-3.5" />
+                  <Calendar className="w-3.5 h-3.5 text-[#B89554]" />
                   {formatArabicDate(article.publishedAt)}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5" />
+                  <Clock className="w-3.5 h-3.5 text-[#244C3B]" />
                   {toArabicDigits(article.readingMinutes)} دقائق للقراءة
                 </span>
               </div>
             </div>
 
-            <h1 className="text-2xl sm:text-4xl lg:text-[42px] font-extrabold text-[#282421] leading-[1.38] font-reading">
+            <h1 className="text-2xl sm:text-4xl font-extrabold text-[#76232C] leading-[1.38] font-reading">
               {article.title}
             </h1>
 
-            <p className="text-base sm:text-lg text-[#77716A] leading-[1.9] font-reading border-r-2 border-[#76232C] pr-4">
+            <p className="text-base sm:text-lg text-[#282421]/85 leading-[1.9] font-reading border-r-2 border-[#B89554] pr-4">
               {article.excerpt}
             </p>
 
-            <div className="overflow-hidden rounded-lg border border-[#E3D8C9] aspect-[16/9] bg-[#F1E7D9]">
+            <div className="overflow-hidden rounded-xl border border-[#E3D8C9] aspect-[16/9] bg-[#EFE2D1]">
               <img
                 src={article.coverImage}
                 alt={article.title}
@@ -131,7 +134,7 @@ export default async function ArticlePage({
             </div>
           </header>
 
-          {/* 2-Column Reading Layout: Tools Sidebar + Reading Body */}
+          {/* 2-Column Reading Spread: Sidebar + Reading Column */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start pt-2">
             <aside className="lg:col-span-3 space-y-5 lg:sticky lg:top-24 order-2 lg:order-1 pt-4 lg:pt-0 border-t lg:border-t-0 lg:border-l border-[#E3D8C9] lg:pl-6">
               <div className="space-y-3 pb-4 border-b border-[#E3D8C9]">
@@ -139,7 +142,7 @@ export default async function ArticlePage({
                   <img
                     src="/images/essay-qalam.jpg"
                     alt="الإرشاد"
-                    className="w-11 h-11 rounded-lg object-cover border border-[#E3D8C9] shrink-0"
+                    className="w-11 h-11 rounded-lg object-cover border border-[#D5BE94] shrink-0"
                   />
                   <div>
                     <span className="text-[11px] text-[#77716A]">تحرير</span>
@@ -154,13 +157,15 @@ export default async function ArticlePage({
 
               {article.tags.length > 0 && (
                 <div className="space-y-2 pb-4 border-b border-[#E3D8C9]">
-                  <h3 className="text-xs font-bold text-[#77716A]">الكلمات المفتاحية</h3>
+                  <h3 className="text-xs font-bold text-[#244C3B]">
+                    الكلمات المفتاحية
+                  </h3>
                   <div className="flex flex-wrap gap-1.5">
                     {article.tags.map((tag) => (
                       <Link
                         key={tag}
                         href={`/archive?q=${encodeURIComponent(tag)}`}
-                        className="px-2.5 py-1 rounded border border-[#E3D8C9] bg-[#F1E7D9]/50 text-[11px] text-[#282421] hover:border-[#76232C] hover:text-[#76232C] transition-colors"
+                        className="px-2.5 py-1 rounded-full border border-[#E3D8C9] bg-[#EFE2D1]/45 text-[11px] text-[#282421] hover:border-[#76232C] hover:text-[#76232C] transition-colors"
                       >
                         {tag}
                       </Link>
@@ -172,7 +177,7 @@ export default async function ArticlePage({
               {linkedBook && (
                 <Link
                   href={`/books/${linkedBook.slug}`}
-                  className="block p-3.5 rounded-lg border border-[#E3D8C9] bg-[#F1E7D9]/45 hover:border-[#76232C] transition-colors space-y-2"
+                  className="block p-3.5 rounded-xl border border-[#D5BE94] bg-[#EFE2D1]/45 hover:border-[#76232C] transition-colors space-y-2"
                 >
                   <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#76232C]">
                     <BookOpen className="w-3.5 h-3.5" />
@@ -206,7 +211,6 @@ export default async function ArticlePage({
                 dangerouslySetInnerHTML={{ __html: article.contentHtml }}
               />
 
-              {/* Previous / Next Navigation */}
               {(prev || next) && (
                 <nav
                   aria-label="المقال السابق والتالي"
@@ -215,9 +219,9 @@ export default async function ArticlePage({
                   {next ? (
                     <Link
                       href={`/articles/${next.slug}`}
-                      className="group p-4 rounded-lg border border-[#E3D8C9] bg-[#F1E7D9]/35 hover:border-[#76232C] transition-colors flex flex-col justify-between gap-1.5"
+                      className="group p-4 rounded-xl border border-[#E3D8C9] bg-[#FFFDF9] hover:border-[#76232C] transition-colors flex flex-col justify-between gap-1.5"
                     >
-                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#77716A]">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#244C3B]">
                         <ArrowRight className="w-3.5 h-3.5" />
                         <span>المادة التالية</span>
                       </span>
@@ -232,9 +236,9 @@ export default async function ArticlePage({
                   {prev && (
                     <Link
                       href={`/articles/${prev.slug}`}
-                      className="group p-4 rounded-lg border border-[#E3D8C9] bg-[#F1E7D9]/35 hover:border-[#76232C] transition-colors flex flex-col justify-between gap-1.5 text-left"
+                      className="group p-4 rounded-xl border border-[#E3D8C9] bg-[#FFFDF9] hover:border-[#76232C] transition-colors flex flex-col justify-between gap-1.5 text-left"
                     >
-                      <span className="inline-flex items-center justify-end gap-1.5 text-xs font-bold text-[#77716A]">
+                      <span className="inline-flex items-center justify-end gap-1.5 text-xs font-bold text-[#244C3B]">
                         <span>المادة السابقة</span>
                         <ArrowLeft className="w-3.5 h-3.5" />
                       </span>
@@ -248,12 +252,11 @@ export default async function ArticlePage({
             </div>
           </div>
 
-          {/* Related Articles */}
           {related.length > 0 && (
             <section className="pt-8 border-t border-[#E3D8C9] space-y-5">
               <div className="flex items-center justify-between">
                 <h2 className="text-xl font-bold text-[#282421]">
-                  مواد ذات صلة
+                  مقالات مشابهة
                 </h2>
                 <Link
                   href="/archive"

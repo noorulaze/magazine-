@@ -1,26 +1,29 @@
 @import "tailwindcss";
 
 :root {
+  --primary: #76232C;
+  --primary-deep: #5C1820;
+  --secondary: #244C3B;
+  --accent: #B89554;
+  --terracotta: #B96848;
   --bg-canvas: #FAF6EF;
-  --bg-surface: #FFFFFF;
-  --bg-secondary: #F1E7D9;
+  --bg-sand: #EFE2D1;
+  --bg-surface: #FFFDF9;
   --text-primary: #282421;
   --text-muted: #77716A;
-  --accent: #76232C;
-  --accent-hover: #5C1A21;
   --border: #E3D8C9;
-  --border-strong: #CFC1AE;
-  --ink-dark: #1E1A17;
+  --border-gold: #D5BE94;
 }
 
 @theme inline {
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
+  --color-terracotta: var(--terracotta);
   --color-canvas: var(--bg-canvas);
-  --color-surface: var(--bg-surface);
-  --color-secondary: var(--bg-secondary);
+  --color-sand: var(--bg-sand);
   --color-ink: var(--text-primary);
   --color-muted: var(--text-muted);
-  --color-accent: var(--accent);
-  --color-accent-hover: var(--accent-hover);
   --color-border: var(--border);
   --font-ui: var(--font-sans-arabic), "Noto Sans Arabic", system-ui, sans-serif;
   --font-reading: var(--font-naskh-arabic), "Noto Naskh Arabic", serif;
@@ -49,6 +52,124 @@ body {
   font-family: var(--font-sans-arabic), "Noto Sans Arabic", system-ui, sans-serif;
 }
 
+/* Subtle Islamic geometric lattice watermark */
+.editorial-lattice {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23B89554' stroke-opacity='0.14' stroke-width='0.9'%3E%3Cpath d='M32 0 L64 32 L32 64 L0 32 Z'/%3E%3Crect x='16' y='16' width='32' height='32'/%3E%3Ccircle cx='32' cy='32' r='10'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 64px 64px;
+}
+
+.burgundy-lattice {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23FAF6EF' stroke-opacity='0.08' stroke-width='1'%3E%3Cpath d='M36 0 L72 36 L36 72 L0 36 Z'/%3E%3Crect x='18' y='18' width='36' height='36'/%3E%3Ccircle cx='36' cy='36' r='12'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 72px 72px;
+}
+
+/* Editorial Animated Underline */
+.animated-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 100% 100%;
+  background-repeat: no-repeat;
+  background-size: 0% 1.5px;
+  transition: background-size 0.32s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s ease;
+}
+
+.group:hover .animated-underline,
+.animated-underline:hover {
+  background-size: 100% 1.5px;
+}
+
+/* 3D Book Hover Tilt */
+.book-stage {
+  perspective: 900px;
+}
+
+.book-volume {
+  transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: -6px 12px 24px rgba(40, 36, 33, 0.18), -1px 2px 6px rgba(40, 36, 33, 0.12);
+}
+
+.group:hover .book-volume,
+.book-volume:hover {
+  transform: rotateY(10deg) translateY(-6px);
+  box-shadow: -14px 20px 34px rgba(40, 36, 33, 0.24), -2px 4px 10px rgba(40, 36, 33, 0.14);
+}
+
+/* Keyframes */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dropdownReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes softFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-editorial {
+  animation: fadeSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-dropdown {
+  animation: dropdownReveal 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-float-gentle {
+  animation: floatGentle 6s ease-in-out infinite;
+}
+
+.animate-soft-fade {
+  animation: softFadeIn 0.38s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-editorial,
+  .animate-dropdown,
+  .animate-float-gentle,
+  .animate-soft-fade {
+    animation: none !important;
+  }
+  .book-volume,
+  .animated-underline {
+    transition: none !important;
+  }
+  .group:hover .book-volume {
+    transform: none !important;
+  }
+}
+
 /* Long-form Arabic editorial reading typography */
 .editorial-prose {
   font-family: var(--font-naskh-arabic), "Noto Naskh Arabic", serif;
@@ -73,7 +194,7 @@ body {
   font-family: var(--font-sans-arabic), "Noto Sans Arabic", sans-serif;
   font-size: 1.45rem;
   font-weight: 700;
-  color: var(--accent);
+  color: var(--primary);
   margin-top: 2.1em;
   margin-bottom: 0.7em;
   line-height: 1.45;
@@ -83,16 +204,17 @@ body {
   font-family: var(--font-sans-arabic), "Noto Sans Arabic", sans-serif;
   font-size: 1.2rem;
   font-weight: 700;
-  color: var(--text-primary);
+  color: var(--secondary);
   margin-top: 1.7em;
   margin-bottom: 0.55em;
   line-height: 1.5;
 }
 
 .editorial-prose blockquote {
-  background-color: var(--bg-secondary);
+  background-color: var(--bg-sand);
   border-right: 3px solid var(--accent);
-  padding: 1.15rem 1.4rem;
+  border-radius: 0.35rem;
+  padding: 1.2rem 1.45rem;
   margin: 1.75rem 0;
   font-size: 1.2rem;
   line-height: 1.95;
@@ -126,16 +248,16 @@ body {
 }
 
 .editorial-prose a {
-  color: var(--accent);
+  color: var(--primary);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
 /* Classical Arabic poetry hemistichs */
 .editorial-prose .poetry-block {
-  background-color: var(--bg-secondary);
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
+  background-color: #EFE2D1;
+  border-top: 2px solid #B89554;
+  border-bottom: 2px solid #B89554;
   padding: 1.65rem 1.25rem;
   margin: 1.85rem 0;
   display: flex;
@@ -160,22 +282,6 @@ body {
   }
 }
 
-/* Subtle editorial fade */
-@keyframes fadeSlideUp {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-editorial {
-  animation: fadeSlideUp 0.35s ease-out both;
-}
-
 /* TipTap RTL Editor styling (for /admin) */
 .ProseMirror {
   outline: none;
@@ -197,7 +303,7 @@ body {
 
 .ProseMirror blockquote {
   border-right: 3px solid #76232C;
-  background: #F1E7D9;
+  background: #EFE2D1;
   padding: 0.85rem 1.25rem;
   margin: 1rem 0;
 }

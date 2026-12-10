@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, BookOpen, Calendar, ChevronLeft, FileText, Layer
 import { PublicShell } from "@/components/PublicShell";
 import { ArticleCard } from "@/components/ArticleCard";
 import { ShareButtons } from "@/components/ShareButtons";
+import { BookVolume } from "@/components/BookVolume";
 import {
   MOCK_BOOKS,
   MOCK_PROFILE,
@@ -38,11 +39,11 @@ export default async function BookPage({
 }) {
   const { slug } = await params;
   const decoded = decodeURIComponent(slug);
-  const book = MOCK_BOOKS.find((b) => b.slug === decoded);
-  if (!book) {
+  const bookIndex = MOCK_BOOKS.findIndex((b) => b.slug === decoded);
+  if (bookIndex === -1) {
     notFound();
   }
-
+  const book = MOCK_BOOKS[bookIndex];
   const relatedArticles = MOCK_PUBLICATIONS.filter((p) => p.bookId === book.id);
 
   const infoRows = [
@@ -57,7 +58,6 @@ export default async function BookPage({
   return (
     <PublicShell profile={MOCK_PROFILE}>
       <div className="space-y-8 animate-editorial">
-        {/* Breadcrumbs */}
         <nav
           aria-label="مسار التصفح"
           className="flex flex-wrap items-center gap-1.5 text-xs text-[#77716A] pb-3 border-b border-[#E3D8C9]"
@@ -74,13 +74,9 @@ export default async function BookPage({
         </nav>
 
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-4 space-y-4">
-            <div className="overflow-hidden rounded-lg border border-[#E3D8C9] bg-[#F1E7D9] aspect-[3/4] shadow-[0_14px_32px_rgba(40,36,33,0.12)]">
-              <img
-                src={book.coverImage}
-                alt={book.title}
-                className="w-full h-full object-cover"
-              />
+          <div className="lg:col-span-4 space-y-5">
+            <div className="max-w-[260px] mx-auto">
+              <BookVolume book={book} index={bookIndex} size="lg" />
             </div>
 
             <ShareButtons title={book.title} />
@@ -96,12 +92,12 @@ export default async function BookPage({
 
           <div className="lg:col-span-8 space-y-6">
             <div className="space-y-3 pb-5 border-b border-[#E3D8C9]">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-[#76232C] text-[#FAF6EF] text-xs font-bold">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#244C3B] text-[#FAF6EF] text-xs font-bold">
                 <BookOpen className="w-3.5 h-3.5" />
                 <span>بطاقة كتاب</span>
               </span>
 
-              <h1 className="text-2xl sm:text-4xl font-extrabold text-[#282421] leading-snug font-reading">
+              <h1 className="text-2xl sm:text-4xl font-extrabold text-[#76232C] leading-snug font-reading">
                 {book.title}
               </h1>
 
@@ -110,12 +106,12 @@ export default async function BookPage({
               </p>
             </div>
 
-            <p className="text-base sm:text-lg text-[#282421] leading-[1.9] font-reading border-r-2 border-[#76232C] pr-4">
+            <p className="text-base sm:text-lg text-[#282421] leading-[1.9] font-reading border-r-2 border-[#B89554] pr-4">
               {book.shortDescription}
             </p>
 
             <div className="space-y-2.5">
-              <h2 className="text-base font-bold text-[#282421] flex items-center gap-2">
+              <h2 className="text-base font-bold text-[#244C3B] flex items-center gap-2">
                 <FileText className="w-4 h-4 text-[#76232C]" />
                 <span>التعريف بالكتاب</span>
               </h2>
@@ -125,7 +121,7 @@ export default async function BookPage({
             </div>
 
             <div className="space-y-3 pt-4 border-t border-[#E3D8C9]">
-              <h2 className="text-base font-bold text-[#282421] flex items-center gap-2">
+              <h2 className="text-base font-bold text-[#244C3B] flex items-center gap-2">
                 <Calendar className="w-4 h-4 text-[#76232C]" />
                 <span>بيانات النشر</span>
               </h2>
@@ -133,7 +129,7 @@ export default async function BookPage({
                 {infoRows.map((row) => (
                   <div
                     key={row.label}
-                    className="rounded-lg border border-[#E3D8C9] bg-[#F1E7D9]/45 px-4 py-2.5 flex items-center justify-between gap-3 text-sm"
+                    className="rounded-lg border border-[#E3D8C9] bg-[#EFE2D1]/45 px-4 py-2.5 flex items-center justify-between gap-3 text-sm"
                   >
                     <span className="text-[#77716A]">{row.label}</span>
                     <span className="font-bold text-[#282421] text-left">
@@ -146,7 +142,7 @@ export default async function BookPage({
 
             {book.toc.length > 0 && (
               <div className="space-y-3 pt-4 border-t border-[#E3D8C9]">
-                <h2 className="text-base font-bold text-[#282421] flex items-center gap-2">
+                <h2 className="text-base font-bold text-[#244C3B] flex items-center gap-2">
                   <Layers className="w-4 h-4 text-[#76232C]" />
                   <span>محتويات الكتاب</span>
                 </h2>

@@ -11,43 +11,54 @@ export function SiteFooter({ profile }: { profile: ScholarProfile }) {
   };
 
   return (
-    <footer className="mt-10 border-t border-[#E3D8C9] bg-[#F1E7D9]/55 text-[#282421]">
-      <div className="max-w-[1140px] mx-auto px-4 sm:px-6 py-8 sm:py-10">
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-7 pb-7 border-b border-[#E3D8C9]">
-          {/* Brand & Description */}
+    <footer className="mt-14 relative overflow-hidden bg-[#76232C] text-[#FAF6EF] border-t-2 border-[#B89554]">
+      {/* Subtle geometric lattice texture matching the design board */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 burgundy-lattice pointer-events-none"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 h-px bg-gradient-to-l from-transparent via-[#B89554]/70 to-transparent pointer-events-none"
+      />
+
+      <div className="relative max-w-[1160px] mx-auto px-4 sm:px-6 py-9 sm:py-11">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-8 pb-7 border-b border-[#FAF6EF]/15">
+          {/* Brand & Institutional Description */}
           <div className="sm:col-span-2 md:col-span-5 space-y-2.5">
             <Link
               href="/"
-              className="text-3xl font-extrabold text-[#76232C] font-reading inline-block"
+              className="inline-flex items-center gap-2.5 text-3xl font-extrabold text-[#FAF6EF] font-reading hover:text-[#EFE2D1] transition-colors"
             >
-              الإرشاد
+              <span>الإرشاد</span>
+              <span className="w-2 h-2 rounded-full bg-[#B89554]" />
             </Link>
-            <p className="text-sm text-[#77716A] leading-relaxed max-w-sm">
+            <p className="text-sm text-[#FAF6EF]/80 leading-relaxed max-w-sm">
               {profile.tagline}
             </p>
           </div>
 
           {/* Main Navigation */}
           <div className="md:col-span-2 space-y-2.5">
-            <h3 className="text-xs font-bold text-[#282421]">التنقل</h3>
-            <ul className="space-y-1.5 text-sm text-[#77716A]">
+            <h3 className="text-xs font-bold text-[#B89554]">التنقل</h3>
+            <ul className="space-y-2 text-sm text-[#FAF6EF]/85">
               <li>
-                <Link href="/" className="hover:text-[#76232C] transition-colors">
+                <Link href="/" className="hover:text-[#B89554] transition-colors">
                   الرئيسية
                 </Link>
               </li>
               <li>
-                <Link href="/archive" className="hover:text-[#76232C] transition-colors">
+                <Link href="/archive" className="hover:text-[#B89554] transition-colors">
                   الأرشيف
                 </Link>
               </li>
               <li>
-                <Link href="/books" className="hover:text-[#76232C] transition-colors">
+                <Link href="/books" className="hover:text-[#B89554] transition-colors">
                   المكتبة
                 </Link>
               </li>
               <li>
-                <Link href="/about" className="hover:text-[#76232C] transition-colors">
+                <Link href="/about" className="hover:text-[#B89554] transition-colors">
                   عن الإرشاد
                 </Link>
               </li>
@@ -56,12 +67,12 @@ export function SiteFooter({ profile }: { profile: ScholarProfile }) {
 
           {/* Archive Categories */}
           <div className="md:col-span-3 space-y-2.5">
-            <h3 className="text-xs font-bold text-[#282421]">أقسام الأرشيف</h3>
-            <ul className="space-y-1.5 text-sm text-[#77716A]">
+            <h3 className="text-xs font-bold text-[#B89554]">أقسام الأرشيف</h3>
+            <ul className="space-y-2 text-sm text-[#FAF6EF]/85">
               <li>
                 <Link
                   href="/archive?category=articles"
-                  className="hover:text-[#76232C] transition-colors"
+                  className="hover:text-[#B89554] transition-colors"
                 >
                   المقالات
                 </Link>
@@ -69,7 +80,7 @@ export function SiteFooter({ profile }: { profile: ScholarProfile }) {
               <li>
                 <Link
                   href="/archive?category=essays"
-                  className="hover:text-[#76232C] transition-colors"
+                  className="hover:text-[#B89554] transition-colors"
                 >
                   المقالات الفكرية
                 </Link>
@@ -77,7 +88,7 @@ export function SiteFooter({ profile }: { profile: ScholarProfile }) {
               <li>
                 <Link
                   href="/archive?category=research"
-                  className="hover:text-[#76232C] transition-colors"
+                  className="hover:text-[#B89554] transition-colors"
                 >
                   البحوث والدراسات
                 </Link>
@@ -85,7 +96,7 @@ export function SiteFooter({ profile }: { profile: ScholarProfile }) {
               <li>
                 <Link
                   href="/archive?category=poetry"
-                  className="hover:text-[#76232C] transition-colors"
+                  className="hover:text-[#B89554] transition-colors"
                 >
                   الشعر
                 </Link>
@@ -93,7 +104,7 @@ export function SiteFooter({ profile }: { profile: ScholarProfile }) {
               <li>
                 <Link
                   href="/archive?category=reviews"
-                  className="hover:text-[#76232C] transition-colors"
+                  className="hover:text-[#B89554] transition-colors"
                 >
                   المراجعات
                 </Link>
@@ -101,7 +112,7 @@ export function SiteFooter({ profile }: { profile: ScholarProfile }) {
               <li>
                 <Link
                   href="/books"
-                  className="hover:text-[#76232C] transition-colors"
+                  className="hover:text-[#B89554] transition-colors"
                 >
                   المؤلفات
                 </Link>
@@ -111,12 +122,12 @@ export function SiteFooter({ profile }: { profile: ScholarProfile }) {
 
           {/* Legal */}
           <div className="md:col-span-2 space-y-2.5">
-            <h3 className="text-xs font-bold text-[#282421]">البيانات القانونية</h3>
-            <ul className="space-y-1.5 text-sm text-[#77716A]">
+            <h3 className="text-xs font-bold text-[#B89554]">البيانات القانونية</h3>
+            <ul className="space-y-2 text-sm text-[#FAF6EF]/85">
               <li>
                 <Link
                   href="/privacy"
-                  className="hover:text-[#76232C] transition-colors"
+                  className="hover:text-[#B89554] transition-colors"
                 >
                   سياسة الخصوصية
                 </Link>
@@ -124,7 +135,7 @@ export function SiteFooter({ profile }: { profile: ScholarProfile }) {
               <li>
                 <Link
                   href="/terms"
-                  className="hover:text-[#76232C] transition-colors"
+                  className="hover:text-[#B89554] transition-colors"
                 >
                   شروط الاستخدام
                 </Link>
@@ -133,13 +144,13 @@ export function SiteFooter({ profile }: { profile: ScholarProfile }) {
           </div>
         </div>
 
-        <div className="pt-5 flex items-center justify-between gap-4 text-xs text-[#77716A]">
+        <div className="pt-5 flex items-center justify-between gap-4 text-xs text-[#FAF6EF]/75">
           <p>© ٢٠٢٦ الإرشاد. جميع الحقوق محفوظة.</p>
           <button
             type="button"
             onClick={scrollToTop}
             aria-label="العودة إلى الأعلى"
-            className="w-9 h-9 rounded-lg border border-[#E3D8C9] bg-[#FAF6EF] text-[#76232C] flex items-center justify-center hover:bg-[#76232C] hover:text-[#FAF6EF] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#76232C]"
+            className="w-9 h-9 rounded-lg border border-[#B89554]/50 bg-[#5C1820] text-[#FAF6EF] flex items-center justify-center hover:bg-[#B89554] hover:text-[#282421] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FAF6EF]"
           >
             <ArrowUp className="w-4 h-4" />
           </button>
