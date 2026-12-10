@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 
 const notoNaskhArabic = localFont({
@@ -99,6 +100,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-[#FAF6EF] text-[#282421] antialiased selection:bg-[#76232C]/15 selection:text-[#76232C]">
         {children}
+        <SpeedInsights />
       </body>
     </html>
   );
