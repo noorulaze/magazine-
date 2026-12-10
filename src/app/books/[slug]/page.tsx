@@ -3,19 +3,31 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { ArrowLeft, ArrowRight, BookOpen, Calendar, ChevronLeft, FileText, Layers } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  ChevronLeft,
+  ScrollText,
+} from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
 import { ArticleCard } from "@/components/ArticleCard";
-import { ShareButtons } from "@/components/ShareButtons";
 import { BookVolume } from "@/components/BookVolume";
+import {
+  BotanicalCorner,
+  ScrollReveal,
+} from "@/components/EditorialDecor";
 import { PageSkeleton } from "@/components/PageSkeleton";
+import { getCategoryLabel } from "@/lib/constants";
 import { MOCK_BOOKS } from "@/lib/mock-data";
 import {
   getBookBySlug,
   getBooks,
   getRelatedArticlesForBook,
   getScholarProfile,
+  getTopicalRelatedPublicationsForBook,
 } from "@/lib/queries";
+import type { Publication } from "@/lib/types";
 
 export function generateStaticParams() {
   return MOCK_BOOKS.map((b) => ({ slug: b.slug }));
@@ -41,6 +53,114 @@ export async function generateMetadata({
   };
 }
 
+function getContentBadgeClass(category: string): string {
+  if (category === "research" || category === "essays") {
+    return "bg-[#244C3B] text-[#FAF6EF]";
+  }
+  return "bg-[#76232C] text-[#FAF6EF]";
+}
+
+function getReadActionLabel(category: string): string {
+  switch (category) {
+    case "research":
+      return "قراءة البحث";
+    case "poetry":
+      return "قراءة القصيدة";
+    case "reviews":
+      return "قراءة المراجعة";
+    default:
+      return "قراءة المقالة";
+  }
+}
+
+function getVariedImageAspect(index: number, total: number): string {
+  if (total === 1) return "aspect-[16/10]";
+  if (total === 2) {
+    return index === 0 ? "aspect-[16/9]" : "aspect-[16/10]";
+  }
+  const mod = index % 3;
+  if (mod === 0) return "aspect-[16/10]";
+  if (mod === 1) return "aspect-[2/1]";
+  return "aspect-[16/9]";
+}
+
+function BookContentCard({
+  item,
+  index,
+  total,
+}: {
+  item: Publication;
+  index: number;
+  total: number;
+}) {
+  const isSingle = total === 1;
+  const imageAspect = getVariedImageAspect(index, total);
+
+  return (
+    <article
+      className={`group rounded-2xl border border-[#D5BE94]/85 bg-[#FFFDF9] hover:border-[#B89554] overflow-hidden shadow-[0_8px_24px_rgba(40,36,33,0.05)] hover:-translate-y-1 hover:shadow-[0_18px_36px_rgba(40,36,33,0.1)] transition-all duration-300 flex ${
+        isSingle ? "flex-col md:flex-row" : "flex-col justify-between"
+      }`}
+    >
+      <Link
+        href={`/articles/${item.slug}`}
+        className={`relative block overflow-hidden bg-[#EFE2D1] shrink-0 ${
+          isSingle
+            ? "md:w-[46%] aspect-[16/10] md:aspect-auto md:min-h-[260px]"
+            : `m-3 mb-0 rounded-xl border border-[#E3D8C9] ${imageAspect}`
+        }`}
+      >
+        <img
+          src={item.coverImage}
+          alt={item.title}
+          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+        />
+        <span
+          className={`absolute top-2.5 right-2.5 px-3 py-0.5 rounded-full text-[11px] font-bold shadow-xs ${getContentBadgeClass(
+            item.category
+          )}`}
+        >
+          {getCategoryLabel(item.category)}
+        </span>
+      </Link>
+
+      <div
+        className={`p-5 flex flex-col justify-between gap-4 flex-1 ${
+          isSingle ? "sm:p-7 text-right" : "text-center"
+        }`}
+      >
+        <div className="space-y-2">
+          <h3 className="text-lg sm:text-xl font-extrabold text-[#76232C] leading-snug font-reading line-clamp-2">
+            <Link
+              href={`/articles/${item.slug}`}
+              className="animated-underline hover:text-[#5C1820]"
+            >
+              {item.title}
+            </Link>
+          </h3>
+          <p className="text-xs sm:text-sm text-[#5E5750] leading-[1.8] line-clamp-3 font-reading">
+            {item.excerpt}
+          </p>
+        </div>
+
+        <div
+          className={`pt-3 border-t border-[#E3D8C9]/80 flex items-center ${
+            isSingle ? "justify-start" : "justify-center"
+          }`}
+        >
+          <Link
+            href={`/articles/${item.slug}`}
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#76232C] group-hover:gap-2.5 transition-all"
+          >
+            <span>{getReadActionLabel(item.category)}</span>
+            <ArrowLeft className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+      </div>
+    </article>
+  );
+}
+
 async function BookContent({ slug }: { slug: string }) {
   await connection();
   const decoded = decodeURIComponent(slug);
@@ -49,7 +169,7 @@ async function BookContent({ slug }: { slug: string }) {
     notFound();
   }
 
-  const [profile, allBooks, relatedArticles] = await Promise.all([
+  const [profile, allBooks, bookContents] = await Promise.all([
     getScholarProfile(),
     getBooks({ includeDrafts: false, limit: 100 }),
     getRelatedArticlesForBook(book.id),
@@ -58,18 +178,17 @@ async function BookContent({ slug }: { slug: string }) {
   const foundIndex = allBooks.findIndex((b) => b.id === book.id);
   const bookIndex = foundIndex >= 0 ? foundIndex : 0;
 
-  const infoRows = [
-    { label: "إعداد / تأليف", value: book.author },
-    { label: "سنة الإصدار", value: book.publicationYear },
-    { label: "جهة النشر", value: book.publisher },
-    { label: "عدد الصفحات", value: book.pagesCount },
-    { label: "الطبعة", value: book.edition },
-    { label: "التصنيف", value: book.isbn },
-  ].filter((r) => Boolean(r.value));
+  const contentIds = bookContents.map((item) => item.id);
+  const topicalRelated = await getTopicalRelatedPublicationsForBook(
+    book,
+    contentIds,
+    3
+  );
 
   return (
     <PublicShell profile={profile}>
-      <div className="space-y-8 animate-editorial">
+      <div className="space-y-12 sm:space-y-14 animate-editorial">
+        {/* Minimal Breadcrumbs */}
         <nav
           aria-label="مسار التصفح"
           className="flex flex-wrap items-center gap-1.5 text-xs text-[#77716A] pb-3 border-b border-[#E3D8C9]"
@@ -85,122 +204,200 @@ async function BookContent({ slug }: { slug: string }) {
           <span className="text-[#282421] line-clamp-1">{book.title}</span>
         </nav>
 
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-          <div className="lg:col-span-4 space-y-5">
-            <div className="rounded-2xl border border-[#D5BE94] bg-gradient-to-b from-[#EFE2D1]/85 via-[#F6EBDC] to-[#E6D4BA]/70 pt-8 pb-6 px-6 shadow-xs">
-              <div className="max-w-[260px] mx-auto relative z-10">
-                <BookVolume book={book} index={bookIndex} size="lg" />
+        {/* Book Hero Showcase — Cover on Right (Top on Mobile), Title/Author/Intro on Left */}
+        <section className="relative overflow-hidden rounded-3xl border border-[#D5BE94] bg-gradient-to-bl from-[#FAF6EF] via-[#EFE2D1]/55 to-[#FAF6EF] shadow-[0_16px_42px_rgba(40,36,33,0.07)]">
+          {/* Subtle Lattice Watermark on Right & Atmospheric Parchment Quill Artwork on Left */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-y-0 right-0 w-1/2 editorial-lattice opacity-65 pointer-events-none"
+          />
+          <div
+            aria-hidden="true"
+            className="hidden lg:block absolute inset-y-0 left-0 w-[44%] pointer-events-none overflow-hidden"
+          >
+            <img
+              src="/images/essay-qalam.jpg"
+              alt=""
+              className="w-full h-full object-cover opacity-20 mix-blend-multiply"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#FAF6EF]/35 via-[#FAF6EF]/75 to-[#FAF6EF]" />
+          </div>
+          <BotanicalCorner className="hidden sm:block w-24 h-24 absolute -top-2 -right-2 opacity-75 animate-float-gentle" />
+          <BotanicalCorner className="hidden sm:block w-20 h-20 absolute -bottom-2 -left-2 rotate-180 opacity-60" />
+
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center px-5 py-8 sm:px-10 sm:py-12 xl:px-14">
+            {/* RIGHT SIDE (Start in RTL) / TOP ON MOBILE: Elevated 3D Book Presentation */}
+            <div className="lg:col-span-5 flex flex-col items-center justify-center">
+              <div className="relative w-full max-w-[300px] sm:max-w-[330px] pt-7 pb-3 px-6 flex flex-col items-center">
+                {/* Soft Arch Backdrop */}
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-x-4 top-0 bottom-4 rounded-t-full bg-gradient-to-b from-[#EFE2D1]/95 via-[#F7EFE4]/70 to-transparent border-t border-x border-[#D5BE94]/50 pointer-events-none"
+                />
+
+                <div className="relative z-10 w-full max-w-[230px] sm:max-w-[255px] group">
+                  <BookVolume
+                    book={book}
+                    index={bookIndex}
+                    size="lg"
+                    showYear={false}
+                  />
+                </div>
+
+                {/* Parchment / Stone Pedestal Slab */}
+                <div
+                  aria-hidden="true"
+                  className="relative z-0 w-[92%] max-w-[285px] h-4 -mt-1.5 rounded-sm bg-gradient-to-b from-[#E5D3B8] via-[#CEB795] to-[#B69A72] border border-[#B89554]/50 shadow-[0_14px_26px_rgba(40,36,33,0.18)]"
+                />
               </div>
-              <div
-                aria-hidden="true"
-                className="library-shelf-ledge h-3 w-[88%] mx-auto -mt-1.5 rounded-full relative z-0 opacity-90"
-              />
             </div>
 
-            <ShareButtons title={book.title} />
-
-            <Link
-              href="/books"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#76232C] hover:underline pt-1"
-            >
-              <ArrowRight className="w-3.5 h-3.5" />
-              <span>العودة إلى المكتبة</span>
-            </Link>
-          </div>
-
-          <div className="lg:col-span-8 space-y-6">
-            <div className="space-y-3 pb-5 border-b border-[#E3D8C9]">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#244C3B] text-[#FAF6EF] text-xs font-bold">
-                <BookOpen className="w-3.5 h-3.5" />
-                <span>بطاقة كتاب</span>
+            {/* LEFT SIDE (End in RTL) / BELOW COVER ON MOBILE: Simplified Identity & Intro */}
+            <div className="lg:col-span-7 flex flex-col items-center lg:items-start text-center lg:text-right space-y-4 sm:space-y-5">
+              <span className="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-[#244C3B] text-[#FAF6EF] text-xs font-bold shadow-xs">
+                <BookOpen className="w-3.5 h-3.5 text-[#DFC79A]" />
+                <span>كتاب</span>
               </span>
 
-              <h1 className="text-2xl sm:text-4xl font-extrabold text-[#76232C] leading-snug font-reading">
-                {book.title}
-              </h1>
+              <div className="space-y-2">
+                <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-[#76232C] leading-[1.32] font-reading">
+                  {book.title}
+                </h1>
+                <p className="text-base sm:text-lg font-bold text-[#76523B]">
+                  {book.author}
+                </p>
+              </div>
 
-              <p className="text-sm sm:text-base font-bold text-[#77716A]">
-                {book.author}
+              <div
+                aria-hidden="true"
+                className="flex items-center gap-3 w-40 justify-center lg:justify-start opacity-80"
+              >
+                <span className="h-px flex-1 bg-gradient-to-l from-[#B89554] to-transparent" />
+                <span className="text-[#B89554] text-xs">✦</span>
+                <span className="h-px flex-1 bg-gradient-to-r from-[#B89554] to-transparent" />
+              </div>
+
+              <p className="text-base sm:text-lg text-[#282421]/85 leading-[1.95] max-w-xl font-reading">
+                {book.shortDescription}
               </p>
-            </div>
 
-            <p className="text-base sm:text-lg text-[#282421] leading-[1.9] font-reading border-r-2 border-[#B89554] pr-4">
-              {book.shortDescription}
-            </p>
-
-            <div className="space-y-2.5">
-              <h2 className="text-base font-bold text-[#244C3B] flex items-center gap-2">
-                <FileText className="w-4 h-4 text-[#76232C]" />
-                <span>التعريف بالكتاب</span>
-              </h2>
-              <p className="text-base text-[#282421]/90 leading-[2] font-reading">
-                {book.fullDescription}
-              </p>
-            </div>
-
-            <div className="space-y-3 pt-4 border-t border-[#E3D8C9]">
-              <h2 className="text-base font-bold text-[#244C3B] flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-[#76232C]" />
-                <span>بيانات النشر</span>
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {infoRows.map((row) => (
-                  <div
-                    key={row.label}
-                    className="rounded-lg border border-[#E3D8C9] bg-[#EFE2D1]/45 px-4 py-2.5 flex items-center justify-between gap-3 text-sm"
-                  >
-                    <span className="text-[#77716A]">{row.label}</span>
-                    <span className="font-bold text-[#282421] text-left">
-                      {row.value}
-                    </span>
-                  </div>
-                ))}
+              <div className="pt-2">
+                <a
+                  href="#book-contents"
+                  className="group min-h-[48px] px-7 rounded-full bg-[#76232C] text-[#FAF6EF] text-sm sm:text-base font-bold hover:bg-[#5C1820] ring-2 ring-[#B89554]/45 shadow-[0_12px_26px_rgba(118,35,44,0.24)] transition-all duration-200 hover:-translate-y-0.5 inline-flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#76232C]"
+                >
+                  <BookOpen className="w-4 h-4 shrink-0" />
+                  <span>استكشف محتويات الكتاب</span>
+                  <ArrowLeft className="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-1" />
+                </a>
               </div>
             </div>
-
-            {book.toc.length > 0 && (
-              <div className="space-y-3 pt-4 border-t border-[#E3D8C9]">
-                <h2 className="text-base font-bold text-[#244C3B] flex items-center gap-2">
-                  <Layers className="w-4 h-4 text-[#76232C]" />
-                  <span>محتويات الكتاب</span>
-                </h2>
-                <ul className="divide-y divide-[#E3D8C9] border-y border-[#E3D8C9]">
-                  {book.toc.map((chapter, idx) => (
-                    <li
-                      key={idx}
-                      className="py-2.5 text-sm sm:text-base font-reading text-[#282421]"
-                    >
-                      {chapter}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
           </div>
         </section>
 
-        {relatedArticles.length > 0 && (
-          <section className="pt-8 border-t border-[#E3D8C9] space-y-5">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xl font-bold text-[#282421]">
-                مقالات ودراسات مرتبطة بالكتاب
-              </h2>
-              <Link
-                href="/archive"
-                className="text-xs font-bold text-[#76232C] hover:underline inline-flex items-center gap-1"
-              >
-                <span>تصفح الأرشيف</span>
-                <ArrowLeft className="w-3.5 h-3.5" />
-              </Link>
+        {/* Book Contents Section (محتويات الكتاب) — Most Important */}
+        <ScrollReveal>
+          <section
+            id="book-contents"
+            aria-label="محتويات الكتاب"
+            className="scroll-mt-24 space-y-7"
+          >
+            <div className="flex items-center gap-4 sm:gap-6">
+              <span className="h-px flex-1 bg-gradient-to-l from-[#B89554]/80 to-transparent" />
+              <div className="text-center space-y-1 shrink-0">
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-[#76232C] font-reading">
+                  محتويات الكتاب
+                </h2>
+              </div>
+              <span className="h-px flex-1 bg-gradient-to-r from-[#B89554]/80 to-transparent" />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {relatedArticles.map((item) => (
-                <ArticleCard key={item.id} item={item} />
-              ))}
-            </div>
+            {bookContents.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-[#D5BE94] bg-[#EFE2D1]/40 px-6 py-12 text-center space-y-3">
+                <ScrollText className="w-8 h-8 text-[#B89554] mx-auto" />
+                <p className="text-base sm:text-lg font-bold text-[#282421] font-reading">
+                  لم تُضف مواد أو فصول منشورة لهذا الكتاب بعد
+                </p>
+                <p className="text-xs sm:text-sm text-[#77716A] max-w-md mx-auto">
+                  ستظهر المقالات والبحوث والقصائد المندرجة ضمن هذا الكتاب هنا فور ربطها ونشرها في الأرشيف.
+                </p>
+                <div className="pt-1">
+                  <Link
+                    href="/archive"
+                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#76232C] hover:underline"
+                  >
+                    <span>استعراض الأرشيف الكامل</span>
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <div
+                className={`grid gap-6 items-stretch ${
+                  bookContents.length === 1
+                    ? "grid-cols-1 max-w-4xl mx-auto"
+                    : bookContents.length === 2
+                      ? "grid-cols-1 md:grid-cols-2"
+                      : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
+                }`}
+              >
+                {bookContents.map((item, idx) => (
+                  <BookContentCard
+                    key={item.id}
+                    item={item}
+                    index={idx}
+                    total={bookContents.length}
+                  />
+                ))}
+              </div>
+            )}
           </section>
+        </ScrollReveal>
+
+        {/* Related Publications Section (موضوعات ذات صلة) */}
+        {topicalRelated.length > 0 && (
+          <ScrollReveal delayMs={80}>
+            <section aria-label="موضوعات ذات صلة" className="space-y-6 pt-4">
+              <div className="flex items-center gap-4 sm:gap-6">
+                <span className="h-px flex-1 bg-gradient-to-l from-[#D5BE94] to-transparent" />
+                <h2 className="text-xl sm:text-2xl font-extrabold text-[#282421] font-reading inline-flex items-center gap-2 shrink-0">
+                  <span className="text-[#B89554] text-sm">✦</span>
+                  <span>موضوعات ذات صلة</span>
+                  <span className="text-[#B89554] text-sm">✦</span>
+                </h2>
+                <span className="h-px flex-1 bg-gradient-to-r from-[#D5BE94] to-transparent" />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {topicalRelated.map((item, idx) => (
+                  <ArticleCard
+                    key={item.id}
+                    item={item}
+                    variant={idx === 0 ? "featured-tall" : "default"}
+                  />
+                ))}
+              </div>
+            </section>
+          </ScrollReveal>
         )}
+
+        {/* Quiet Return Link */}
+        <div className="pt-2 flex items-center justify-between border-t border-[#E3D8C9] text-xs font-bold">
+          <Link
+            href="/books"
+            className="inline-flex items-center gap-1.5 text-[#76232C] hover:underline py-2"
+          >
+            <ArrowRight className="w-3.5 h-3.5" />
+            <span>العودة إلى المكتبة</span>
+          </Link>
+          <Link
+            href="/archive"
+            className="inline-flex items-center gap-1.5 text-[#244C3B] hover:underline py-2"
+          >
+            <span>تصفح جميع المنشورات</span>
+            <ArrowLeft className="w-3.5 h-3.5" />
+          </Link>
+        </div>
       </div>
     </PublicShell>
   );

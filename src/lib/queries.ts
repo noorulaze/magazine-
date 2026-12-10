@@ -572,6 +572,51 @@ export async function getRelatedArticlesForBook(
   return rows.map(mapPublication);
 }
 
+export async function getTopicalRelatedPublicationsForBook(
+  book: Book,
+  excludeIds: number[],
+  limit = 3
+): Promise<Publication[]> {
+  const excluded = new Set(excludeIds);
+  const keywords = `${book.title} ${book.shortDescription}`
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .split(/\s+/)
+    .filter((w) => w.length >= 3);
+
+  const scoreItem = (pub: Publication) => {
+    const haystack = `${pub.title} ${pub.excerpt} ${pub.tags.join(" ")}`;
+    let score = 0;
+    for (const kw of keywords) {
+      if (haystack.includes(kw)) score += 1;
+    }
+    return score;
+  };
+
+  let pool: Publication[];
+  if (isVercelWithoutPersistentDb()) {
+    pool = MOCK_PUBLICATIONS.filter(
+      (p) => p.status === "published" && !excluded.has(p.id)
+    );
+  } else {
+    await dbReady();
+    const rows = await dbAll<RawPublication>(
+      `SELECT * FROM publications
+       WHERE status = 'published'
+       ORDER BY published_at DESC, id DESC
+       LIMIT 40`
+    );
+    pool = rows.map(mapPublication).filter((p) => !excluded.has(p.id));
+  }
+
+  return [...pool]
+    .sort((a, b) => {
+      const diff = scoreItem(b) - scoreItem(a);
+      if (diff !== 0) return diff;
+      return b.publishedAt.localeCompare(a.publishedAt);
+    })
+    .slice(0, limit);
+}
+
 export async function getAdminStats(): Promise<AdminStats> {
   if (isVercelWithoutPersistentDb()) {
     return {
