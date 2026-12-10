@@ -15,8 +15,6 @@ interface ArchiveExplorerProps {
   initialCategory?: string;
   initialFeatured?: boolean;
   initialQuery?: string;
-  allowedCategories?: string[];
-  showBooksCategory?: boolean;
   pageSize?: number;
 }
 
@@ -26,8 +24,6 @@ export function ArchiveExplorer({
   initialCategory = "all",
   initialFeatured = false,
   initialQuery = "",
-  allowedCategories,
-  showBooksCategory = true,
   pageSize = 6,
 }: ArchiveExplorerProps) {
   const searchParams = useSearchParams();
@@ -43,15 +39,12 @@ export function ArchiveExplorer({
   );
   const [page, setPage] = useState<number>(1);
 
-  const visibleCategories = useMemo(() => {
-    return CATEGORIES.filter((c) => {
-      if (!showBooksCategory && c.slug === "books") return false;
-      if (allowedCategories && !allowedCategories.includes(c.slug)) return false;
-      return true;
-    });
-  }, [showBooksCategory, allowedCategories]);
+  const archiveTabs = useMemo(
+    () => CATEGORIES.filter((c) => c.slug !== "books"),
+    []
+  );
 
-  const isBooksCategory = showBooksCategory && category === "books";
+  const isBooksCategory = category === "books";
 
   const filteredBooks = useMemo(() => {
     if (!isBooksCategory) return [];
@@ -75,9 +68,6 @@ export function ArchiveExplorer({
     if (isBooksCategory) return [];
     const q = search.trim().toLowerCase();
     const list = publications.filter((p) => {
-      if (allowedCategories && !allowedCategories.includes(p.category)) {
-        return false;
-      }
       if (category !== "all" && p.category !== category) return false;
       if (featuredOnly && !p.featured) return false;
       if (!q) return true;
@@ -94,7 +84,7 @@ export function ArchiveExplorer({
         ? a.publishedAt.localeCompare(b.publishedAt)
         : b.publishedAt.localeCompare(a.publishedAt)
     );
-  }, [isBooksCategory, publications, allowedCategories, category, featuredOnly, search, sort]);
+  }, [isBooksCategory, publications, category, featuredOnly, search, sort]);
 
   const totalPages = Math.max(1, Math.ceil(filteredPubs.length / pageSize));
   const safePage = Math.min(page, totalPages);
@@ -110,32 +100,32 @@ export function ArchiveExplorer({
 
   return (
     <div className="space-y-6">
-      {/* Search & Filter Toolbar */}
-      <section className="rounded-2xl border border-[#D9C9B5] bg-[#FBF3EA] p-4 sm:p-6 space-y-5">
+      {/* Compact Editorial Filter & Search Bar */}
+      <section className="py-4 border-y border-[#E3D8C9] space-y-4">
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => selectCategory("all")}
-            className={`px-4 py-2 rounded-full text-xs sm:text-sm font-medium border transition-colors ${
+            className={`min-h-[40px] px-4 rounded-lg text-xs sm:text-sm font-medium border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#76232C] ${
               category === "all"
-                ? "bg-[#B51F28] border-[#B51F28] text-[#F8EBDD]"
-                : "bg-[#F8EBDD] border-[#D9C9B5] text-[#24211E] hover:border-[#B51F28]"
+                ? "bg-[#76232C] border-[#76232C] text-[#FAF6EF]"
+                : "bg-[#FAF6EF] border-[#E3D8C9] text-[#282421] hover:border-[#76232C]"
             }`}
           >
-            جميع الأقسام
+            الكل
           </button>
 
-          {visibleCategories.map((cat) => {
+          {archiveTabs.map((cat) => {
             const active = category === cat.slug;
             return (
               <button
                 key={cat.slug}
                 type="button"
                 onClick={() => selectCategory(cat.slug)}
-                className={`px-4 py-2 rounded-full text-xs sm:text-sm font-medium border transition-colors ${
+                className={`min-h-[40px] px-4 rounded-lg text-xs sm:text-sm font-medium border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#76232C] ${
                   active
-                    ? "bg-[#B51F28] border-[#B51F28] text-[#F8EBDD]"
-                    : "bg-[#F8EBDD] border-[#D9C9B5] text-[#24211E] hover:border-[#B51F28]"
+                    ? "bg-[#76232C] border-[#76232C] text-[#FAF6EF]"
+                    : "bg-[#FAF6EF] border-[#E3D8C9] text-[#282421] hover:border-[#76232C]"
                 }`}
               >
                 {cat.label}
@@ -144,9 +134,9 @@ export function ArchiveExplorer({
           })}
         </div>
 
-        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 pt-4 border-t border-[#D9C9B5]">
-          <div className="flex-1 flex items-center gap-2 rounded-xl border border-[#D9C9B5] bg-[#F8EBDD] px-3.5 py-2 focus-within:border-[#B51F28]">
-            <Search className="w-4 h-4 text-[#B51F28] shrink-0" />
+        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+          <div className="flex-1 flex items-center gap-2.5 rounded-lg border border-[#E3D8C9] bg-[#FFFFFF] px-3.5 py-2 focus-within:border-[#76232C] focus-within:ring-1 focus-within:ring-[#76232C]">
+            <Search className="w-4 h-4 text-[#76232C] shrink-0" />
             <input
               type="search"
               value={search}
@@ -154,8 +144,8 @@ export function ArchiveExplorer({
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              placeholder="ابحث بالعنوان أو الكلمات المفتاحية..."
-              className="w-full bg-transparent text-sm text-[#24211E] placeholder:text-[#8E8174] focus:outline-none"
+              placeholder="ابحث بالعنوان أو الوصف أو الكلمات المفتاحية..."
+              className="w-full bg-transparent text-sm text-[#282421] placeholder:text-[#77716A] focus:outline-none"
             />
             {search && (
               <button
@@ -164,7 +154,7 @@ export function ArchiveExplorer({
                   setSearch("");
                   setPage(1);
                 }}
-                className="text-xs font-bold text-[#6A5F55] hover:text-[#B51F28]"
+                className="text-xs font-bold text-[#77716A] hover:text-[#76232C]"
               >
                 مسح
               </button>
@@ -172,7 +162,7 @@ export function ArchiveExplorer({
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="inline-flex items-center gap-1 text-[#6A5F55] ml-1">
+            <span className="inline-flex items-center gap-1 text-[#77716A] ml-1">
               <SlidersHorizontal className="w-3.5 h-3.5" />
               <span>الترتيب:</span>
             </span>
@@ -183,10 +173,10 @@ export function ArchiveExplorer({
                 setSort("newest");
                 setPage(1);
               }}
-              className={`px-3 py-2 rounded-lg border font-medium transition-colors ${
+              className={`min-h-[38px] px-3 rounded-lg border font-medium transition-colors ${
                 sort === "newest"
-                  ? "bg-[#24211E] border-[#24211E] text-[#F8EBDD]"
-                  : "bg-[#F8EBDD] border-[#D9C9B5] text-[#24211E] hover:border-[#B51F28]"
+                  ? "bg-[#282421] border-[#282421] text-[#FAF6EF]"
+                  : "bg-[#FAF6EF] border-[#E3D8C9] text-[#282421] hover:border-[#76232C]"
               }`}
             >
               الأحدث أولاً
@@ -198,10 +188,10 @@ export function ArchiveExplorer({
                 setSort("oldest");
                 setPage(1);
               }}
-              className={`px-3 py-2 rounded-lg border font-medium transition-colors ${
+              className={`min-h-[38px] px-3 rounded-lg border font-medium transition-colors ${
                 sort === "oldest"
-                  ? "bg-[#24211E] border-[#24211E] text-[#F8EBDD]"
-                  : "bg-[#F8EBDD] border-[#D9C9B5] text-[#24211E] hover:border-[#B51F28]"
+                  ? "bg-[#282421] border-[#282421] text-[#FAF6EF]"
+                  : "bg-[#FAF6EF] border-[#E3D8C9] text-[#282421] hover:border-[#76232C]"
               }`}
             >
               الأقدم أولاً
@@ -214,10 +204,10 @@ export function ArchiveExplorer({
                   setFeaturedOnly((v) => !v);
                   setPage(1);
                 }}
-                className={`px-3 py-2 rounded-lg border font-medium transition-colors ${
+                className={`min-h-[38px] px-3 rounded-lg border font-medium transition-colors ${
                   featuredOnly
-                    ? "bg-[#B51F28] border-[#B51F28] text-[#F8EBDD]"
-                    : "bg-[#F8EBDD] border-[#D9C9B5] text-[#24211E] hover:border-[#B51F28]"
+                    ? "bg-[#76232C] border-[#76232C] text-[#FAF6EF]"
+                    : "bg-[#FAF6EF] border-[#E3D8C9] text-[#282421] hover:border-[#76232C]"
                 }`}
               >
                 المختارات فقط
@@ -230,12 +220,21 @@ export function ArchiveExplorer({
       {/* Results */}
       {isBooksCategory ? (
         <section className="space-y-4">
-          <p className="text-xs text-[#6A5F55]">
-            عدد الكتب المعروضة: {toArabicDigits(filteredBooks.length)}
+          <p className="text-xs text-[#77716A]">
+            عدد المؤلفات: {toArabicDigits(filteredBooks.length)}
           </p>
           {filteredBooks.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#D9C9B5] bg-[#FBF3EA] p-12 text-center text-sm text-[#6A5F55]">
-              لا توجد كتب مطابقة لبحثك حالياً.
+            <div className="border-y border-dashed border-[#E3D8C9] py-10 text-center space-y-2">
+              <p className="text-sm font-bold text-[#282421]">
+                لم نعثر على مؤلفات مطابقة لعبارة البحث
+              </p>
+              <button
+                type="button"
+                onClick={() => setSearch("")}
+                className="text-xs font-bold text-[#76232C] hover:underline"
+              >
+                عرض جميع المؤلفات
+              </button>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -247,10 +246,10 @@ export function ArchiveExplorer({
         </section>
       ) : (
         <section className="space-y-6">
-          <div className="flex items-center justify-between text-xs text-[#6A5F55]">
+          <div className="flex items-center justify-between text-xs text-[#77716A]">
             <span>
-              {category === "all" ? "كل الأقسام" : getCategoryLabel(category)} •{" "}
-              إجمالي النتائج: {toArabicDigits(filteredPubs.length)} مادة
+              {category === "all" ? "كل التصنيفات" : getCategoryLabel(category)} •{" "}
+              عدد النتائج: {toArabicDigits(filteredPubs.length)}
             </span>
             {(search || category !== "all" || featuredOnly) && (
               <button
@@ -261,21 +260,33 @@ export function ArchiveExplorer({
                   setFeaturedOnly(false);
                   setPage(1);
                 }}
-                className="text-[#B51F28] font-bold hover:underline"
+                className="text-[#76232C] font-bold hover:underline"
               >
-                إعادة ضبط التصفية
+                إعادة ضبط البحث
               </button>
             )}
           </div>
 
           {pagedPubs.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#D9C9B5] bg-[#FBF3EA] p-12 text-center space-y-3">
-              <p className="text-base font-bold text-[#24211E]">
-                لم نعثر على مواد مطابقة
+            <div className="border-y border-dashed border-[#E3D8C9] py-12 text-center space-y-2">
+              <p className="text-base font-bold text-[#282421]">
+                لم نعثر على مواد مطابقة في هذا التصنيف
               </p>
-              <p className="text-sm text-[#6A5F55]">
-                جرّب البحث بكلمات أخرى أو استعرض جميع الأقسام.
+              <p className="text-sm text-[#77716A]">
+                جرّب البحث بكلمات مختلفة أو انتقل إلى عرض كل التصنيفات.
               </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setCategory("all");
+                  setSearch("");
+                  setFeaturedOnly(false);
+                  setPage(1);
+                }}
+                className="mt-2 inline-block px-4 py-2 rounded-lg bg-[#76232C] text-[#FAF6EF] text-xs font-bold"
+              >
+                عرض كل المواد
+              </button>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -285,7 +296,7 @@ export function ArchiveExplorer({
             </div>
           )}
 
-          {/* Client Pagination */}
+          {/* Simple Accessible Pagination */}
           {totalPages > 1 && (
             <nav
               aria-label="ترقيم الصفحات"
@@ -295,7 +306,7 @@ export function ArchiveExplorer({
                 type="button"
                 disabled={safePage <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl border border-[#D9C9B5] bg-[#FBF3EA] text-xs font-bold hover:border-[#B51F28] disabled:opacity-45"
+                className="min-h-[40px] inline-flex items-center gap-1 px-3.5 rounded-lg border border-[#E3D8C9] bg-[#FAF6EF] text-xs font-bold hover:border-[#76232C] disabled:opacity-40"
               >
                 <ArrowRight className="w-3.5 h-3.5" />
                 <span>السابق</span>
@@ -306,10 +317,10 @@ export function ArchiveExplorer({
                   key={p}
                   type="button"
                   onClick={() => setPage(p)}
-                  className={`w-9 h-9 rounded-xl border flex items-center justify-center text-xs font-bold transition-colors ${
+                  className={`w-10 h-10 rounded-lg border flex items-center justify-center text-xs font-bold transition-colors ${
                     p === safePage
-                      ? "bg-[#B51F28] border-[#B51F28] text-[#F8EBDD]"
-                      : "bg-[#FBF3EA] border-[#D9C9B5] text-[#24211E] hover:border-[#B51F28]"
+                      ? "bg-[#76232C] border-[#76232C] text-[#FAF6EF]"
+                      : "bg-[#FAF6EF] border-[#E3D8C9] text-[#282421] hover:border-[#76232C]"
                   }`}
                 >
                   {toArabicDigits(p)}
@@ -320,7 +331,7 @@ export function ArchiveExplorer({
                 type="button"
                 disabled={safePage >= totalPages}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl border border-[#D9C9B5] bg-[#FBF3EA] text-xs font-bold hover:border-[#B51F28] disabled:opacity-45"
+                className="min-h-[40px] inline-flex items-center gap-1 px-3.5 rounded-lg border border-[#E3D8C9] bg-[#FAF6EF] text-xs font-bold hover:border-[#76232C] disabled:opacity-40"
               >
                 <span>التالي</span>
                 <ArrowLeft className="w-3.5 h-3.5" />

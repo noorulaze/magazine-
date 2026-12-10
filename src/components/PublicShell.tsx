@@ -11,9 +11,9 @@ export function PublicShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8EBDD] text-[#24211E]">
+    <div className="min-h-screen flex flex-col bg-[#FAF6EF] text-[#282421]">
       <SiteHeader />
-      <main className="flex-1 w-full max-w-[1180px] mx-auto px-3 sm:px-6 pt-6 pb-8">
+      <main className="flex-1 w-full max-w-[1140px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
         {children}
       </main>
       <SiteFooter profile={profile} />

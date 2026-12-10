@@ -27,7 +27,7 @@ export function ReadingProgress() {
       className="fixed top-0 left-0 right-0 z-[60] h-[3px] bg-transparent pointer-events-none"
     >
       <div
-        className="h-full bg-[#B51F28] transition-[width] duration-100 ease-out origin-right"
+        className="h-full bg-[#76232C] transition-[width] duration-100 ease-out origin-right"
         style={{ width: `${progress}%` }}
       />
     </div>

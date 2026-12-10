@@ -1,362 +1,200 @@
 import React from "react";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, BookOpen, Clock } from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
-import { HeroSlider } from "@/components/HeroSlider";
 import { ArticleCard } from "@/components/ArticleCard";
-import { HomeArchiveSection } from "@/components/HomeArchiveSection";
-import { NewsletterCard } from "@/components/NewsletterCard";
 import { getCategoryLabel } from "@/lib/constants";
-import { formatArabicDate } from "@/lib/format";
-import {
-  MOCK_BOOKS,
-  MOCK_PROFILE,
-  MOCK_PUBLICATIONS,
-} from "@/lib/mock-data";
+import { formatArabicDate, toArabicDigits } from "@/lib/format";
+import { MOCK_BOOKS, MOCK_PROFILE, MOCK_PUBLICATIONS } from "@/lib/mock-data";
 
 export default function HomePage() {
   const profile = MOCK_PROFILE;
-  const heroItems = MOCK_PUBLICATIONS.filter((p) => p.heroFeatured).slice(0, 5);
-  const featuredItems = MOCK_PUBLICATIONS.filter((p) => p.featured).slice(0, 4);
-  const latestItems = MOCK_PUBLICATIONS.slice(0, 4);
-  const archiveItems = MOCK_PUBLICATIONS;
-  const books = MOCK_BOOKS.slice(0, 3);
-
-  const leadLatest = latestItems[0];
-  const sideLatest = latestItems.slice(1, 4);
+  const featuredPub = MOCK_PUBLICATIONS[0];
+  const latestItems = MOCK_PUBLICATIONS.slice(1, 5);
+  const selectedBooks = MOCK_BOOKS.slice(0, 3);
 
   return (
     <PublicShell profile={profile}>
-      <div className="space-y-8 sm:space-y-10 animate-editorial">
-        {/* Editorial Masthead & Literary Introduction */}
-        <section className="rounded-2xl border border-[#D9C9B5] bg-[#FBF3EA] px-5 py-5 sm:px-8 sm:py-6">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
-            <div className="flex items-center gap-4">
-              <Link
-                href="/about"
-                className="shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border border-[#D9C9B5] bg-[#F1E5D6]"
-              >
-                <img
-                  src="/images/essay-qalam.jpg"
-                  alt="الإرشاد — القلم والقرطاس"
-                  className="w-full h-full object-cover"
-                />
-              </Link>
-              <div className="space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-bold text-[#B51F28]">
-                    أرشيف الإرشاد الأدبي والفكري
-                  </span>
-                  <span className="text-xs text-[#6A5F55]">•</span>
-                  <span className="text-xs text-[#6A5F55]">
-                    نماذج عرض تحريرية للواجهة
-                  </span>
-                </div>
-                <p className="text-sm sm:text-base text-[#24211E] font-reading leading-relaxed max-w-2xl">
-                  {profile.tagline} — مساحةٌ معرفية تحفظ المقالات والبحوث والقصائد والمؤلفات في صياغةٍ طباعية رصينة.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-              <Link
-                href="/about"
-                className="px-4 py-2 rounded-xl border border-[#D9C9B5] bg-[#F8EBDD] text-xs font-bold text-[#24211E] hover:border-[#B51F28] hover:text-[#B51F28] transition-colors"
-              >
-                عن الإرشاد
-              </Link>
-              <Link
-                href="/archive"
-                className="px-4 py-2 rounded-xl bg-[#B51F28] text-[#F8EBDD] text-xs font-bold hover:bg-[#96171F] transition-colors inline-flex items-center gap-1.5"
-              >
-                <span>دخول الأرشيف</span>
-                <ArrowLeft className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* 1. Hero Featured Slider */}
-        <HeroSlider items={heroItems} />
-
-        {/* 2. Featured Writings Grid */}
-        <section className="rounded-2xl border border-[#D9C9B5] bg-[#FBF3EA] p-5 sm:p-7">
-          <div className="flex items-center justify-between gap-4 pb-5 mb-5 border-b border-[#D9C9B5]">
-            <h2 className="text-xl sm:text-2xl font-bold text-[#24211E]">
-              مقالات وكتابات مختارة
-            </h2>
-            <Link
-              href="/articles"
-              aria-label="عرض جميع المقالات"
-              className="inline-flex items-center gap-1.5 text-sm font-bold text-[#B51F28] hover:underline"
-            >
-              <span>المزيد</span>
-              <ArrowLeft className="w-4 h-4" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {featuredItems.map((item) => (
-              <ArticleCard key={item.id} item={item} />
-            ))}
-          </div>
-        </section>
-
-        {/* 3. Exclusive Books & Editions Showcase (TURUQ Fanned Cover Trio) */}
-        <section className="rounded-2xl border border-[#D9C9B5] bg-[#FBF3EA] p-6 sm:p-10 overflow-hidden">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-5 space-y-4">
-              <span className="inline-block px-2.5 py-0.5 text-xs font-medium rounded border border-[#D9C9B5] bg-[#F8EBDD] text-[#6A5F55]">
-                المؤلفات والإصدارات
+      <div className="space-y-10 sm:space-y-12 animate-editorial">
+        {/* 2. Distinctive Arabic Brand Hero (Open Editorial Masthead) */}
+        <section className="pb-8 border-b border-[#E3D8C9]">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+            <div className="lg:col-span-7 space-y-4">
+              <span className="inline-block text-xs font-bold text-[#76232C] tracking-wide">
+                الأرشيف الأدبي والفكري
               </span>
-              <h2 className="text-2xl sm:text-4xl font-extrabold text-[#24211E] leading-[1.3]">
-                تصفح الإصدارات
-                <br />
-                والكتب المؤرشفة
-              </h2>
-              <p className="text-sm text-[#6A5F55] leading-relaxed">
-                مجموعة أعمال تمثيلية مع بطاقات التعريف وفهارس الأبواب والمقالات المرتبطة بكل كتاب.
+              <h1 className="text-4xl sm:text-5xl font-extrabold text-[#282421] leading-[1.2] font-reading">
+                <span className="text-[#76232C]">الإرشاد</span> — ذاكرة الكلمة والبحث
+              </h1>
+              <p className="text-base sm:text-lg text-[#77716A] leading-[1.85] max-w-xl font-reading">
+                {profile.tagline}
               </p>
-              <div className="pt-2">
+
+              <div className="pt-1 flex flex-wrap items-center gap-3">
+                <Link
+                  href="/archive"
+                  className="min-h-[44px] px-5 rounded-lg bg-[#76232C] text-[#FAF6EF] text-sm font-bold hover:bg-[#5C1A21] transition-colors inline-flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#76232C]"
+                >
+                  <span>تصفح الأرشيف</span>
+                  <ArrowLeft className="w-4 h-4" />
+                </Link>
                 <Link
                   href="/books"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#B51F28] text-[#F8EBDD] text-sm font-bold hover:bg-[#96171F] transition-colors"
+                  className="min-h-[44px] px-5 rounded-lg border border-[#E3D8C9] bg-[#F1E7D9]/55 text-sm font-bold text-[#282421] hover:border-[#76232C] hover:text-[#76232C] transition-colors inline-flex items-center gap-2"
                 >
-                  <span>عرض مكتبة الكتب</span>
-                  <ArrowLeft className="w-4 h-4" />
+                  <BookOpen className="w-4 h-4 text-[#76232C]" />
+                  <span>المكتبة</span>
                 </Link>
               </div>
             </div>
 
-            <div className="lg:col-span-7 flex items-center justify-center">
-              <div className="flex items-end justify-center gap-2.5 sm:gap-5 py-2 w-full">
-                {books.map((book, idx) => {
-                  const isCenter = books.length === 3 ? idx === 1 : idx === 0;
-                  return (
-                    <Link
-                      key={book.id}
-                      href={`/books/${book.slug}`}
-                      title={book.title}
-                      className={`group block rounded-xl overflow-hidden border border-[#D9C9B5] bg-[#F8EBDD] transition-transform duration-300 hover:-translate-y-2 ${
-                        isCenter
-                          ? "w-32 sm:w-48 z-10 shadow-[0_18px_35px_rgba(36,33,30,0.18)]"
-                          : "w-24 sm:w-40 opacity-95 shadow-[0_10px_22px_rgba(36,33,30,0.12)]"
-                      }`}
-                    >
-                      <div className="aspect-[3/4] relative">
-                        <img
-                          src={book.coverImage}
-                          alt={book.title}
-                          className="w-full h-full object-cover"
-                        />
-                        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#181512]/90 via-[#181512]/55 to-transparent p-2.5 pt-8">
-                          <p className="text-[11px] sm:text-xs font-bold text-[#F8EBDD] line-clamp-2 font-reading leading-snug">
-                            {book.title}
-                          </p>
-                        </div>
-                      </div>
-                    </Link>
-                  );
-                })}
+            <div className="lg:col-span-5">
+              <div className="overflow-hidden rounded-lg border border-[#E3D8C9] aspect-[16/10] bg-[#F1E7D9]">
+                <img
+                  src="/images/essay-qalam.jpg"
+                  alt="القلم والمحبرة والمخطوط"
+                  className="w-full h-full object-cover"
+                />
               </div>
             </div>
           </div>
         </section>
 
-        {/* 4. Latest Publications Bento Grid */}
-        {leadLatest && (
-          <section className="rounded-2xl border border-[#D9C9B5] bg-[#FBF3EA] p-5 sm:p-7">
-            <div className="flex items-center justify-between gap-4 pb-5 mb-5 border-b border-[#D9C9B5]">
-              <h2 className="text-xl sm:text-2xl font-bold text-[#24211E]">
-                أحدث المنشورات
-              </h2>
-              <Link
-                href="/archive"
-                className="inline-flex items-center gap-1.5 text-sm font-bold text-[#B51F28] hover:underline"
-              >
-                <span>جميع المنشورات</span>
-                <ArrowLeft className="w-4 h-4" />
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <article className="lg:col-span-7 group rounded-xl border border-[#D9C9B5] bg-[#F8EBDD]/65 p-4 sm:p-5 flex flex-col justify-between gap-4 hover:border-[#B51F28]/65 transition-colors">
-                <div className="space-y-4">
-                  <Link
-                    href={`/articles/${leadLatest.slug}`}
-                    className="block overflow-hidden rounded-xl border border-[#D9C9B5] aspect-[16/10] bg-[#F1E5D6]"
-                  >
-                    <img
-                      src={leadLatest.coverImage}
-                      alt={leadLatest.title}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                    />
-                  </Link>
-                  <div className="space-y-2.5">
-                    <span className="inline-block px-2 py-0.5 text-[11px] rounded border border-[#D9C9B5] bg-[#FBF3EA] text-[#6A5F55]">
-                      {getCategoryLabel(leadLatest.category)}
-                    </span>
-                    <h3 className="text-xl sm:text-2xl font-bold text-[#B51F28] leading-snug font-reading group-hover:underline">
-                      <Link href={`/articles/${leadLatest.slug}`}>
-                        {leadLatest.title}
-                      </Link>
-                    </h3>
-                    <p className="text-sm text-[#24211E]/80 leading-relaxed line-clamp-3">
-                      {leadLatest.excerpt}
-                    </p>
-                  </div>
+        {/* 3. One Featured Publication (Asymmetric Tinted Spread) */}
+        {featuredPub && (
+          <section
+            aria-label="المادة المختارة"
+            className="bg-[#F1E7D9]/55 border-y border-[#E3D8C9] px-5 py-7 sm:px-8 sm:py-9 rounded-lg"
+          >
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+              <div className="lg:col-span-6 space-y-3.5 order-2 lg:order-1">
+                <div className="flex flex-wrap items-center gap-2.5 text-xs">
+                  <span className="px-2.5 py-0.5 rounded bg-[#76232C] text-[#FAF6EF] font-bold">
+                    اختيار التحرير
+                  </span>
+                  <span className="font-bold text-[#76232C]">
+                    {getCategoryLabel(featuredPub.category)}
+                  </span>
+                  <span className="text-[#77716A]">•</span>
+                  <span className="text-[#77716A] inline-flex items-center gap-1">
+                    <Clock className="w-3.5 h-3.5" />
+                    {toArabicDigits(featuredPub.readingMinutes)} د قراءة
+                  </span>
                 </div>
-                <div className="pt-3 border-t border-[#D9C9B5]/80 flex items-center justify-between text-xs text-[#6A5F55]">
-                  <span>
-                    {leadLatest.authorName} | {formatArabicDate(leadLatest.publishedAt)}
+
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-[#282421] leading-[1.35] font-reading">
+                  <Link
+                    href={`/articles/${featuredPub.slug}`}
+                    className="hover:text-[#76232C] transition-colors"
+                  >
+                    {featuredPub.title}
+                  </Link>
+                </h2>
+
+                <p className="text-sm sm:text-base text-[#282421]/85 leading-[1.85] font-reading">
+                  {featuredPub.excerpt}
+                </p>
+
+                <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-[#E3D8C9]">
+                  <span className="text-xs text-[#77716A]">
+                    {featuredPub.authorName} — {formatArabicDate(featuredPub.publishedAt)}
                   </span>
                   <Link
-                    href={`/articles/${leadLatest.slug}`}
-                    className="font-bold text-[#B51F28] inline-flex items-center gap-1"
+                    href={`/articles/${featuredPub.slug}`}
+                    className="inline-flex items-center gap-1.5 text-sm font-bold text-[#76232C] hover:underline"
                   >
-                    <span>اقرأ المقال</span>
-                    <ArrowLeft className="w-3.5 h-3.5" />
+                    <span>اقرأ المادة كاملة</span>
+                    <ArrowLeft className="w-4 h-4" />
                   </Link>
                 </div>
-              </article>
+              </div>
 
-              <div className="lg:col-span-5 flex flex-col gap-4 justify-between">
-                {sideLatest.map((item) => (
-                  <Link
-                    key={item.id}
-                    href={`/articles/${item.slug}`}
-                    className="group flex gap-4 p-3.5 rounded-xl border border-[#D9C9B5] bg-[#F8EBDD]/65 hover:bg-[#F8EBDD] hover:border-[#B51F28]/65 transition-all flex-1 items-center"
-                  >
-                    <div className="w-24 h-24 sm:w-28 sm:h-24 rounded-lg overflow-hidden border border-[#D9C9B5] shrink-0 bg-[#F1E5D6]">
-                      <img
-                        src={item.coverImage}
-                        alt={item.title}
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                    </div>
-                    <div className="min-w-0 flex-1 flex flex-col justify-between gap-1.5">
-                      <span className="self-start inline-block px-2 py-0.5 text-[10px] rounded border border-[#D9C9B5] bg-[#FBF3EA] text-[#6A5F55]">
-                        {getCategoryLabel(item.category)}
-                      </span>
-                      <h3 className="text-sm sm:text-base font-bold text-[#B51F28] leading-snug line-clamp-2 font-reading group-hover:underline">
-                        {item.title}
-                      </h3>
-                      <div className="flex items-center justify-between text-[11px] text-[#6A5F55]">
-                        <span className="truncate">{item.authorName}</span>
-                        <span className="shrink-0">
-                          {formatArabicDate(item.publishedAt)}
-                        </span>
-                      </div>
-                    </div>
-                  </Link>
-                ))}
+              <div className="lg:col-span-6 order-1 lg:order-2">
+                <Link
+                  href={`/articles/${featuredPub.slug}`}
+                  className="group block overflow-hidden rounded-lg border border-[#E3D8C9] aspect-[16/10] bg-[#FAF6EF]"
+                >
+                  <img
+                    src={featuredPub.coverImage}
+                    alt={featuredPub.title}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                </Link>
               </div>
             </div>
           </section>
         )}
 
-        {/* 5. Interactive Literary Archive Timeline */}
-        <HomeArchiveSection items={archiveItems} />
-
-        {/* 6. About AL IRSHAD Spread (Literary Objects Only, No Human Photos) */}
+        {/* 4. Latest Writings */}
         <section className="space-y-6">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-5 rounded-2xl border border-[#D9C9B5] bg-[#FBF3EA] p-6 sm:p-7 flex flex-col justify-between gap-5">
-              <div className="flex items-center gap-4">
-                <img
-                  src="/images/cover-heritage.jpg"
-                  alt="رواق المعرفة والمكتبة"
-                  className="w-20 h-24 rounded-xl object-cover border border-[#D9C9B5]"
-                />
-                <div>
-                  <span className="text-xs font-bold text-[#B51F28]">
-                    عن منصة الإرشاد
-                  </span>
-                  <h2 className="text-xl sm:text-2xl font-bold text-[#24211E] mt-1 font-reading">
-                    {profile.name}
-                  </h2>
-                  <p className="text-xs text-[#6A5F55] mt-1">{profile.title}</p>
-                </div>
-              </div>
+          <div className="flex items-center justify-between gap-4 pb-3 border-b border-[#E3D8C9]">
+            <h2 className="text-xl sm:text-2xl font-bold text-[#282421]">
+              أحدث الكتابات
+            </h2>
+            <Link
+              href="/archive"
+              className="inline-flex items-center gap-1.5 text-sm font-bold text-[#76232C] hover:underline"
+            >
+              <span>الأرشيف الكامل</span>
+              <ArrowLeft className="w-4 h-4" />
+            </Link>
+          </div>
 
-              <blockquote className="rounded-xl border border-[#D9C9B5] bg-[#F8EBDD] p-4 text-sm sm:text-base text-[#24211E] leading-relaxed font-reading">
-                «{profile.shortBio}»
-              </blockquote>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {latestItems.map((item) => (
+              <ArticleCard key={item.id} item={item} />
+            ))}
+          </div>
+        </section>
 
-              <div className="pt-2 border-t border-[#D9C9B5] flex items-center justify-between text-xs">
-                <span className="text-[#6A5F55]">الرؤية والمسيرة</span>
+        {/* 5. Selected Books */}
+        <section className="bg-[#F1E7D9]/45 border border-[#E3D8C9] rounded-lg px-5 py-7 sm:px-8 sm:py-9">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+            <div className="lg:col-span-5 space-y-3">
+              <span className="text-xs font-bold text-[#76232C]">
+                مكتبة الإرشاد
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#282421] leading-snug">
+                مؤلفات مختارة
+              </h2>
+              <p className="text-sm text-[#77716A] leading-relaxed">
+                أعمال مطبوعة ودراسات منهجية مع بطاقات التعريف وفهارس الأبواب والمقالات المرتبطة بها.
+              </p>
+              <div className="pt-2">
                 <Link
-                  href="/about"
-                  className="font-bold text-[#B51F28] inline-flex items-center gap-1 hover:underline"
+                  href="/books"
+                  className="min-h-[42px] inline-flex items-center gap-2 px-5 rounded-lg bg-[#76232C] text-[#FAF6EF] text-sm font-bold hover:bg-[#5C1A21] transition-colors"
                 >
-                  <span>قراءة المزيد</span>
-                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>دخول المكتبة</span>
+                  <ArrowLeft className="w-4 h-4" />
                 </Link>
               </div>
             </div>
 
-            <div className="lg:col-span-7 rounded-2xl border border-[#D9C9B5] bg-[#FBF3EA] p-6 sm:p-8 flex flex-col justify-between gap-6">
-              <div className="space-y-4">
-                <h3 className="text-sm font-bold text-[#24211E] tracking-wide">
-                  التكوين العلمي والإسهام الأدبي
-                </h3>
-                <p className="text-sm sm:text-base text-[#24211E]/90 leading-[1.95] font-reading">
-                  {profile.education}
-                </p>
-                <p className="text-sm sm:text-base text-[#24211E]/85 leading-[1.95] font-reading">
-                  {profile.literaryContributions}
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t border-[#D9C9B5]">
-                {profile.milestones.slice(0, 2).map((m, i) => (
-                  <div
-                    key={i}
-                    className="rounded-xl border border-[#D9C9B5] bg-[#F8EBDD]/70 p-3.5"
+            <div className="lg:col-span-7">
+              <div className="grid grid-cols-3 gap-3 sm:gap-5">
+                {selectedBooks.map((book) => (
+                  <Link
+                    key={book.id}
+                    href={`/books/${book.slug}`}
+                    className="group block space-y-2"
                   >
-                    <span className="text-xs font-bold text-[#B51F28]">
-                      {m.year}
-                    </span>
-                    <h4 className="text-sm font-bold text-[#24211E] mt-0.5">
-                      {m.title}
-                    </h4>
-                  </div>
+                    <div className="overflow-hidden rounded-lg border border-[#E3D8C9] bg-[#FAF6EF] aspect-[3/4] shadow-[0_10px_24px_rgba(40,36,33,0.1)]">
+                      <img
+                        src={book.coverImage}
+                        alt={book.title}
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                      />
+                    </div>
+                    <h3 className="text-xs sm:text-sm font-bold text-[#282421] line-clamp-2 font-reading group-hover:text-[#76232C] transition-colors">
+                      {book.title}
+                    </h3>
+                  </Link>
                 ))}
               </div>
             </div>
           </div>
-
-          <div className="rounded-2xl bg-[#181512] text-[#F8EBDD] p-6 sm:p-10">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-              <div className="space-y-2.5 max-w-2xl">
-                <h3 className="text-2xl sm:text-3xl font-extrabold font-reading">
-                  منصة الإرشاد — حفظ التراث الفكري وإتاحة المعرفة
-                </h3>
-                <p className="text-sm text-[#F8EBDD]/75 leading-relaxed">
-                  {profile.intellectualJourney}
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-3 shrink-0">
-                <Link
-                  href="/poetry"
-                  className="px-5 py-2.5 rounded-full bg-[#F8EBDD] text-[#181512] text-xs sm:text-sm font-bold hover:bg-[#B51F28] hover:text-[#F8EBDD] transition-colors inline-flex items-center gap-2"
-                >
-                  <span>ديوان الشعر</span>
-                  <ArrowLeft className="w-4 h-4" />
-                </Link>
-                <Link
-                  href="/research"
-                  className="px-5 py-2.5 rounded-full border border-[#F8EBDD]/35 text-[#F8EBDD] text-xs sm:text-sm font-bold hover:border-[#F8EBDD] transition-colors"
-                >
-                  البحوث والدراسات
-                </Link>
-              </div>
-            </div>
-          </div>
         </section>
-
-        {/* 7. Newsletter */}
-        <NewsletterCard />
       </div>
     </PublicShell>
   );

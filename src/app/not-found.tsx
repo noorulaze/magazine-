@@ -4,28 +4,28 @@ import { ArrowRight } from "lucide-react";
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-[#F8EBDD] text-[#24211E] flex items-center justify-center px-4">
-      <div className="max-w-md w-full rounded-2xl border border-[#D9C9B5] bg-[#FBF3EA] p-8 text-center space-y-5">
-        <span className="inline-block px-3 py-1 rounded-full border border-[#D9C9B5] bg-[#F8EBDD] text-xs font-bold text-[#B51F28]">
+    <div className="min-h-screen bg-[#FAF6EF] text-[#282421] flex items-center justify-center px-4">
+      <div className="max-w-md w-full border-y border-[#E3D8C9] py-8 text-center space-y-4">
+        <span className="inline-block text-xs font-bold text-[#76232C]">
           ٤٠٤
         </span>
-        <h1 className="text-2xl sm:text-3xl font-extrabold font-reading text-[#24211E]">
+        <h1 className="text-2xl sm:text-3xl font-extrabold font-reading text-[#282421]">
           الصفحة غير موجودة
         </h1>
-        <p className="text-sm text-[#6A5F55] leading-relaxed">
+        <p className="text-sm text-[#77716A] leading-relaxed">
           ربما تم نقل المادة المطلوبة أو تعديل رابطها في الأرشيف. يمكنك العودة إلى الصفحة الرئيسية أو البحث في الأرشيف.
         </p>
         <div className="flex items-center justify-center gap-3 pt-2">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#B51F28] text-[#F8EBDD] text-xs font-bold hover:bg-[#96171F]"
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-[#76232C] text-[#FAF6EF] text-xs font-bold hover:bg-[#5C1A21]"
           >
             <ArrowRight className="w-3.5 h-3.5" />
             <span>الرئيسية</span>
           </Link>
           <Link
             href="/archive"
-            className="px-5 py-2.5 rounded-xl border border-[#D9C9B5] bg-[#F8EBDD] text-xs font-bold hover:border-[#B51F28]"
+            className="px-5 py-2.5 rounded-lg border border-[#E3D8C9] bg-[#F1E7D9]/55 text-xs font-bold hover:border-[#76232C]"
           >
             الأرشيف
           </Link>

@@ -1,10 +1,11 @@
 export type CategorySlug =
   | "articles"
-  | "books"
   | "essays"
-  | "poetry"
   | "research"
-  | "publications";
+  | "poetry"
+  | "reviews"
+  | "publications"
+  | "books";
 
 export interface CategoryMeta {
   slug: CategorySlug;
@@ -16,12 +17,7 @@ export const CATEGORIES: CategoryMeta[] = [
   {
     slug: "articles",
     label: "المقالات",
-    description: "مقالات فكرية وثقافية تتناول قضايا الأدب والفكر والمعرفة المعاصرة.",
-  },
-  {
-    slug: "books",
-    label: "الكتب",
-    description: "المؤلفات والكتب المطبوعة والمخطوطات المحققة للأستاذ.",
+    description: "مقالات ثقافية وفكرية تتناول قضايا الأدب والفكر والمعرفة.",
   },
   {
     slug: "essays",
@@ -29,21 +25,33 @@ export const CATEGORIES: CategoryMeta[] = [
     description: "تأملات ومطولات فكرية في الحضارة والتراث والوعي الإنساني.",
   },
   {
+    slug: "research",
+    label: "البحوث والدراسات",
+    description: "دراسات أكاديمية وبحوث محكمة في اللغة والتراث والتاريخ.",
+  },
+  {
     slug: "poetry",
     label: "الشعر",
     description: "قصائد ومقطوعات شعرية موزونة ومشطورة في الوجدان والحكمة.",
   },
   {
-    slug: "research",
-    label: "البحوث والدراسات",
-    description: "دراسات أكاديمية وبحوث محكمة في اللغة والعلوم الشرعية والتاريخ.",
+    slug: "reviews",
+    label: "المراجعات",
+    description: "قراءات نقدية ومراجعات تحليلية للكتب والإصدارات الفكرية.",
   },
   {
     slug: "publications",
     label: "المنشورات",
     description: "إصدارات دورية وملفات خاصة ومقدمات علمية ومختارات أرشيفية.",
   },
+  {
+    slug: "books",
+    label: "المؤلفات",
+    description: "الكتب المطبوعة والمخطوطات المحققة في مكتبة الإرشاد.",
+  },
 ];
+
+export const ARCHIVE_CATEGORIES = CATEGORIES.filter((c) => c.slug !== "books");
 
 export const CATEGORY_MAP: Record<CategorySlug, CategoryMeta> = Object.fromEntries(
   CATEGORIES.map((c) => [c.slug, c])

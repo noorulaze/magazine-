@@ -74,11 +74,15 @@ export const metadata: Metadata = {
   description:
     "منصة الإرشاد الرقمية: أرشيف معرفي وأدبي وفكري يوثق وينشر المقالات والبحوث والدراسات والشعر والمؤلفات.",
   openGraph: {
+    siteName: "الإرشاد",
     title: "الإرشاد — الأرشيف الأدبي والفكري",
     description:
       "أرشيف رقمي للمعرفة والأدب والبحوث والإسهامات الفكرية باللغة العربية.",
     locale: "ar_AR",
     type: "website",
+  },
+  other: {
+    "content-language": "ar",
   },
 };
 
@@ -93,7 +97,7 @@ export default function RootLayout({
       dir="rtl"
       className={`${notoNaskhArabic.variable} ${notoSansArabic.variable} h-full`}
     >
-      <body className="min-h-full flex flex-col bg-[#F8EBDD] text-[#24211E] antialiased selection:bg-[#B51F28]/15 selection:text-[#B51F28]">
+      <body className="min-h-full flex flex-col bg-[#FAF6EF] text-[#282421] antialiased selection:bg-[#76232C]/15 selection:text-[#76232C]">
         {children}
       </body>
     </html>

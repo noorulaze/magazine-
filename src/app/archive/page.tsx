@@ -10,27 +10,27 @@ import {
 } from "@/lib/mock-data";
 
 export const metadata: Metadata = {
-  title: "الأرشيف الرقمي",
+  title: "الأرشيف",
   description:
-    "تصفح الأرشيف الكامل للمقالات والكتب والمقالات الفكرية والشعر والبحوث والدراسات والمنشورات.",
+    "تصفح المقالات والمقالات الفكرية والبحوث والدراسات والشعر والمراجعات والمنشورات في أرشيف الإرشاد.",
 };
 
 export default function ArchivePage() {
   return (
     <Suspense fallback={<PageSkeleton />}>
       <PublicShell profile={MOCK_PROFILE}>
-        <div className="space-y-7 animate-editorial">
-          <section className="rounded-2xl border border-[#D9C9B5] bg-[#FBF3EA] p-6 sm:p-9 text-center space-y-3">
-            <span className="inline-block px-3 py-1 rounded-full border border-[#D9C9B5] bg-[#F8EBDD] text-xs font-bold text-[#B51F28]">
+        <div className="space-y-6 animate-editorial">
+          <header className="space-y-2 pb-2">
+            <span className="text-xs font-bold text-[#76232C]">
               السجل المعرفي الشامل
             </span>
-            <h1 className="text-3xl sm:text-5xl font-extrabold text-[#24211E] font-reading">
-              الأرشيف الرقمي
+            <h1 className="text-3xl sm:text-4xl font-extrabold text-[#282421] font-reading">
+              الأرشيف
             </h1>
-            <p className="text-sm sm:text-base text-[#6A5F55] max-w-2xl mx-auto leading-relaxed">
-              استعرض كافة المقالات الفكرية، البحوث والدراسات، القصائد، الكتب، والمنشورات مرتبةً ومفهرسةً في واجهةٍ تفاعلية.
+            <p className="text-sm sm:text-base text-[#77716A] max-w-2xl leading-relaxed">
+              تصفح المقالات، والمقالات الفكرية، والبحوث والدراسات، والشعر، والمراجعات، والمنشورات في فهرس واحد.
             </p>
-          </section>
+          </header>
 
           <ArchiveExplorer
             publications={MOCK_PUBLICATIONS}

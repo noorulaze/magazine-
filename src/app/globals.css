@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #F8EBDD;
-  --bg-surface: #FBF3EA;
-  --bg-secondary: #F1E5D6;
-  --text-primary: #24211E;
-  --text-muted: #6A5F55;
-  --accent: #B51F28;
-  --accent-hover: #96171F;
-  --border: #D9C9B5;
-  --border-strong: #C5B29A;
-  --ink-dark: #181512;
+  --bg-canvas: #FAF6EF;
+  --bg-surface: #FFFFFF;
+  --bg-secondary: #F1E7D9;
+  --text-primary: #282421;
+  --text-muted: #77716A;
+  --accent: #76232C;
+  --accent-hover: #5C1A21;
+  --border: #E3D8C9;
+  --border-strong: #CFC1AE;
+  --ink-dark: #1E1A17;
 }
 
 @theme inline {
@@ -49,10 +49,10 @@ body {
   font-family: var(--font-sans-arabic), "Noto Sans Arabic", system-ui, sans-serif;
 }
 
-/* Editorial prose styling for Arabic long-form reading */
+/* Long-form Arabic editorial reading typography */
 .editorial-prose {
   font-family: var(--font-naskh-arabic), "Noto Naskh Arabic", serif;
-  font-size: 1.2rem;
+  font-size: 1.18rem;
   line-height: 2.05;
   color: var(--text-primary);
   text-align: right;
@@ -60,43 +60,41 @@ body {
 
 @media (min-width: 768px) {
   .editorial-prose {
-    font-size: 1.275rem;
+    font-size: 1.25rem;
     line-height: 2.1;
   }
 }
 
 .editorial-prose p {
-  margin-bottom: 1.55em;
+  margin-bottom: 1.5em;
 }
 
 .editorial-prose h2 {
   font-family: var(--font-sans-arabic), "Noto Sans Arabic", sans-serif;
-  font-size: 1.55rem;
+  font-size: 1.45rem;
   font-weight: 700;
   color: var(--accent);
-  margin-top: 2.2em;
-  margin-bottom: 0.75em;
+  margin-top: 2.1em;
+  margin-bottom: 0.7em;
   line-height: 1.45;
 }
 
 .editorial-prose h3 {
   font-family: var(--font-sans-arabic), "Noto Sans Arabic", sans-serif;
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   font-weight: 700;
   color: var(--text-primary);
-  margin-top: 1.75em;
-  margin-bottom: 0.6em;
+  margin-top: 1.7em;
+  margin-bottom: 0.55em;
   line-height: 1.5;
 }
 
 .editorial-prose blockquote {
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-right: 4px solid var(--accent);
-  border-radius: 0.75rem;
-  padding: 1.25rem 1.5rem;
-  margin: 1.85rem 0;
-  font-size: 1.25rem;
+  background-color: var(--bg-secondary);
+  border-right: 3px solid var(--accent);
+  padding: 1.15rem 1.4rem;
+  margin: 1.75rem 0;
+  font-size: 1.2rem;
   line-height: 1.95;
   color: var(--text-primary);
 }
@@ -104,14 +102,14 @@ body {
 .editorial-prose img {
   width: 100%;
   height: auto;
-  border-radius: 0.875rem;
+  border-radius: 0.5rem;
   border: 1px solid var(--border);
-  margin: 2rem 0;
+  margin: 1.85rem 0;
 }
 
 .editorial-prose ul,
 .editorial-prose ol {
-  margin: 1.25rem 0 1.5rem;
+  margin: 1.2rem 0 1.5rem;
   padding-right: 1.5rem;
 }
 
@@ -124,7 +122,7 @@ body {
 }
 
 .editorial-prose li {
-  margin-bottom: 0.55rem;
+  margin-bottom: 0.5rem;
 }
 
 .editorial-prose a {
@@ -133,16 +131,16 @@ body {
   text-underline-offset: 4px;
 }
 
-/* Classical Arabic poetry couplets */
+/* Classical Arabic poetry hemistichs */
 .editorial-prose .poetry-block {
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: 1rem;
-  padding: 1.75rem 1.5rem;
-  margin: 2rem 0;
+  background-color: var(--bg-secondary);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 1.65rem 1.25rem;
+  margin: 1.85rem 0;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.95rem;
 }
 
 .editorial-prose .poetry-line {
@@ -151,7 +149,7 @@ body {
   gap: 0.45rem;
   margin-bottom: 0 !important;
   text-align: center;
-  font-size: 1.25rem;
+  font-size: 1.22rem;
   line-height: 1.9;
 }
 
@@ -162,11 +160,11 @@ body {
   }
 }
 
-/* Subtle editorial fade-in */
+/* Subtle editorial fade */
 @keyframes fadeSlideUp {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -175,10 +173,10 @@ body {
 }
 
 .animate-editorial {
-  animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fadeSlideUp 0.35s ease-out both;
 }
 
-/* TipTap RTL Editor styling */
+/* TipTap RTL Editor styling (for /admin) */
 .ProseMirror {
   outline: none;
   min-height: 360px;
@@ -198,10 +196,9 @@ body {
 }
 
 .ProseMirror blockquote {
-  border-right: 4px solid #B51F28;
-  background: #FBF3EA;
+  border-right: 3px solid #76232C;
+  background: #F1E7D9;
   padding: 0.85rem 1.25rem;
-  border-radius: 0.65rem;
   margin: 1rem 0;
 }
 
@@ -209,7 +206,7 @@ body {
   font-family: var(--font-sans-arabic), "Noto Sans Arabic", sans-serif;
   font-size: 1.4rem;
   font-weight: 700;
-  color: #B51F28;
+  color: #76232C;
   margin: 1.25rem 0 0.5rem;
 }
 
@@ -222,7 +219,7 @@ body {
 
 .ProseMirror img {
   max-width: 100%;
-  border-radius: 0.75rem;
-  border: 1px solid #D9C9B5;
+  border-radius: 0.5rem;
+  border: 1px solid #E3D8C9;
   margin: 1rem 0;
 }

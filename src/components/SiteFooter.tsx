@@ -10,82 +10,136 @@ export function SiteFooter({ profile }: { profile: ScholarProfile }) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const socials = [
-    { label: "إكس", href: profile.socialX },
-    { label: "إنستغرام", href: profile.socialInstagram },
-    { label: "فيسبوك", href: profile.socialFacebook },
-    { label: "تيليغرام", href: profile.socialTelegram },
-  ].filter((s) => Boolean(s.href));
-
   return (
-    <footer className="mt-16 border-t border-[#D9C9B5] bg-[#F8EBDD] text-[#24211E]">
-      <div className="max-w-[1180px] mx-auto px-4 sm:px-6 py-10 sm:py-12">
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-8 border-b border-[#D9C9B5]">
-          <div>
+    <footer className="mt-10 border-t border-[#E3D8C9] bg-[#F1E7D9]/55 text-[#282421]">
+      <div className="max-w-[1140px] mx-auto px-4 sm:px-6 py-8 sm:py-10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-7 pb-7 border-b border-[#E3D8C9]">
+          {/* Brand & Description */}
+          <div className="sm:col-span-2 md:col-span-5 space-y-2.5">
             <Link
               href="/"
-              className="text-3xl font-extrabold text-[#B51F28] font-reading"
+              className="text-3xl font-extrabold text-[#76232C] font-reading inline-block"
             >
               الإرشاد
             </Link>
-            <p className="text-sm text-[#6A5F55] mt-2 max-w-md leading-relaxed">
+            <p className="text-sm text-[#77716A] leading-relaxed max-w-sm">
               {profile.tagline}
             </p>
           </div>
 
-          <nav
-            aria-label="روابط التذييل"
-            className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium"
-          >
-            <Link href="/" className="hover:text-[#B51F28] transition-colors">
-              الرئيسية
-            </Link>
-            <Link href="/archive" className="hover:text-[#B51F28] transition-colors">
-              الأرشيف
-            </Link>
-            <Link href="/articles" className="hover:text-[#B51F28] transition-colors">
-              المقالات
-            </Link>
-            <Link href="/books" className="hover:text-[#B51F28] transition-colors">
-              الكتب
-            </Link>
-            <Link href="/research" className="hover:text-[#B51F28] transition-colors">
-              البحوث
-            </Link>
-            <Link href="/poetry" className="hover:text-[#B51F28] transition-colors">
-              الشعر
-            </Link>
-            <Link href="/about" className="hover:text-[#B51F28] transition-colors">
-              من نحن
-            </Link>
-          </nav>
+          {/* Main Navigation */}
+          <div className="md:col-span-2 space-y-2.5">
+            <h3 className="text-xs font-bold text-[#282421]">التنقل</h3>
+            <ul className="space-y-1.5 text-sm text-[#77716A]">
+              <li>
+                <Link href="/" className="hover:text-[#76232C] transition-colors">
+                  الرئيسية
+                </Link>
+              </li>
+              <li>
+                <Link href="/archive" className="hover:text-[#76232C] transition-colors">
+                  الأرشيف
+                </Link>
+              </li>
+              <li>
+                <Link href="/books" className="hover:text-[#76232C] transition-colors">
+                  المكتبة
+                </Link>
+              </li>
+              <li>
+                <Link href="/about" className="hover:text-[#76232C] transition-colors">
+                  عن الإرشاد
+                </Link>
+              </li>
+            </ul>
+          </div>
 
-          {socials.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2.5 text-xs font-medium">
-              {socials.map((s) => (
-                <a
-                  key={s.label}
-                  href={s.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-3 py-1.5 rounded-full border border-[#D9C9B5] bg-[#FBF3EA] hover:border-[#B51F28] hover:text-[#B51F28] transition-colors"
+          {/* Archive Categories */}
+          <div className="md:col-span-3 space-y-2.5">
+            <h3 className="text-xs font-bold text-[#282421]">أقسام الأرشيف</h3>
+            <ul className="space-y-1.5 text-sm text-[#77716A]">
+              <li>
+                <Link
+                  href="/archive?category=articles"
+                  className="hover:text-[#76232C] transition-colors"
                 >
-                  {s.label}
-                </a>
-              ))}
-            </div>
-          )}
+                  المقالات
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/archive?category=essays"
+                  className="hover:text-[#76232C] transition-colors"
+                >
+                  المقالات الفكرية
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/archive?category=research"
+                  className="hover:text-[#76232C] transition-colors"
+                >
+                  البحوث والدراسات
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/archive?category=poetry"
+                  className="hover:text-[#76232C] transition-colors"
+                >
+                  الشعر
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/archive?category=reviews"
+                  className="hover:text-[#76232C] transition-colors"
+                >
+                  المراجعات
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/books"
+                  className="hover:text-[#76232C] transition-colors"
+                >
+                  المؤلفات
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Legal */}
+          <div className="md:col-span-2 space-y-2.5">
+            <h3 className="text-xs font-bold text-[#282421]">البيانات القانونية</h3>
+            <ul className="space-y-1.5 text-sm text-[#77716A]">
+              <li>
+                <Link
+                  href="/privacy"
+                  className="hover:text-[#76232C] transition-colors"
+                >
+                  سياسة الخصوصية
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/terms"
+                  className="hover:text-[#76232C] transition-colors"
+                >
+                  شروط الاستخدام
+                </Link>
+              </li>
+            </ul>
+          </div>
         </div>
 
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#6A5F55]">
-          <p>
-            © ٢٠٢٦ الإرشاد — جميع الحقوق محفوظة • نصوص العرض الحالية نماذج تحريرية قابلة للتعديل
-          </p>
+        <div className="pt-5 flex items-center justify-between gap-4 text-xs text-[#77716A]">
+          <p>© ٢٠٢٦ الإرشاد. جميع الحقوق محفوظة.</p>
           <button
             type="button"
             onClick={scrollToTop}
             aria-label="العودة إلى الأعلى"
-            className="w-9 h-9 rounded-full bg-[#B51F28] text-[#F8EBDD] flex items-center justify-center hover:bg-[#96171F] transition-colors shadow-sm"
+            className="w-9 h-9 rounded-lg border border-[#E3D8C9] bg-[#FAF6EF] text-[#76232C] flex items-center justify-center hover:bg-[#76232C] hover:text-[#FAF6EF] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#76232C]"
           >
             <ArrowUp className="w-4 h-4" />
           </button>

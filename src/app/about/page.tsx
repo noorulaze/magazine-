@@ -3,13 +3,12 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowLeft } from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
-import { NewsletterCard } from "@/components/NewsletterCard";
 import { MOCK_PROFILE } from "@/lib/mock-data";
 
 export const metadata: Metadata = {
-  title: "من نحن — عن الإرشاد",
+  title: "عن الإرشاد",
   description:
-    "التعريف بمنصة الإرشاد الرقمية، رسالتها في حفظ الأدب والبحوث، ومسيرة الأرشيف.",
+    "التعريف بمشروع الإرشاد الرقمي، رسالته ورؤيته وأهدافه في حفظ المعرفة والأدب والبحوث.",
 };
 
 export default function AboutPage() {
@@ -18,134 +17,71 @@ export default function AboutPage() {
   return (
     <PublicShell profile={profile}>
       <div className="space-y-8 animate-editorial">
-        <section className="rounded-2xl border border-[#D9C9B5] bg-[#FBF3EA] p-6 sm:p-10 text-center space-y-4">
-          <h1 className="text-3xl sm:text-5xl font-extrabold text-[#24211E] tracking-tight">
-            عن <span className="text-[#B51F28]">الإرشاد</span>
+        <header className="space-y-2 pb-6 border-b border-[#E3D8C9]">
+          <span className="text-xs font-bold text-[#76232C]">التعريف بالمنصة</span>
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-[#282421]">
+            عن <span className="text-[#76232C]">الإرشاد</span>
           </h1>
-          <p className="text-base sm:text-lg text-[#6A5F55] max-w-2xl mx-auto font-reading leading-relaxed">
-            «{profile.tagline}»
+          <p className="text-base text-[#77716A] max-w-2xl font-reading leading-relaxed">
+            {profile.tagline}
           </p>
-        </section>
+        </header>
 
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-5 rounded-2xl border border-[#D9C9B5] bg-[#FBF3EA] p-6 sm:p-8 flex flex-col justify-between gap-6">
-            <div className="space-y-5">
-              <div className="overflow-hidden rounded-xl border border-[#D9C9B5] bg-[#F1E5D6] aspect-[3/4]">
-                <img
-                  src="/images/cover-heritage.jpg"
-                  alt="رواق المخطوطات والمعرفة"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-
-              <div>
-                <h2 className="text-2xl font-bold text-[#B51F28] font-reading">
-                  {profile.name}
-                </h2>
-                <p className="text-sm text-[#6A5F55] mt-1">{profile.title}</p>
-              </div>
-
-              <blockquote className="rounded-xl border border-[#D9C9B5] bg-[#F8EBDD] p-4 text-sm sm:text-base leading-relaxed font-reading">
-                «{profile.shortBio}»
-              </blockquote>
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="lg:col-span-5 space-y-4">
+            <div className="overflow-hidden rounded-lg border border-[#E3D8C9] bg-[#F1E7D9] aspect-[4/3]">
+              <img
+                src="/images/cover-heritage.jpg"
+                alt="أرشيف الإرشاد"
+                className="w-full h-full object-cover"
+              />
             </div>
-
-            {profile.contactEmail && (
-              <div className="pt-4 border-t border-[#D9C9B5] text-xs text-[#6A5F55]">
-                التواصل التحريري:{" "}
-                <span className="font-bold text-[#24211E]">
-                  {profile.contactEmail}
-                </span>
-              </div>
-            )}
+            <p className="text-sm sm:text-base text-[#282421] leading-[1.9] font-reading border-r-2 border-[#76232C] pr-4">
+              {profile.shortBio}
+            </p>
           </div>
 
           <div className="lg:col-span-7 space-y-6">
-            <div className="rounded-2xl border border-[#D9C9B5] bg-[#FBF3EA] p-6 sm:p-8 space-y-4">
-              <h2 className="text-xl font-bold text-[#24211E]">
-                التكوين العلمي والمسيرة المنهجية
+            <div className="space-y-2 pb-5 border-b border-[#E3D8C9]">
+              <h2 className="text-lg font-bold text-[#76232C]">
+                الرسالة والرؤية
               </h2>
-              <p className="text-base sm:text-lg text-[#24211E]/90 leading-[2] font-reading">
+              <p className="text-sm sm:text-base text-[#282421]/90 leading-[1.95] font-reading">
                 {profile.education}
               </p>
-            </div>
-
-            <div className="rounded-2xl border border-[#D9C9B5] bg-[#FBF3EA] p-6 sm:p-8 space-y-4">
-              <h2 className="text-xl font-bold text-[#24211E]">
-                الإسهامات الأدبية والفكرية
-              </h2>
-              <p className="text-base sm:text-lg text-[#24211E]/90 leading-[2] font-reading">
-                {profile.literaryContributions}
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-[#D9C9B5] bg-[#FBF3EA] p-6 sm:p-8 space-y-4">
-              <h2 className="text-xl font-bold text-[#24211E]">
-                الرسالة الثقافية ومنهجية التوثيق
-              </h2>
-              <p className="text-base sm:text-lg text-[#24211E]/90 leading-[2] font-reading">
+              <p className="text-sm sm:text-base text-[#282421]/90 leading-[1.95] font-reading">
                 {profile.intellectualJourney}
               </p>
             </div>
-          </div>
-        </section>
 
-        {profile.milestones.length > 0 && (
-          <section className="rounded-2xl border border-[#D9C9B5] bg-[#FBF3EA] p-6 sm:p-8 space-y-6">
-            <h2 className="text-xl sm:text-2xl font-bold text-[#24211E]">
-              محطات المشروع الأرشيفي
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {profile.milestones.map((m, idx) => (
-                <div
-                  key={idx}
-                  className="rounded-xl border border-[#D9C9B5] bg-[#F8EBDD] p-5 space-y-2"
-                >
-                  <span className="inline-block px-2.5 py-0.5 rounded bg-[#B51F28] text-[#F8EBDD] text-xs font-bold">
-                    {m.year}
-                  </span>
-                  <h3 className="text-base font-bold text-[#24211E] leading-snug">
-                    {m.title}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[#6A5F55] leading-relaxed">
-                    {m.description}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        <section className="rounded-2xl bg-[#181512] text-[#F8EBDD] p-6 sm:p-10">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="space-y-2 max-w-2xl">
-              <h2 className="text-2xl sm:text-3xl font-extrabold font-reading">
-                الإرشاد — أرشيف المعرفة والأدب والبحث
+            <div className="space-y-3">
+              <h2 className="text-lg font-bold text-[#76232C]">
+                أهداف الأرشيف
               </h2>
-              <p className="text-sm text-[#F8EBDD]/75 leading-relaxed">
-                بوابة رقمية توثق الأعمال الفكرية واللغوية والشعرية وتتيحها للقراء والباحثين بتصميم عربي أصيل.
-              </p>
-            </div>
+              <ul className="space-y-2 text-sm sm:text-base text-[#282421]/90 leading-relaxed font-reading list-disc pr-5">
+                <li>صون النصوص الأدبية والفكرية والبحوث العلمية في بيئة رقمية منظمة.</li>
+                <li>تقديم المحتوى العربي بإخراج طباعي يحترم جمالية الخط العربي ووضوح القراءة.</li>
+                <li>تيسير البحث والتصنيف الموضوعي عبر المقالات والدراسات والشعر والمراجعات والمؤلفات.</li>
+              </ul>
 
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <Link
-                href="/archive"
-                className="px-5 py-2.5 rounded-full bg-[#F8EBDD] text-[#181512] text-xs sm:text-sm font-bold hover:bg-[#B51F28] hover:text-[#F8EBDD] transition-colors inline-flex items-center gap-2"
-              >
-                <span>تصفح الأرشيف</span>
-                <ArrowLeft className="w-4 h-4" />
-              </Link>
-              <Link
-                href="/books"
-                className="px-5 py-2.5 rounded-full border border-[#F8EBDD]/35 text-[#F8EBDD] text-xs sm:text-sm font-bold hover:border-[#F8EBDD] transition-colors"
-              >
-                مكتبة الكتب
-              </Link>
+              <div className="pt-4 flex flex-wrap gap-3">
+                <Link
+                  href="/archive"
+                  className="min-h-[42px] px-5 rounded-lg bg-[#76232C] text-[#FAF6EF] text-xs sm:text-sm font-bold hover:bg-[#5C1A21] transition-colors inline-flex items-center gap-2"
+                >
+                  <span>تصفح الأرشيف</span>
+                  <ArrowLeft className="w-4 h-4" />
+                </Link>
+                <Link
+                  href="/books"
+                  className="min-h-[42px] px-5 rounded-lg border border-[#E3D8C9] bg-[#F1E7D9]/55 text-xs sm:text-sm font-bold text-[#282421] hover:border-[#76232C]"
+                >
+                  المكتبة
+                </Link>
+              </div>
             </div>
           </div>
         </section>
-
-        <NewsletterCard />
       </div>
     </PublicShell>
   );

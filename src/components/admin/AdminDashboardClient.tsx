@@ -951,7 +951,7 @@ export function AdminDashboardClient({
                       dir="ltr"
                       value={pubSlug}
                       onChange={(e) => setPubSlug(e.target.value)}
-                      placeholder="auto-generated-slug"
+                      placeholder="يُنشأ تلقائياً"
                       className="w-full rounded-lg border border-[#D9C9B5] bg-[#FBF3EA] px-3 py-2 text-xs text-left"
                     />
                   </div>
@@ -1254,7 +1254,7 @@ export function AdminDashboardClient({
                     onChange={(e) =>
                       setProfile({ ...profile, contactEmail: e.target.value })
                     }
-                    placeholder="Contact email"
+                    placeholder="البريد الإلكتروني للتواصل"
                     className="w-full rounded-lg border border-[#D9C9B5] bg-[#FBF3EA] px-3 py-2 text-xs text-left"
                   />
                   <input
@@ -1264,7 +1264,7 @@ export function AdminDashboardClient({
                     onChange={(e) =>
                       setProfile({ ...profile, socialX: e.target.value })
                     }
-                    placeholder="X / Twitter URL"
+                    placeholder="رابط منصة إكس"
                     className="w-full rounded-lg border border-[#D9C9B5] bg-[#FBF3EA] px-3 py-2 text-xs text-left"
                   />
                   <input
@@ -1274,7 +1274,7 @@ export function AdminDashboardClient({
                     onChange={(e) =>
                       setProfile({ ...profile, socialInstagram: e.target.value })
                     }
-                    placeholder="Instagram URL"
+                    placeholder="رابط إنستغرام"
                     className="w-full rounded-lg border border-[#D9C9B5] bg-[#FBF3EA] px-3 py-2 text-xs text-left"
                   />
                   <input
@@ -1284,7 +1284,7 @@ export function AdminDashboardClient({
                     onChange={(e) =>
                       setProfile({ ...profile, socialTelegram: e.target.value })
                     }
-                    placeholder="Telegram URL"
+                    placeholder="رابط تيليغرام"
                     className="w-full rounded-lg border border-[#D9C9B5] bg-[#FBF3EA] px-3 py-2 text-xs text-left"
                   />
                 </div>

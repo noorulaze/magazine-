@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, BookOpen, Calendar, FileText, Layers } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Calendar, ChevronLeft, FileText, Layers } from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
 import { ArticleCard } from "@/components/ArticleCard";
 import { ShareButtons } from "@/components/ShareButtons";
@@ -46,141 +46,147 @@ export default async function BookPage({
   const relatedArticles = MOCK_PUBLICATIONS.filter((p) => p.bookId === book.id);
 
   const infoRows = [
-    { label: "الصفة / المؤلف", value: book.author },
-    { label: "سنة العرض", value: book.publicationYear },
+    { label: "إعداد / تأليف", value: book.author },
+    { label: "سنة الإصدار", value: book.publicationYear },
     { label: "جهة النشر", value: book.publisher },
     { label: "عدد الصفحات", value: book.pagesCount },
     { label: "الطبعة", value: book.edition },
-    { label: "ملاحظة التوثيق", value: book.isbn },
+    { label: "التصنيف", value: book.isbn },
   ].filter((r) => Boolean(r.value));
 
   return (
     <PublicShell profile={MOCK_PROFILE}>
       <div className="space-y-8 animate-editorial">
-        <div className="flex items-center justify-between">
-          <Link
-            href="/books"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#6A5F55] hover:text-[#B51F28] transition-colors"
-          >
-            <ArrowRight className="w-3.5 h-3.5" />
-            <span>العودة إلى مكتبة الكتب</span>
+        {/* Breadcrumbs */}
+        <nav
+          aria-label="مسار التصفح"
+          className="flex flex-wrap items-center gap-1.5 text-xs text-[#77716A] pb-3 border-b border-[#E3D8C9]"
+        >
+          <Link href="/" className="hover:text-[#76232C] transition-colors">
+            الرئيسية
           </Link>
-        </div>
+          <ChevronLeft className="w-3.5 h-3.5 shrink-0" />
+          <Link href="/books" className="hover:text-[#76232C] transition-colors">
+            المكتبة
+          </Link>
+          <ChevronLeft className="w-3.5 h-3.5 shrink-0" />
+          <span className="text-[#282421] line-clamp-1">{book.title}</span>
+        </nav>
 
-        <section className="rounded-2xl border border-[#D9C9B5] bg-[#FBF3EA] p-6 sm:p-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div className="lg:col-span-4 space-y-4">
-              <div className="overflow-hidden rounded-2xl border border-[#D9C9B5] bg-[#F1E5D6] aspect-[3/4] shadow-[0_18px_40px_rgba(36,33,30,0.14)]">
-                <img
-                  src={book.coverImage}
-                  alt={book.title}
-                  className="w-full h-full object-cover"
-                />
-              </div>
-
-              <ShareButtons title={book.title} />
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="lg:col-span-4 space-y-4">
+            <div className="overflow-hidden rounded-lg border border-[#E3D8C9] bg-[#F1E7D9] aspect-[3/4] shadow-[0_14px_32px_rgba(40,36,33,0.12)]">
+              <img
+                src={book.coverImage}
+                alt={book.title}
+                className="w-full h-full object-cover"
+              />
             </div>
 
-            <div className="lg:col-span-8 space-y-6">
-              <div className="space-y-3 pb-5 border-b border-[#D9C9B5]">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded border border-[#D9C9B5] bg-[#F8EBDD] text-xs font-bold text-[#B51F28]">
-                  <BookOpen className="w-3.5 h-3.5" />
-                  <span>بطاقة كتاب — نموذج عرض</span>
-                </span>
+            <ShareButtons title={book.title} />
 
-                <h1 className="text-2xl sm:text-4xl font-extrabold text-[#B51F28] leading-snug font-reading">
-                  {book.title}
-                </h1>
-
-                <p className="text-sm sm:text-base font-bold text-[#24211E]">
-                  {book.author}
-                </p>
-              </div>
-
-              <div className="rounded-xl border border-[#D9C9B5] bg-[#F8EBDD] p-4 sm:p-5 text-base sm:text-lg text-[#24211E] leading-[1.9] font-reading">
-                {book.shortDescription}
-              </div>
-
-              <div className="space-y-3">
-                <h2 className="text-lg font-bold text-[#24211E] flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-[#B51F28]" />
-                  <span>التعريف بالكتاب</span>
-                </h2>
-                <p className="text-base sm:text-lg text-[#24211E]/90 leading-[2] font-reading">
-                  {book.fullDescription}
-                </p>
-              </div>
-
-              <div className="space-y-3 pt-4 border-t border-[#D9C9B5]">
-                <h2 className="text-lg font-bold text-[#24211E] flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-[#B51F28]" />
-                  <span>بيانات الإصدار التمثيلية</span>
-                </h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {infoRows.map((row) => (
-                    <div
-                      key={row.label}
-                      className="rounded-xl border border-[#D9C9B5] bg-[#F8EBDD]/75 px-4 py-3 flex items-center justify-between gap-3 text-sm"
-                    >
-                      <span className="text-[#6A5F55] font-medium">
-                        {row.label}
-                      </span>
-                      <span className="font-bold text-[#24211E] text-left">
-                        {row.value}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {book.toc.length > 0 && (
-                <div className="space-y-3 pt-4 border-t border-[#D9C9B5]">
-                  <h2 className="text-lg font-bold text-[#24211E] flex items-center gap-2">
-                    <Layers className="w-4 h-4 text-[#B51F28]" />
-                    <span>فهرس الفصول النموذجي</span>
-                  </h2>
-                  <ul className="space-y-2">
-                    {book.toc.map((chapter, idx) => (
-                      <li
-                        key={idx}
-                        className="rounded-xl border border-[#D9C9B5] bg-[#F8EBDD]/60 px-4 py-2.5 text-sm sm:text-base font-reading text-[#24211E]"
-                      >
-                        {chapter}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
-          </div>
-        </section>
-
-        <section className="rounded-2xl border border-[#D9C9B5] bg-[#FBF3EA] p-5 sm:p-7">
-          <div className="flex items-center justify-between pb-4 mb-5 border-b border-[#D9C9B5]">
-            <h2 className="text-xl font-bold text-[#24211E]">
-              مقالات ودراسات مرتبطة بالكتاب
-            </h2>
             <Link
-              href="/archive"
-              className="text-xs font-bold text-[#B51F28] hover:underline inline-flex items-center gap-1"
+              href="/books"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#76232C] hover:underline pt-1"
             >
-              <span>تصفح الأرشيف</span>
-              <ArrowLeft className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5" />
+              <span>العودة إلى المكتبة</span>
             </Link>
           </div>
 
-          {relatedArticles.length === 0 ? (
-            <p className="text-sm text-[#6A5F55] py-4">
-              لا توجد مقالات مرتبطة بهذا الكتاب حتى الآن.
+          <div className="lg:col-span-8 space-y-6">
+            <div className="space-y-3 pb-5 border-b border-[#E3D8C9]">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-[#76232C] text-[#FAF6EF] text-xs font-bold">
+                <BookOpen className="w-3.5 h-3.5" />
+                <span>بطاقة كتاب</span>
+              </span>
+
+              <h1 className="text-2xl sm:text-4xl font-extrabold text-[#282421] leading-snug font-reading">
+                {book.title}
+              </h1>
+
+              <p className="text-sm sm:text-base font-bold text-[#77716A]">
+                {book.author}
+              </p>
+            </div>
+
+            <p className="text-base sm:text-lg text-[#282421] leading-[1.9] font-reading border-r-2 border-[#76232C] pr-4">
+              {book.shortDescription}
             </p>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+
+            <div className="space-y-2.5">
+              <h2 className="text-base font-bold text-[#282421] flex items-center gap-2">
+                <FileText className="w-4 h-4 text-[#76232C]" />
+                <span>التعريف بالكتاب</span>
+              </h2>
+              <p className="text-base text-[#282421]/90 leading-[2] font-reading">
+                {book.fullDescription}
+              </p>
+            </div>
+
+            <div className="space-y-3 pt-4 border-t border-[#E3D8C9]">
+              <h2 className="text-base font-bold text-[#282421] flex items-center gap-2">
+                <Calendar className="w-4 h-4 text-[#76232C]" />
+                <span>بيانات النشر</span>
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {infoRows.map((row) => (
+                  <div
+                    key={row.label}
+                    className="rounded-lg border border-[#E3D8C9] bg-[#F1E7D9]/45 px-4 py-2.5 flex items-center justify-between gap-3 text-sm"
+                  >
+                    <span className="text-[#77716A]">{row.label}</span>
+                    <span className="font-bold text-[#282421] text-left">
+                      {row.value}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {book.toc.length > 0 && (
+              <div className="space-y-3 pt-4 border-t border-[#E3D8C9]">
+                <h2 className="text-base font-bold text-[#282421] flex items-center gap-2">
+                  <Layers className="w-4 h-4 text-[#76232C]" />
+                  <span>محتويات الكتاب</span>
+                </h2>
+                <ul className="divide-y divide-[#E3D8C9] border-y border-[#E3D8C9]">
+                  {book.toc.map((chapter, idx) => (
+                    <li
+                      key={idx}
+                      className="py-2.5 text-sm sm:text-base font-reading text-[#282421]"
+                    >
+                      {chapter}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {relatedArticles.length > 0 && (
+          <section className="pt-8 border-t border-[#E3D8C9] space-y-5">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-bold text-[#282421]">
+                مقالات ودراسات مرتبطة بالكتاب
+              </h2>
+              <Link
+                href="/archive"
+                className="text-xs font-bold text-[#76232C] hover:underline inline-flex items-center gap-1"
+              >
+                <span>تصفح الأرشيف</span>
+                <ArrowLeft className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {relatedArticles.map((item) => (
                 <ArticleCard key={item.id} item={item} />
               ))}
             </div>
-          )}
-        </section>
+          </section>
+        )}
       </div>
     </PublicShell>
   );

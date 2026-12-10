@@ -29,29 +29,38 @@ export function BooksExplorer({ books }: { books: Book[] }) {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-[#D9C9B5] bg-[#FBF3EA] p-4 sm:p-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        <div className="flex-1 flex items-center gap-2 rounded-xl border border-[#D9C9B5] bg-[#F8EBDD] px-3.5 py-2 focus-within:border-[#B51F28]">
-          <Search className="w-4 h-4 text-[#B51F28] shrink-0" />
+      <div className="py-3.5 border-y border-[#E3D8C9] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div className="flex-1 flex items-center gap-2.5 rounded-lg border border-[#E3D8C9] bg-[#FFFFFF] px-3.5 py-2 focus-within:border-[#76232C]">
+          <Search className="w-4 h-4 text-[#76232C] shrink-0" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="ابحث في عناوين الكتب أو الموضوعات..."
-            className="w-full bg-transparent text-sm text-[#24211E] placeholder:text-[#8E8174] focus:outline-none"
+            className="w-full bg-transparent text-sm text-[#282421] placeholder:text-[#77716A] focus:outline-none"
           />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              className="text-xs font-bold text-[#77716A] hover:text-[#76232C]"
+            >
+              مسح
+            </button>
+          )}
         </div>
 
         <div className="flex items-center gap-2 text-xs">
-          <span className="text-[#6A5F55]">
-            {toArabicDigits(filtered.length)} كتب
+          <span className="text-[#77716A]">
+            عدد المؤلفات: {toArabicDigits(filtered.length)}
           </span>
           <button
             type="button"
             onClick={() => setSort("newest")}
-            className={`px-3 py-2 rounded-lg border font-medium ${
+            className={`min-h-[38px] px-3 rounded-lg border font-medium ${
               sort === "newest"
-                ? "bg-[#24211E] border-[#24211E] text-[#F8EBDD]"
-                : "bg-[#F8EBDD] border-[#D9C9B5]"
+                ? "bg-[#282421] border-[#282421] text-[#FAF6EF]"
+                : "bg-[#FAF6EF] border-[#E3D8C9]"
             }`}
           >
             الأحدث
@@ -59,10 +68,10 @@ export function BooksExplorer({ books }: { books: Book[] }) {
           <button
             type="button"
             onClick={() => setSort("oldest")}
-            className={`px-3 py-2 rounded-lg border font-medium ${
+            className={`min-h-[38px] px-3 rounded-lg border font-medium ${
               sort === "oldest"
-                ? "bg-[#24211E] border-[#24211E] text-[#F8EBDD]"
-                : "bg-[#F8EBDD] border-[#D9C9B5]"
+                ? "bg-[#282421] border-[#282421] text-[#FAF6EF]"
+                : "bg-[#FAF6EF] border-[#E3D8C9]"
             }`}
           >
             الأقدم
@@ -71,11 +80,20 @@ export function BooksExplorer({ books }: { books: Book[] }) {
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#D9C9B5] bg-[#FBF3EA] p-12 text-center text-sm text-[#6A5F55]">
-          لا توجد كتب مطابقة لعبارة البحث.
+        <div className="py-12 border-y border-dashed border-[#E3D8C9] text-center space-y-2">
+          <p className="text-sm font-bold text-[#282421]">
+            لا توجد كتب مطابقة لعبارة البحث «{query}»
+          </p>
+          <button
+            type="button"
+            onClick={() => setQuery("")}
+            className="text-xs font-bold text-[#76232C] hover:underline"
+          >
+            عرض جميع الكتب
+          </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {filtered.map((book) => (
             <BookCard key={book.id} book={book} />
           ))}
