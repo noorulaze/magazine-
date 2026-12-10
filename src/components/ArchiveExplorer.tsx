@@ -30,7 +30,9 @@ export function ArchiveExplorer({
   const urlCategory = searchParams.get("category");
   const urlQuery = searchParams.get("q");
   const urlFeatured = searchParams.get("featured");
+  const urlSig = `${urlCategory ?? ""}|${urlQuery ?? ""}|${urlFeatured ?? ""}`;
 
+  const [prevUrlSig, setPrevUrlSig] = useState<string>(urlSig);
   const [category, setCategory] = useState<string>(urlCategory || initialCategory);
   const [search, setSearch] = useState<string>(urlQuery ?? initialQuery);
   const [sort, setSort] = useState<"newest" | "oldest">("newest");
@@ -38,6 +40,14 @@ export function ArchiveExplorer({
     urlFeatured === "1" || initialFeatured
   );
   const [page, setPage] = useState<number>(1);
+
+  if (urlSig !== prevUrlSig) {
+    setPrevUrlSig(urlSig);
+    setCategory(urlCategory || initialCategory);
+    setSearch(urlQuery ?? initialQuery);
+    setFeaturedOnly(urlFeatured === "1" || initialFeatured);
+    setPage(1);
+  }
 
   const archiveTabs = useMemo(
     () => CATEGORIES.filter((c) => c.slug !== "books"),
@@ -303,7 +313,7 @@ export function ArchiveExplorer({
           {totalPages > 1 && (
             <nav
               aria-label="ترقيم الصفحات"
-              className="flex items-center justify-center gap-2 pt-2"
+              className="flex flex-wrap items-center justify-center gap-2 pt-2"
             >
               <button
                 type="button"
