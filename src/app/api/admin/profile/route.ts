@@ -1,8 +1,14 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
-import { getDb } from "@/lib/db";
+import {
+  assertPersistentWritesReady,
+  dbRun,
+  PersistenceUnavailableError,
+} from "@/lib/db";
 import { ensureSeeded } from "@/lib/seed";
 import { getScholarProfile } from "@/lib/queries";
+import { verifySameOrigin } from "@/lib/security";
 
 export async function GET() {
   const admin = await requireAdmin();
@@ -14,51 +20,63 @@ export async function GET() {
 }
 
 export async function PUT(req: Request) {
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json({ error: "طلب غير مصرح به." }, { status: 403 });
+  }
+
   const admin = await requireAdmin();
   if (!admin) {
     return NextResponse.json({ error: "غير مصرح" }, { status: 401 });
   }
 
   try {
+    await assertPersistentWritesReady();
     const body = await req.json();
     const existing = await getScholarProfile();
-    const db = await getDb();
     await ensureSeeded();
 
     const milestones = Array.isArray(body?.milestones)
       ? body.milestones
       : existing.milestones;
 
-    db.prepare(
+    await dbRun(
       `UPDATE scholar_profile SET
         name = ?, title = ?, tagline = ?, portrait_url = ?,
         short_bio = ?, education = ?, literary_contributions = ?,
         intellectual_journey = ?, milestones_json = ?,
         social_x = ?, social_instagram = ?, social_facebook = ?,
         social_telegram = ?, contact_email = ?, updated_at = ?
-       WHERE id = 1`
-    ).run(
-      String(body?.name ?? existing.name).trim(),
-      String(body?.title ?? existing.title).trim(),
-      String(body?.tagline ?? existing.tagline).trim(),
-      String(body?.portraitUrl ?? existing.portraitUrl).trim(),
-      String(body?.shortBio ?? existing.shortBio).trim(),
-      String(body?.education ?? existing.education).trim(),
-      String(body?.literaryContributions ?? existing.literaryContributions).trim(),
-      String(body?.intellectualJourney ?? existing.intellectualJourney).trim(),
-      JSON.stringify(milestones),
-      String(body?.socialX ?? existing.socialX).trim(),
-      String(body?.socialInstagram ?? existing.socialInstagram).trim(),
-      String(body?.socialFacebook ?? existing.socialFacebook).trim(),
-      String(body?.socialTelegram ?? existing.socialTelegram).trim(),
-      String(body?.contactEmail ?? existing.contactEmail).trim(),
-      new Date().toISOString()
+       WHERE id = 1`,
+      [
+        String(body?.name ?? existing.name).trim(),
+        String(body?.title ?? existing.title).trim(),
+        String(body?.tagline ?? existing.tagline).trim(),
+        String(body?.portraitUrl ?? existing.portraitUrl).trim(),
+        String(body?.shortBio ?? existing.shortBio).trim(),
+        String(body?.education ?? existing.education).trim(),
+        String(
+          body?.literaryContributions ?? existing.literaryContributions
+        ).trim(),
+        String(body?.intellectualJourney ?? existing.intellectualJourney).trim(),
+        JSON.stringify(milestones),
+        String(body?.socialX ?? existing.socialX).trim(),
+        String(body?.socialInstagram ?? existing.socialInstagram).trim(),
+        String(body?.socialFacebook ?? existing.socialFacebook).trim(),
+        String(body?.socialTelegram ?? existing.socialTelegram).trim(),
+        String(body?.contactEmail ?? existing.contactEmail).trim(),
+        new Date().toISOString(),
+      ]
     );
 
+    revalidatePath("/");
+    revalidatePath("/about");
     return NextResponse.json({ ok: true });
-  } catch {
+  } catch (err) {
+    if (err instanceof PersistenceUnavailableError) {
+      return NextResponse.json({ error: err.message }, { status: 503 });
+    }
     return NextResponse.json(
-      { error: "تعذر تحديث السيرة الذاتية." },
+      { error: "تعذر تحديث بيانات المنصة." },
       { status: 500 }
     );
   }

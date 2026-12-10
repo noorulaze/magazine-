@@ -1,20 +1,26 @@
-import React from "react";
+import React, { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { ArrowLeft, ArrowRight, BookOpen, Clock, Calendar, ChevronLeft } from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
 import { ReadingProgress } from "@/components/ReadingProgress";
 import { ShareButtons } from "@/components/ShareButtons";
 import { ArticleCard } from "@/components/ArticleCard";
 import { BotanicalCorner } from "@/components/EditorialDecor";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { getCategoryLabel } from "@/lib/constants";
 import { formatArabicDate, toArabicDigits } from "@/lib/format";
+import { sanitizeEditorialHtml } from "@/lib/security";
+import { MOCK_PUBLICATIONS } from "@/lib/mock-data";
 import {
-  MOCK_BOOKS,
-  MOCK_PROFILE,
-  MOCK_PUBLICATIONS,
-} from "@/lib/mock-data";
+  getAdjacentPublications,
+  getBookById,
+  getPublicationBySlug,
+  getRelatedPublications,
+  getScholarProfile,
+} from "@/lib/queries";
 
 export function generateStaticParams() {
   return MOCK_PUBLICATIONS.map((p) => ({ slug: p.slug }));
@@ -27,7 +33,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const decoded = decodeURIComponent(slug);
-  const article = MOCK_PUBLICATIONS.find((p) => p.slug === decoded);
+  let article = null;
+  try {
+    article = await getPublicationBySlug(decoded);
+  } catch {
+    article = MOCK_PUBLICATIONS.find((p) => p.slug === decoded) ?? null;
+  }
   if (!article) {
     return { title: "مادة غير موجودة" };
   }
@@ -37,38 +48,30 @@ export async function generateMetadata({
   };
 }
 
-export default async function ArticlePage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await params;
+async function ArticleContent({ slug }: { slug: string }) {
+  await connection();
   const decoded = decodeURIComponent(slug);
-  const sorted = [...MOCK_PUBLICATIONS].sort((a, b) =>
-    b.publishedAt.localeCompare(a.publishedAt)
-  );
-  const idx = sorted.findIndex((p) => p.slug === decoded);
-  if (idx === -1) {
+  const article = await getPublicationBySlug(decoded);
+  if (!article) {
     notFound();
   }
 
-  const article = sorted[idx];
-  const next = idx > 0 ? sorted[idx - 1] : null;
-  const prev = idx < sorted.length - 1 ? sorted[idx + 1] : null;
-  const related = sorted
-    .filter((p) => p.id !== article.id)
-    .sort((a, b) =>
-      a.category === article.category && b.category !== article.category ? -1 : 0
-    )
-    .slice(0, 3);
-  const linkedBook = article.bookId
-    ? MOCK_BOOKS.find((b) => b.id === article.bookId) ?? null
-    : null;
+  const [profile, adjacent, related, linkedBook] = await Promise.all([
+    getScholarProfile(),
+    getAdjacentPublications(article.publishedAt, article.id),
+    getRelatedPublications(article.category, article.id, 3),
+    article.bookId ? getBookById(article.bookId) : Promise.resolve(null),
+  ]);
+
+  const { prev, next } = adjacent;
+  const safeBook =
+    linkedBook && linkedBook.status === "published" ? linkedBook : null;
+  const safeContentHtml = sanitizeEditorialHtml(article.contentHtml);
 
   return (
     <>
       <ReadingProgress />
-      <PublicShell profile={MOCK_PROFILE}>
+      <PublicShell profile={profile}>
         <article className="space-y-8 animate-editorial">
           {/* Breadcrumbs */}
           <nav
@@ -174,9 +177,9 @@ export default async function ArticlePage({
                 </div>
               )}
 
-              {linkedBook && (
+              {safeBook && (
                 <Link
-                  href={`/books/${linkedBook.slug}`}
+                  href={`/books/${safeBook.slug}`}
                   className="block p-3.5 rounded-xl border border-[#D5BE94] bg-[#EFE2D1]/45 hover:border-[#76232C] transition-colors space-y-2"
                 >
                   <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#76232C]">
@@ -185,12 +188,12 @@ export default async function ArticlePage({
                   </div>
                   <div className="flex items-center gap-3">
                     <img
-                      src={linkedBook.coverImage}
-                      alt={linkedBook.title}
+                      src={safeBook.coverImage}
+                      alt={safeBook.title}
                       className="w-12 h-16 rounded object-cover border border-[#E3D8C9] shrink-0"
                     />
                     <p className="text-xs font-bold text-[#282421] line-clamp-2 leading-snug">
-                      {linkedBook.title}
+                      {safeBook.title}
                     </p>
                   </div>
                 </Link>
@@ -208,7 +211,7 @@ export default async function ArticlePage({
             <div className="lg:col-span-9 order-1 lg:order-2">
               <div
                 className="editorial-prose max-w-[70ch] mx-auto"
-                dangerouslySetInnerHTML={{ __html: article.contentHtml }}
+                dangerouslySetInnerHTML={{ __html: safeContentHtml }}
               />
 
               {(prev || next) && (
@@ -276,5 +279,18 @@ export default async function ArticlePage({
         </article>
       </PublicShell>
     </>
+  );
+}
+
+export default async function ArticlePage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <ArticleContent slug={slug} />
+    </Suspense>
   );
 }

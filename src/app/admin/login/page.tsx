@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Lock, ArrowRight } from "lucide-react";
+import { Lock, ArrowRight, BookOpen, AlertCircle } from "lucide-react";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -22,9 +22,9 @@ export default function AdminLoginPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setError(data.error || "بيانات الدخول غير صحيحة.");
+        setError(data?.error || "بيانات الدخول غير صحيحة.");
         setLoading(false);
         return;
       }
@@ -37,34 +37,37 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8EBDD] text-[#24211E] flex flex-col items-center justify-center px-4 py-10">
-      <div className="w-full max-w-md space-y-6">
+    <div className="min-h-screen bg-[#FAF6EF] text-[#282421] editorial-lattice flex flex-col items-center justify-center px-4 py-10">
+      <div className="w-full max-w-md space-y-6 animate-editorial">
         <div className="text-center space-y-2">
           <Link
             href="/"
-            className="text-4xl font-extrabold text-[#B51F28] font-reading"
+            className="inline-flex items-center gap-2.5 text-4xl font-extrabold text-[#76232C] font-reading"
           >
-            الإرشاد
+            <span className="w-9 h-9 rounded-lg bg-[#76232C]/10 border border-[#D5BE94] flex items-center justify-center text-[#76232C]">
+              <BookOpen className="w-5 h-5" />
+            </span>
+            <span>الإرشاد</span>
           </Link>
-          <p className="text-sm text-[#6A5F55]">
-            بوابة إدارة الأرشيف والمحتوى العلمي والأدبي
+          <p className="text-sm text-[#77716A]">
+            بوابة إدارة الأرشيف والمحتوى والنشرة البريدية
           </p>
         </div>
 
         <form
           onSubmit={handleSubmit}
-          className="rounded-2xl border border-[#D9C9B5] bg-[#FBF3EA] p-6 sm:p-8 shadow-[0_8px_28px_rgba(36,33,30,0.06)] space-y-5"
+          className="rounded-2xl border border-[#D5BE94] bg-[#FFFDF9] p-6 sm:p-8 shadow-[0_14px_34px_rgba(40,36,33,0.08)] space-y-5"
         >
-          <div className="flex items-center gap-2.5 pb-4 border-b border-[#D9C9B5]">
-            <div className="w-9 h-9 rounded-xl bg-[#B51F28]/10 text-[#B51F28] flex items-center justify-center">
+          <div className="flex items-center gap-3 pb-4 border-b border-[#E3D8C9]">
+            <div className="w-10 h-10 rounded-xl bg-[#76232C]/10 text-[#76232C] flex items-center justify-center shrink-0">
               <Lock className="w-4 h-4" />
             </div>
             <div>
-              <h1 className="text-lg font-bold text-[#24211E]">
+              <h1 className="text-lg font-extrabold text-[#282421]">
                 تسجيل دخول الإدارة
               </h1>
-              <p className="text-xs text-[#6A5F55]">
-                أدخل بيانات حساب المشرف للمتابعة
+              <p className="text-xs text-[#77716A]">
+                أدخل بيانات حساب المشرف للوصول إلى لوحة التحكم
               </p>
             </div>
           </div>
@@ -73,26 +76,27 @@ export default function AdminLoginPage() {
             <div className="space-y-1.5">
               <label
                 htmlFor="email"
-                className="block text-xs font-bold text-[#24211E]"
+                className="block text-xs font-bold text-[#282421]"
               >
-                البريد الإلكتروني
+                البريد الإلكتروني للإدارة
               </label>
               <input
                 id="email"
                 type="email"
                 required
                 dir="ltr"
+                autoComplete="username"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="admin@alirshad.org"
-                className="w-full rounded-xl border border-[#D9C9B5] bg-[#F8EBDD] px-4 py-2.5 text-sm text-left text-[#24211E] focus:outline-none focus:border-[#B51F28]"
+                className="w-full rounded-xl border border-[#D5BE94] bg-[#FAF6EF] px-4 py-2.5 text-sm text-left text-[#282421] focus:outline-none focus:border-[#76232C] focus:ring-2 focus:ring-[#76232C]/15"
               />
             </div>
 
             <div className="space-y-1.5">
               <label
                 htmlFor="password"
-                className="block text-xs font-bold text-[#24211E]"
+                className="block text-xs font-bold text-[#282421]"
               >
                 كلمة المرور
               </label>
@@ -101,24 +105,29 @@ export default function AdminLoginPage() {
                 type="password"
                 required
                 dir="ltr"
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full rounded-xl border border-[#D9C9B5] bg-[#F8EBDD] px-4 py-2.5 text-sm text-left text-[#24211E] focus:outline-none focus:border-[#B51F28]"
+                className="w-full rounded-xl border border-[#D5BE94] bg-[#FAF6EF] px-4 py-2.5 text-sm text-left text-[#282421] focus:outline-none focus:border-[#76232C] focus:ring-2 focus:ring-[#76232C]/15"
               />
             </div>
           </div>
 
           {error && (
-            <div className="rounded-xl border border-[#B51F28]/30 bg-[#B51F28]/10 px-4 py-2.5 text-xs font-bold text-[#B51F28]">
-              {error}
+            <div
+              role="alert"
+              className="rounded-xl border border-[#76232C]/35 bg-[#76232C]/8 px-4 py-3 text-xs font-bold text-[#76232C] flex items-center gap-2"
+            >
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{error}</span>
             </div>
           )}
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 rounded-xl bg-[#B51F28] text-[#F8EBDD] text-sm font-bold hover:bg-[#96171F] transition-colors disabled:opacity-60"
+            className="w-full min-h-[46px] py-3 rounded-full bg-[#76232C] text-[#FAF6EF] text-sm font-bold hover:bg-[#5C1820] ring-2 ring-[#B89554]/40 transition-all disabled:opacity-60"
           >
             {loading ? "جاري التحقق..." : "دخول إلى لوحة الإدارة"}
           </button>
@@ -127,7 +136,7 @@ export default function AdminLoginPage() {
         <div className="text-center">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#6A5F55] hover:text-[#B51F28] transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#77716A] hover:text-[#76232C] transition-colors"
           >
             <ArrowRight className="w-3.5 h-3.5" />
             <span>العودة إلى الواجهة الرئيسية</span>

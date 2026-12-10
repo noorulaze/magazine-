@@ -16,6 +16,8 @@ export interface Publication {
   readingMinutes: number;
   bookId: number | null;
   publishedAt: string;
+  notificationSentAt?: string | null;
+  notificationCount?: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -37,6 +39,8 @@ export interface Book {
   featured: boolean;
   status: "draft" | "published";
   publishedAt: string;
+  notificationSentAt?: string | null;
+  notificationCount?: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -71,4 +75,60 @@ export interface SessionUser {
   email: string;
   name: string;
   role: string;
+}
+
+export type SubscriberStatus = "active" | "unsubscribed";
+
+export interface Subscriber {
+  id: number;
+  email: string;
+  status: SubscriberStatus;
+  subscribedAt: string;
+  unsubscribedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SubscriberCounts {
+  total: number;
+  active: number;
+  unsubscribed: number;
+}
+
+export interface NotificationCampaign {
+  id: number;
+  itemType: "publication" | "book";
+  itemId: number;
+  itemTitle: string;
+  itemSlug: string;
+  category: string;
+  provider: string;
+  status: "sent" | "partial" | "failed" | "skipped";
+  totalRecipients: number;
+  sentCount: number;
+  failedCount: number;
+  errorSummary: string;
+  createdAt: string;
+}
+
+export interface AdminStats {
+  totalPubs: number;
+  publishedPubs: number;
+  draftPubs: number;
+  featuredPubs: number;
+  totalBooks: number;
+  publishedBooks: number;
+  totalResearch: number;
+  subscribers: number;
+  subscribersActive: number;
+  subscribersUnsubscribed: number;
+}
+
+export interface InfrastructureStatus {
+  databaseEngine: "postgres" | "sqlite" | "ephemeral_fallback";
+  databaseDurable: boolean;
+  blobConfigured: boolean;
+  emailProviderConfigured: boolean;
+  sessionSecretConfigured: boolean;
+  customAdminPasswordConfigured: boolean;
 }

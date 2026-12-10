@@ -1,10 +1,12 @@
-import React from "react";
+import React, { Suspense } from "react";
+import { connection } from "next/server";
 import Link from "next/link";
 import { ArrowLeft, BookOpen, Library, Sparkles } from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
 import { ArticleCard } from "@/components/ArticleCard";
 import { FeaturedCarousel } from "@/components/FeaturedCarousel";
 import { BookVolume } from "@/components/BookVolume";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import {
   BotanicalCorner,
   EditorialDivider,
@@ -12,7 +14,12 @@ import {
 } from "@/components/EditorialDecor";
 import { CATEGORIES } from "@/lib/constants";
 import { toArabicDigits } from "@/lib/format";
-import { MOCK_BOOKS, MOCK_PROFILE, MOCK_PUBLICATIONS } from "@/lib/mock-data";
+import {
+  getBooks,
+  getHeroPublications,
+  getScholarProfile,
+  queryPublications,
+} from "@/lib/queries";
 
 const CATEGORY_DOT_COLORS: Record<string, string> = {
   articles: "bg-[#76232C]",
@@ -24,13 +31,22 @@ const CATEGORY_DOT_COLORS: Record<string, string> = {
   books: "bg-[#76523B]",
 };
 
-export default function HomePage() {
-  const profile = MOCK_PROFILE;
-  const featuredItems = MOCK_PUBLICATIONS.filter((p) => p.heroFeatured);
-  const latestLead = MOCK_PUBLICATIONS[5];
-  const latestWide = MOCK_PUBLICATIONS[6];
-  const latestPair = MOCK_PUBLICATIONS.slice(7, 9);
-  const selectedBooks = MOCK_BOOKS.slice(0, 4);
+async function HomeContent() {
+  await connection();
+  const [profile, featuredItems, latestRes, booksList] = await Promise.all([
+    getScholarProfile(),
+    getHeroPublications(5),
+    queryPublications({ status: "published", page: 1, pageSize: 20 }),
+    getBooks({ includeDrafts: false, limit: 20 }),
+  ]);
+
+  const heroIds = new Set(featuredItems.map((p) => p.id));
+  const nonHeroPubs = latestRes.items.filter((p) => !heroIds.has(p.id));
+  const latestPool = nonHeroPubs.length >= 4 ? nonHeroPubs : latestRes.items;
+  const latestLead = latestPool[0];
+  const latestWide = latestPool[1];
+  const latestPair = latestPool.slice(2, 4);
+  const selectedBooks = booksList.slice(0, 4);
 
   return (
     <PublicShell profile={profile}>
@@ -113,12 +129,12 @@ export default function HomePage() {
                 <div className="rounded-xl border border-[#D5BE94]/80 bg-[#FAF6EF]/90 backdrop-blur-sm px-4 py-2.5 shadow-sm flex items-center gap-4 text-xs">
                   <div className="flex items-center gap-1.5 text-[#76232C] font-bold">
                     <Sparkles className="w-3.5 h-3.5 text-[#B89554]" />
-                    <span>{toArabicDigits(MOCK_PUBLICATIONS.length)} مادة منشورة</span>
+                    <span>{toArabicDigits(latestRes.total)} مادة منشورة</span>
                   </div>
                   <span className="h-3.5 w-px bg-[#D5BE94]" aria-hidden="true" />
                   <div className="flex items-center gap-1.5 text-[#244C3B] font-bold">
                     <Library className="w-3.5 h-3.5" />
-                    <span>{toArabicDigits(MOCK_BOOKS.length)} إصدارات محققة</span>
+                    <span>{toArabicDigits(booksList.length)} إصدارات محققة</span>
                   </div>
                 </div>
               </div>
@@ -285,5 +301,13 @@ export default function HomePage() {
         </ScrollReveal>
       </div>
     </PublicShell>
+  );
+}
+
+export default function HomePage() {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <HomeContent />
+    </Suspense>
   );
 }

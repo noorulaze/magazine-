@@ -1,27 +1,42 @@
 import React, { Suspense } from "react";
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { getSessionUser } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
+import { getInfrastructureStatus } from "@/lib/db";
 import {
   getAdminStats,
   getBooks,
+  getNotificationCampaigns,
   getScholarProfile,
   queryPublications,
+  querySubscribers,
 } from "@/lib/queries";
 import { AdminDashboardClient } from "@/components/admin/AdminDashboardClient";
 import { PageSkeleton } from "@/components/PageSkeleton";
 
+export const metadata: Metadata = {
+  title: "لوحة الإدارة | الإرشاد",
+  robots: { index: false, follow: false },
+};
+
 async function AdminContent() {
   await connection();
-  const user = await getSessionUser();
-  if (!user || user.role !== "admin") {
+  const user = await requireAdmin();
+  if (!user) {
     redirect("/admin/login");
   }
 
-  const stats = await getAdminStats();
-  const pubs = await queryPublications({ status: "all", page: 1, pageSize: 50 });
-  const books = await getBooks({ includeDrafts: true, limit: 100 });
-  const profile = await getScholarProfile();
+  const [stats, pubs, books, profile, subsResult, campaigns] = await Promise.all([
+    getAdminStats(),
+    queryPublications({ status: "all", page: 1, pageSize: 100 }),
+    getBooks({ includeDrafts: true, limit: 100 }),
+    getScholarProfile(),
+    querySubscribers({ status: "all" }),
+    getNotificationCampaigns(30),
+  ]);
+
+  const infrastructure = getInfrastructureStatus();
 
   return (
     <AdminDashboardClient
@@ -30,6 +45,9 @@ async function AdminContent() {
       initialPublications={pubs.items}
       initialBooks={books}
       initialProfile={profile}
+      initialSubscribers={subsResult.items}
+      initialCampaigns={campaigns}
+      infrastructure={infrastructure}
     />
   );
 }

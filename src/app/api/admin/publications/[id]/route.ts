@@ -1,19 +1,27 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
-import { getDb } from "@/lib/db";
+import {
+  assertPersistentWritesReady,
+  dbGet,
+  dbRun,
+  PersistenceUnavailableError,
+} from "@/lib/db";
 import { ensureSeeded } from "@/lib/seed";
 import { getPublicationById } from "@/lib/queries";
 import { isValidCategory } from "@/lib/constants";
+import { notifyActiveSubscribersForItem } from "@/lib/email";
 import { estimateReadingMinutes, slugifyArabicOrLatin } from "@/lib/format";
+import { sanitizeEditorialHtml, verifySameOrigin } from "@/lib/security";
 
 async function makeUniqueSlug(base: string, excludeId: number): Promise<string> {
-  const db = await getDb();
   let candidate = slugifyArabicOrLatin(base);
   let suffix = 1;
   while (true) {
-    const existing = db
-      .prepare("SELECT id FROM publications WHERE slug = ? AND id != ? LIMIT 1")
-      .get(candidate, excludeId) as { id: number } | undefined;
+    const existing = await dbGet<{ id: number | string }>(
+      "SELECT id FROM publications WHERE slug = ? AND id != ? LIMIT 1",
+      [candidate, excludeId]
+    );
     if (!existing) return candidate;
     suffix += 1;
     candidate = `${slugifyArabicOrLatin(base)}-${suffix}`;
@@ -40,6 +48,10 @@ export async function PATCH(
   req: Request,
   context: { params: Promise<{ id: string }> }
 ) {
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json({ error: "طلب غير مصرح به." }, { status: 403 });
+  }
+
   const admin = await requireAdmin();
   if (!admin) {
     return NextResponse.json({ error: "غير مصرح" }, { status: 401 });
@@ -53,6 +65,8 @@ export async function PATCH(
   }
 
   try {
+    await assertPersistentWritesReady();
+
     const body = await req.json();
     const title =
       body?.title !== undefined ? String(body.title).trim() : existing.title;
@@ -62,7 +76,7 @@ export async function PATCH(
       body?.excerpt !== undefined ? String(body.excerpt).trim() : existing.excerpt;
     const contentHtml =
       body?.contentHtml !== undefined
-        ? String(body.contentHtml).trim()
+        ? sanitizeEditorialHtml(String(body.contentHtml).trim())
         : existing.contentHtml;
     const coverImage =
       body?.coverImage !== undefined
@@ -98,6 +112,7 @@ export async function PATCH(
       body?.publishedAt !== undefined
         ? String(body.publishedAt).trim() || existing.publishedAt
         : existing.publishedAt;
+    const sendNotification = Boolean(body?.sendNotification);
 
     const tags =
       body?.tags !== undefined
@@ -109,7 +124,14 @@ export async function PATCH(
               .filter(Boolean)
         : existing.tags;
 
-    if (!isValidCategory(category)) {
+    if (!title || !excerpt || !contentHtml) {
+      return NextResponse.json(
+        { error: "العنوان والملخص والمحتوى حقول مطلوبة." },
+        { status: 400 }
+      );
+    }
+
+    if (!isValidCategory(category) || category === "books") {
       return NextResponse.json({ error: "التصنيف غير صالح." }, { status: 400 });
     }
 
@@ -121,52 +143,102 @@ export async function PATCH(
     const readingMinutes = estimateReadingMinutes(contentHtml);
     const now = new Date().toISOString();
 
-    const db = await getDb();
     await ensureSeeded();
-    db.prepare(
+    await dbRun(
       `UPDATE publications SET
         title = ?, slug = ?, category = ?, excerpt = ?, content_html = ?,
         cover_image = ?, author_name = ?, tags_json = ?, status = ?,
         featured = ?, hero_featured = ?, reading_minutes = ?, book_id = ?,
         published_at = ?, updated_at = ?
-       WHERE id = ?`
-    ).run(
-      title,
-      slug,
-      category,
-      excerpt,
-      contentHtml,
-      coverImage || "/images/archive-library.jpg",
-      authorName,
-      JSON.stringify(tags),
-      status,
-      featured,
-      heroFeatured,
-      readingMinutes,
-      bookId,
-      publishedAt,
-      now,
-      numericId
+       WHERE id = ?`,
+      [
+        title,
+        slug,
+        category,
+        excerpt,
+        contentHtml,
+        coverImage || "/images/archive-library.jpg",
+        authorName,
+        JSON.stringify(tags),
+        status,
+        featured,
+        heroFeatured,
+        readingMinutes,
+        bookId,
+        publishedAt,
+        now,
+        numericId,
+      ]
     );
 
-    return NextResponse.json({ ok: true, id: numericId, slug });
-  } catch {
+    // Notify ONLY when transitioning from draft -> published and never notified before
+    const isInitialDraftPublish =
+      existing.status === "draft" &&
+      status === "published" &&
+      !existing.notificationSentAt;
+
+    let notification = null;
+    if (isInitialDraftPublish && sendNotification) {
+      const requestOrigin = req.headers.get("origin") || undefined;
+      notification = await notifyActiveSubscribersForItem(
+        {
+          itemType: "publication",
+          itemId: numericId,
+          title,
+          slug,
+          category,
+          description: excerpt,
+          coverImage: coverImage || "/images/archive-library.jpg",
+          authorName,
+        },
+        { triggeredBy: admin.userId, requestOrigin }
+      );
+    }
+
+    revalidatePath("/");
+    revalidatePath("/archive");
+    revalidatePath(`/articles/${existing.slug}`);
+    revalidatePath(`/articles/${slug}`);
+
+    return NextResponse.json({ ok: true, id: numericId, slug, notification });
+  } catch (err) {
+    if (err instanceof PersistenceUnavailableError) {
+      return NextResponse.json({ error: err.message }, { status: 503 });
+    }
     return NextResponse.json({ error: "تعذر تحديث المنشور." }, { status: 500 });
   }
 }
 
 export async function DELETE(
-  _req: Request,
+  req: Request,
   context: { params: Promise<{ id: string }> }
 ) {
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json({ error: "طلب غير مصرح به." }, { status: 403 });
+  }
+
   const admin = await requireAdmin();
   if (!admin) {
     return NextResponse.json({ error: "غير مصرح" }, { status: 401 });
   }
 
-  const { id } = await context.params;
-  const db = await getDb();
-  await ensureSeeded();
-  db.prepare("DELETE FROM publications WHERE id = ?").run(Number(id));
-  return NextResponse.json({ ok: true });
+  try {
+    await assertPersistentWritesReady();
+    const { id } = await context.params;
+    const numericId = Number(id);
+    const existing = await getPublicationById(numericId);
+    await ensureSeeded();
+    await dbRun("DELETE FROM publications WHERE id = ?", [numericId]);
+
+    revalidatePath("/");
+    revalidatePath("/archive");
+    if (existing) revalidatePath(`/articles/${existing.slug}`);
+
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    if (err instanceof PersistenceUnavailableError) {
+      return NextResponse.json({ error: err.message }, { status: 503 });
+    }
+    return NextResponse.json({ error: "تعذر حذف المنشور." }, { status: 500 });
+  }
 }

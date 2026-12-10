@@ -1,25 +1,29 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
-import { getDb } from "@/lib/db";
+import {
+  assertPersistentWritesReady,
+  dbGet,
+  dbInsert,
+  PersistenceUnavailableError,
+} from "@/lib/db";
 import { ensureSeeded } from "@/lib/seed";
 import { queryPublications } from "@/lib/queries";
 import { isValidCategory } from "@/lib/constants";
+import { notifyActiveSubscribersForItem } from "@/lib/email";
 import { estimateReadingMinutes, slugifyArabicOrLatin } from "@/lib/format";
+import { sanitizeEditorialHtml, verifySameOrigin } from "@/lib/security";
 
 async function makeUniqueSlug(base: string, excludeId?: number): Promise<string> {
-  const db = await getDb();
   let candidate = slugifyArabicOrLatin(base);
   let suffix = 1;
   while (true) {
-    const existing = db
-      .prepare(
-        excludeId
-          ? "SELECT id FROM publications WHERE slug = ? AND id != ? LIMIT 1"
-          : "SELECT id FROM publications WHERE slug = ? LIMIT 1"
-      )
-      .get(...(excludeId ? [candidate, excludeId] : [candidate])) as
-      | { id: number }
-      | undefined;
+    const existing = await dbGet<{ id: number | string }>(
+      excludeId
+        ? "SELECT id FROM publications WHERE slug = ? AND id != ? LIMIT 1"
+        : "SELECT id FROM publications WHERE slug = ? LIMIT 1",
+      excludeId ? [candidate, excludeId] : [candidate]
+    );
     if (!existing) return candidate;
     suffix += 1;
     candidate = `${slugifyArabicOrLatin(base)}-${suffix}`;
@@ -45,30 +49,39 @@ export async function GET(req: Request) {
     search,
     status,
     page,
-    pageSize: 30,
+    pageSize: 50,
   });
 
   return NextResponse.json(data);
 }
 
 export async function POST(req: Request) {
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json({ error: "طلب غير مصرح به." }, { status: 403 });
+  }
+
   const admin = await requireAdmin();
   if (!admin) {
     return NextResponse.json({ error: "غير مصرح" }, { status: 401 });
   }
 
   try {
+    await assertPersistentWritesReady();
+
     const body = await req.json();
     const title = String(body?.title ?? "").trim();
     const category = String(body?.category ?? "articles").trim();
     const excerpt = String(body?.excerpt ?? "").trim();
-    const contentHtml = String(body?.contentHtml ?? "").trim();
-    const coverImage = String(body?.coverImage ?? "/images/archive-library.jpg").trim();
-    const authorName = String(body?.authorName ?? "الأستاذ عبد الرحمن المنصوري").trim();
+    const contentHtml = sanitizeEditorialHtml(String(body?.contentHtml ?? "").trim());
+    const coverImage = String(
+      body?.coverImage ?? "/images/archive-library.jpg"
+    ).trim();
+    const authorName = String(body?.authorName ?? "قسم التحرير").trim();
     const status = body?.status === "draft" ? "draft" : "published";
     const featured = body?.featured ? 1 : 0;
     const heroFeatured = body?.heroFeatured ? 1 : 0;
     const bookId = body?.bookId ? Number(body.bookId) : null;
+    const sendNotification = Boolean(body?.sendNotification);
     const publishedAt =
       String(body?.publishedAt ?? "").trim() ||
       new Date().toISOString().slice(0, 10);
@@ -87,25 +100,22 @@ export async function POST(req: Request) {
       );
     }
 
-    if (!isValidCategory(category)) {
+    if (!isValidCategory(category) || category === "books") {
       return NextResponse.json({ error: "التصنيف غير صالح." }, { status: 400 });
     }
 
-    const db = await getDb();
     await ensureSeeded();
     const slug = await makeUniqueSlug(String(body?.slug || title));
     const readingMinutes = estimateReadingMinutes(contentHtml);
     const now = new Date().toISOString();
 
-    const info = db
-      .prepare(
-        `INSERT INTO publications (
-          title, slug, category, excerpt, content_html, cover_image, author_name,
-          tags_json, status, featured, hero_featured, reading_minutes, book_id,
-          published_at, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-      )
-      .run(
+    const info = await dbInsert(
+      `INSERT INTO publications (
+        title, slug, category, excerpt, content_html, cover_image, author_name,
+        tags_json, status, featured, hero_featured, reading_minutes, book_id,
+        published_at, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
         title,
         slug,
         category,
@@ -121,15 +131,47 @@ export async function POST(req: Request) {
         bookId,
         publishedAt,
         now,
-        now
-      );
+        now,
+      ]
+    );
 
-    return NextResponse.json({
-      ok: true,
-      id: Number(info.lastInsertRowid),
-      slug,
-    });
+    const newId = Number(info.lastInsertId);
+
+    let notification = null;
+    if (status === "published" && sendNotification) {
+      const requestOrigin = req.headers.get("origin") || undefined;
+      notification = await notifyActiveSubscribersForItem(
+        {
+          itemType: "publication",
+          itemId: newId,
+          title,
+          slug,
+          category,
+          description: excerpt,
+          coverImage: coverImage || "/images/archive-library.jpg",
+          authorName,
+        },
+        { triggeredBy: admin.userId, requestOrigin }
+      );
+    }
+
+    revalidatePath("/");
+    revalidatePath("/archive");
+    revalidatePath(`/articles/${slug}`);
+
+    return NextResponse.json(
+      {
+        ok: true,
+        id: newId,
+        slug,
+        notification,
+      },
+      { status: 201 }
+    );
   } catch (err) {
+    if (err instanceof PersistenceUnavailableError) {
+      return NextResponse.json({ error: err.message }, { status: 503 });
+    }
     console.error(err);
     return NextResponse.json(
       { error: "تعذر حفظ المنشور." },

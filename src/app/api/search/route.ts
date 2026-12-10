@@ -10,7 +10,7 @@ export async function GET(req: Request) {
     const res = await queryPublications({
       category: category === "all" ? undefined : category,
       page: 1,
-      pageSize: 4,
+      pageSize: 6,
     });
     return NextResponse.json({ publications: res.items, books: [] });
   }

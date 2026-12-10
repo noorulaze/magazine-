@@ -7,12 +7,17 @@ import { Menu, Search, X, ArrowLeft, BookOpen, FileText } from "lucide-react";
 import { CATEGORIES, getCategoryLabel } from "@/lib/constants";
 import { formatArabicDate } from "@/lib/format";
 import { MOCK_BOOKS, MOCK_PUBLICATIONS } from "@/lib/mock-data";
+import type { Book, Publication } from "@/lib/types";
 
 export function SiteHeader() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [remoteResults, setRemoteResults] = useState<{
+    publications: Publication[];
+    books: Book[];
+  } | null>(null);
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
@@ -25,9 +30,38 @@ export function SiteHeader() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  useEffect(() => {
+    const q = searchQuery.trim();
+    if (!q) return;
+
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`, {
+          signal: controller.signal,
+        });
+        if (res.ok) {
+          const data = await res.json();
+          setRemoteResults({
+            publications: data.publications || [],
+            books: data.books || [],
+          });
+        }
+      } catch {
+        // fallback cleanly to local search
+      }
+    }, 180);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [searchQuery]);
+
   const searchResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return { publications: [], books: [] };
+    if (remoteResults) return remoteResults;
     return {
       publications: MOCK_PUBLICATIONS.filter(
         (p) =>
@@ -42,7 +76,7 @@ export function SiteHeader() {
           b.author.toLowerCase().includes(q)
       ).slice(0, 4),
     };
-  }, [searchQuery]);
+  }, [searchQuery, remoteResults]);
 
   // 4 primary navigation destinations
   const navLinks = [
@@ -209,14 +243,21 @@ export function SiteHeader() {
                 type="search"
                 autoFocus
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setSearchQuery(val);
+                  if (!val.trim()) setRemoteResults(null);
+                }}
                 placeholder="ابحث في العناوين، الملخصات، الكلمات المفتاحية، أو الكتب..."
                 className="w-full bg-transparent text-sm sm:text-base text-[#282421] placeholder:text-[#77716A] focus:outline-none"
               />
               {searchQuery && (
                 <button
                   type="button"
-                  onClick={() => setSearchQuery("")}
+                  onClick={() => {
+                    setSearchQuery("");
+                    setRemoteResults(null);
+                  }}
                   className="text-xs font-bold text-[#77716A] hover:text-[#76232C] px-2 py-1"
                 >
                   مسح

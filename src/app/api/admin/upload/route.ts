@@ -1,21 +1,19 @@
 import { NextResponse } from "next/server";
+import { put } from "@vercel/blob";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { requireAdmin } from "@/lib/auth";
-import { UPLOADS_DIR } from "@/lib/db";
-
-const ALLOWED_TYPES: Record<string, string> = {
-  "image/jpeg": ".jpg",
-  "image/jpg": ".jpg",
-  "image/png": ".png",
-  "image/webp": ".webp",
-  "image/gif": ".gif",
-};
+import { isVercelRuntime, UPLOADS_DIR } from "@/lib/db";
+import { detectImageFormat, verifySameOrigin } from "@/lib/security";
 
 const MAX_BYTES = 8 * 1024 * 1024;
 
 export async function POST(req: Request) {
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json({ error: "طلب غير مصرح به." }, { status: 403 });
+  }
+
   const admin = await requireAdmin();
   if (!admin) {
     return NextResponse.json({ error: "غير مصرح" }, { status: 401 });
@@ -31,18 +29,43 @@ export async function POST(req: Request) {
       );
     }
 
-    const ext = ALLOWED_TYPES[file.type];
-    if (!ext) {
+    if (file.size === 0 || file.size > MAX_BYTES) {
       return NextResponse.json(
-        { error: "صيغة الصورة غير مدعومة. المسموح: JPG, PNG, WEBP, GIF." },
+        { error: "حجم الصورة يجب أن يكون بين ١ بايت و٨ ميجابايت." },
         { status: 400 }
       );
     }
 
-    if (file.size > MAX_BYTES) {
+    const bytes = Buffer.from(await file.arrayBuffer());
+    const detected = detectImageFormat(bytes);
+    if (!detected) {
       return NextResponse.json(
-        { error: "حجم الصورة يتجاوز الحد المسموح (٨ ميجابايت)." },
+        { error: "ملف الصورة غير صالح أو صيغته غير مدعومة (JPG, PNG, WEBP, GIF)." },
         { status: 400 }
+      );
+    }
+
+    const filename = `${Date.now()}-${crypto.randomBytes(6).toString("hex")}${detected.ext}`;
+
+    if (process.env.BLOB_READ_WRITE_TOKEN) {
+      const blob = await put(`media/${filename}`, bytes, {
+        access: "public",
+        contentType: detected.contentType,
+      });
+      return NextResponse.json({
+        url: blob.url,
+        filename,
+        storage: "vercel-blob",
+      });
+    }
+
+    if (isVercelRuntime()) {
+      return NextResponse.json(
+        {
+          error:
+            "يلزم ضبط مخزن الوسائط الدائم (BLOB_READ_WRITE_TOKEN) لحفظ الصور المرفوعة في بيئة الإنتاج.",
+        },
+        { status: 503 }
       );
     }
 
@@ -50,16 +73,16 @@ export async function POST(req: Request) {
       fs.mkdirSync(UPLOADS_DIR, { recursive: true });
     }
 
-    const bytes = Buffer.from(await file.arrayBuffer());
-    const filename = `${Date.now()}-${crypto.randomBytes(6).toString("hex")}${ext}`;
     const dest = path.join(UPLOADS_DIR, filename);
     fs.writeFileSync(dest, bytes);
 
     return NextResponse.json({
       url: `/api/media/${filename}`,
       filename,
+      storage: "local",
     });
-  } catch {
+  } catch (err) {
+    console.error("Image upload error:", err);
     return NextResponse.json(
       { error: "تعذر رفع الصورة." },
       { status: 500 }

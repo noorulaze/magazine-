@@ -1,17 +1,21 @@
-import React from "react";
+import React, { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { ArrowLeft, ArrowRight, BookOpen, Calendar, ChevronLeft, FileText, Layers } from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
 import { ArticleCard } from "@/components/ArticleCard";
 import { ShareButtons } from "@/components/ShareButtons";
 import { BookVolume } from "@/components/BookVolume";
+import { PageSkeleton } from "@/components/PageSkeleton";
+import { MOCK_BOOKS } from "@/lib/mock-data";
 import {
-  MOCK_BOOKS,
-  MOCK_PROFILE,
-  MOCK_PUBLICATIONS,
-} from "@/lib/mock-data";
+  getBookBySlug,
+  getBooks,
+  getRelatedArticlesForBook,
+  getScholarProfile,
+} from "@/lib/queries";
 
 export function generateStaticParams() {
   return MOCK_BOOKS.map((b) => ({ slug: b.slug }));
@@ -24,7 +28,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const decoded = decodeURIComponent(slug);
-  const book = MOCK_BOOKS.find((b) => b.slug === decoded);
+  let book = null;
+  try {
+    book = await getBookBySlug(decoded);
+  } catch {
+    book = MOCK_BOOKS.find((b) => b.slug === decoded) ?? null;
+  }
   if (!book) return { title: "كتاب غير موجود" };
   return {
     title: book.title,
@@ -32,19 +41,22 @@ export async function generateMetadata({
   };
 }
 
-export default async function BookPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await params;
+async function BookContent({ slug }: { slug: string }) {
+  await connection();
   const decoded = decodeURIComponent(slug);
-  const bookIndex = MOCK_BOOKS.findIndex((b) => b.slug === decoded);
-  if (bookIndex === -1) {
+  const book = await getBookBySlug(decoded);
+  if (!book) {
     notFound();
   }
-  const book = MOCK_BOOKS[bookIndex];
-  const relatedArticles = MOCK_PUBLICATIONS.filter((p) => p.bookId === book.id);
+
+  const [profile, allBooks, relatedArticles] = await Promise.all([
+    getScholarProfile(),
+    getBooks({ includeDrafts: false, limit: 100 }),
+    getRelatedArticlesForBook(book.id),
+  ]);
+
+  const foundIndex = allBooks.findIndex((b) => b.id === book.id);
+  const bookIndex = foundIndex >= 0 ? foundIndex : 0;
 
   const infoRows = [
     { label: "إعداد / تأليف", value: book.author },
@@ -56,7 +68,7 @@ export default async function BookPage({
   ].filter((r) => Boolean(r.value));
 
   return (
-    <PublicShell profile={MOCK_PROFILE}>
+    <PublicShell profile={profile}>
       <div className="space-y-8 animate-editorial">
         <nav
           aria-label="مسار التصفح"
@@ -191,5 +203,18 @@ export default async function BookPage({
         )}
       </div>
     </PublicShell>
+  );
+}
+
+export default async function BookPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <BookContent slug={slug} />
+    </Suspense>
   );
 }

@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import { clearSessionCookie, getSessionUser } from "@/lib/auth";
+import { verifySameOrigin } from "@/lib/security";
 
-export async function POST() {
+export async function POST(req: Request) {
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json({ error: "طلب غير مصرح به." }, { status: 403 });
+  }
   await clearSessionCookie();
   return NextResponse.json({ ok: true });
 }

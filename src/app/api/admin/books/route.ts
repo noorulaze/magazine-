@@ -1,18 +1,26 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
-import { getDb } from "@/lib/db";
+import {
+  assertPersistentWritesReady,
+  dbGet,
+  dbInsert,
+  PersistenceUnavailableError,
+} from "@/lib/db";
 import { ensureSeeded } from "@/lib/seed";
 import { getBooks } from "@/lib/queries";
+import { notifyActiveSubscribersForItem } from "@/lib/email";
 import { slugifyArabicOrLatin } from "@/lib/format";
+import { verifySameOrigin } from "@/lib/security";
 
 async function makeUniqueBookSlug(base: string): Promise<string> {
-  const db = await getDb();
   let candidate = slugifyArabicOrLatin(base);
   let suffix = 1;
   while (true) {
-    const existing = db
-      .prepare("SELECT id FROM books WHERE slug = ? LIMIT 1")
-      .get(candidate) as { id: number } | undefined;
+    const existing = await dbGet<{ id: number | string }>(
+      "SELECT id FROM books WHERE slug = ? LIMIT 1",
+      [candidate]
+    );
     if (!existing) return candidate;
     suffix += 1;
     candidate = `${slugifyArabicOrLatin(base)}-${suffix}`;
@@ -29,18 +37,28 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json({ error: "طلب غير مصرح به." }, { status: 403 });
+  }
+
   const admin = await requireAdmin();
   if (!admin) {
     return NextResponse.json({ error: "غير مصرح" }, { status: 401 });
   }
 
   try {
+    await assertPersistentWritesReady();
+
     const body = await req.json();
     const title = String(body?.title ?? "").trim();
     const author = String(body?.author ?? "").trim();
     const shortDescription = String(body?.shortDescription ?? "").trim();
-    const fullDescription = String(body?.fullDescription ?? shortDescription).trim();
-    const coverImage = String(body?.coverImage ?? "/images/cover-poetry.jpg").trim();
+    const fullDescription = String(
+      body?.fullDescription ?? shortDescription
+    ).trim();
+    const coverImage = String(
+      body?.coverImage ?? "/images/cover-poetry.jpg"
+    ).trim();
     const publicationYear = String(body?.publicationYear ?? "").trim();
     const publisher = String(body?.publisher ?? "").trim();
     const pagesCount = String(body?.pagesCount ?? "").trim();
@@ -48,6 +66,7 @@ export async function POST(req: Request) {
     const isbn = String(body?.isbn ?? "").trim();
     const status = body?.status === "draft" ? "draft" : "published";
     const featured = body?.featured !== undefined ? (body.featured ? 1 : 0) : 1;
+    const sendNotification = Boolean(body?.sendNotification);
     const publishedAt =
       String(body?.publishedAt ?? "").trim() ||
       new Date().toISOString().slice(0, 10);
@@ -66,20 +85,17 @@ export async function POST(req: Request) {
       );
     }
 
-    const db = await getDb();
     await ensureSeeded();
     const slug = await makeUniqueBookSlug(String(body?.slug || title));
     const now = new Date().toISOString();
 
-    const info = db
-      .prepare(
-        `INSERT INTO books (
-          title, slug, author, short_description, full_description, cover_image,
-          publication_year, publisher, pages_count, edition, isbn, toc_json,
-          featured, status, published_at, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-      )
-      .run(
+    const info = await dbInsert(
+      `INSERT INTO books (
+        title, slug, author, short_description, full_description, cover_image,
+        publication_year, publisher, pages_count, edition, isbn, toc_json,
+        featured, status, published_at, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
         title,
         slug,
         author,
@@ -96,15 +112,47 @@ export async function POST(req: Request) {
         status,
         publishedAt,
         now,
-        now
-      );
+        now,
+      ]
+    );
 
-    return NextResponse.json({
-      ok: true,
-      id: Number(info.lastInsertRowid),
-      slug,
-    });
-  } catch {
+    const newId = Number(info.lastInsertId);
+
+    let notification = null;
+    if (status === "published" && sendNotification) {
+      const requestOrigin = req.headers.get("origin") || undefined;
+      notification = await notifyActiveSubscribersForItem(
+        {
+          itemType: "book",
+          itemId: newId,
+          title,
+          slug,
+          category: "books",
+          description: shortDescription,
+          coverImage: coverImage || "/images/cover-poetry.jpg",
+          authorName: author,
+        },
+        { triggeredBy: admin.userId, requestOrigin }
+      );
+    }
+
+    revalidatePath("/");
+    revalidatePath("/books");
+    revalidatePath(`/books/${slug}`);
+
+    return NextResponse.json(
+      {
+        ok: true,
+        id: newId,
+        slug,
+        notification,
+      },
+      { status: 201 }
+    );
+  } catch (err) {
+    if (err instanceof PersistenceUnavailableError) {
+      return NextResponse.json({ error: err.message }, { status: 503 });
+    }
     return NextResponse.json({ error: "تعذر حفظ الكتاب." }, { status: 500 });
   }
 }

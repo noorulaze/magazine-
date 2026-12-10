@@ -2,26 +2,84 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { cookies, headers } from "next/headers";
+import {
+  dbGet,
+  dbRun,
+  isPostgresConfigured,
+  isVercelRuntime,
+  isVercelWithoutPersistentDb,
+} from "./db";
 import type { SessionUser } from "./types";
 
 const SESSION_COOKIE = "al_irshad_session";
 const SECRET_FILE = path.join(process.cwd(), "data", ".session-secret");
 
-function getSessionSecret(): string {
-  if (process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 16) {
-    return process.env.SESSION_SECRET;
+declare global {
+  var __alIrshadRuntimeSecret: string | undefined;
+}
+
+async function getSessionSecret(): Promise<string> {
+  const envSecret = process.env.SESSION_SECRET || process.env.AUTH_SECRET;
+  if (envSecret && envSecret.length >= 16) {
+    return envSecret;
   }
-  const dir = path.dirname(SECRET_FILE);
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
+
+  if (global.__alIrshadRuntimeSecret) {
+    return global.__alIrshadRuntimeSecret;
   }
-  if (fs.existsSync(SECRET_FILE)) {
-    const saved = fs.readFileSync(SECRET_FILE, "utf8").trim();
-    if (saved.length >= 32) return saved;
+
+  if (!isVercelRuntime()) {
+    try {
+      const dir = path.dirname(SECRET_FILE);
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+      }
+      if (fs.existsSync(SECRET_FILE)) {
+        const saved = fs.readFileSync(SECRET_FILE, "utf8").trim();
+        if (saved.length >= 32) {
+          global.__alIrshadRuntimeSecret = saved;
+          return saved;
+        }
+      }
+      const generated = crypto.randomBytes(48).toString("hex");
+      fs.writeFileSync(SECRET_FILE, generated, { mode: 0o600 });
+      global.__alIrshadRuntimeSecret = generated;
+      return generated;
+    } catch {
+      // fall through cleanly
+    }
   }
-  const generated = crypto.randomBytes(48).toString("hex");
-  fs.writeFileSync(SECRET_FILE, generated, { mode: 0o600 });
-  return generated;
+
+  if (isPostgresConfigured()) {
+    try {
+      const row = await dbGet<{ value: string }>(
+        "SELECT value FROM app_settings WHERE key = 'session_secret' LIMIT 1"
+      );
+      if (row?.value && row.value.length >= 32) {
+        global.__alIrshadRuntimeSecret = row.value;
+        return row.value;
+      }
+      const generated = crypto.randomBytes(48).toString("hex");
+      await dbRun(
+        `INSERT INTO app_settings (key, value, updated_at)
+         VALUES ('session_secret', ?, ?)
+         ON CONFLICT(key) DO NOTHING`,
+        [generated, new Date().toISOString()]
+      );
+      const reread = await dbGet<{ value: string }>(
+        "SELECT value FROM app_settings WHERE key = 'session_secret' LIMIT 1"
+      );
+      const finalSecret = reread?.value || generated;
+      global.__alIrshadRuntimeSecret = finalSecret;
+      return finalSecret;
+    } catch {
+      // fall through cleanly
+    }
+  }
+
+  const ephemeral = crypto.randomBytes(48).toString("hex");
+  global.__alIrshadRuntimeSecret = ephemeral;
+  return ephemeral;
 }
 
 export function hashPassword(password: string): string {
@@ -43,26 +101,32 @@ interface TokenPayload extends SessionUser {
   exp: number;
 }
 
-export function signSessionToken(user: SessionUser): string {
+export async function signSessionToken(user: SessionUser): Promise<string> {
   const payload: TokenPayload = {
     ...user,
     exp: Date.now() + 1000 * 60 * 60 * 24 * 7,
   };
   const encoded = Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
+  const secret = await getSessionSecret();
   const sig = crypto
-    .createHmac("sha256", getSessionSecret())
+    .createHmac("sha256", secret)
     .update(encoded)
     .digest("base64url");
   return `${encoded}.${sig}`;
 }
 
-export function verifySessionToken(token: string | undefined): SessionUser | null {
+export async function verifySessionToken(
+  token: string | undefined
+): Promise<SessionUser | null> {
   if (!token) return null;
   const parts = token.split(".");
   if (parts.length !== 2) return null;
   const [encoded, sig] = parts;
+  if (!encoded || !sig) return null;
+
+  const secret = await getSessionSecret();
   const expectedSig = crypto
-    .createHmac("sha256", getSessionSecret())
+    .createHmac("sha256", secret)
     .update(encoded)
     .digest("base64url");
   const sigBuf = Buffer.from(sig);
@@ -75,11 +139,14 @@ export function verifySessionToken(token: string | undefined): SessionUser | nul
       Buffer.from(encoded, "base64url").toString("utf8")
     ) as TokenPayload;
     if (!decoded.exp || decoded.exp < Date.now()) return null;
+    if (!decoded.userId || !decoded.email || decoded.role !== "admin") {
+      return null;
+    }
     return {
-      userId: decoded.userId,
-      email: decoded.email,
-      name: decoded.name,
-      role: decoded.role,
+      userId: Number(decoded.userId),
+      email: String(decoded.email),
+      name: String(decoded.name),
+      role: String(decoded.role),
     };
   } catch {
     return null;
@@ -96,12 +163,15 @@ export async function setSessionCookie(user: SessionUser): Promise<void> {
   const store = await cookies();
   const hdrs = await headers();
   const proto = hdrs.get("x-forwarded-proto") || "";
-  const isHttps = proto === "https" || process.env.FORCE_SECURE_COOKIE === "true";
-  const token = signSessionToken(user);
+  const isHttps =
+    proto === "https" ||
+    process.env.FORCE_SECURE_COOKIE === "true" ||
+    process.env.NODE_ENV === "production";
+  const token = await signSessionToken(user);
   store.set(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: isHttps,
+    secure: isHttps && hdrs.get("host")?.startsWith("localhost") !== true,
     path: "/",
     maxAge: 60 * 60 * 24 * 7,
   });
@@ -115,5 +185,30 @@ export async function clearSessionCookie(): Promise<void> {
 export async function requireAdmin(): Promise<SessionUser | null> {
   const user = await getSessionUser();
   if (!user || user.role !== "admin") return null;
+
+  if (!isVercelWithoutPersistentDb()) {
+    try {
+      const dbUser = await dbGet<{
+        id: number;
+        email: string;
+        name: string;
+        role: string;
+      }>("SELECT id, email, name, role FROM users WHERE id = ? LIMIT 1", [
+        user.userId,
+      ]);
+      if (!dbUser || dbUser.role !== "admin") {
+        return null;
+      }
+      return {
+        userId: Number(dbUser.id),
+        email: dbUser.email,
+        name: dbUser.name,
+        role: dbUser.role,
+      };
+    } catch {
+      return null;
+    }
+  }
+
   return user;
 }

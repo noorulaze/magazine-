@@ -1,35 +1,119 @@
+import crypto from "node:crypto";
 import { NextResponse } from "next/server";
-import { getDb } from "@/lib/db";
+import {
+  assertPersistentWritesReady,
+  checkRateLimit,
+  dbGet,
+  dbInsert,
+  dbRun,
+  PersistenceUnavailableError,
+} from "@/lib/db";
 import { ensureSeeded } from "@/lib/seed";
+import {
+  getClientIp,
+  isAdminShortcutInput,
+  isValidEmail,
+  normalizeEmail,
+  verifySameOrigin,
+} from "@/lib/security";
 
 export async function POST(req: Request) {
+  if (!verifySameOrigin(req)) {
+    return NextResponse.json({ error: "طلب غير مصرح به." }, { status: 403 });
+  }
+
   try {
     const body = await req.json();
-    const name = String(body?.name ?? "").trim();
-    const email = String(body?.email ?? "").trim().toLowerCase();
+    const rawEmail = String(body?.email ?? "");
 
-    if (!name || !email || !email.includes("@")) {
+    // Discreet admin shortcut: never stores in subscribers, never authenticates automatically
+    if (isAdminShortcutInput(rawEmail)) {
+      return NextResponse.json({
+        ok: true,
+        redirect: "/admin/login",
+      });
+    }
+
+    const ip = getClientIp(req);
+    const rate = await checkRateLimit(`subscribe:${ip}`, 15, 10 * 60 * 1000);
+    if (!rate.allowed) {
       return NextResponse.json(
-        { error: "يرجى إدخال الاسم والبريد الإلكتروني بشكل صحيح." },
+        { error: "تم إرسال محاولات متعددة، يرجى الانتظار قليلاً قبل المحاولة مجدداً." },
+        { status: 429 }
+      );
+    }
+
+    const email = normalizeEmail(rawEmail);
+    if (!isValidEmail(email)) {
+      return NextResponse.json(
+        { error: "يرجى إدخال عنوان بريد إلكتروني صحيح." },
         { status: 400 }
       );
     }
 
-    const db = await getDb();
+    await assertPersistentWritesReady();
     await ensureSeeded();
+
+    const existing = await dbGet<{
+      id: number | string;
+      status: string;
+      unsubscribe_token: string;
+    }>(
+      "SELECT id, status, unsubscribe_token FROM subscribers WHERE LOWER(email) = ? LIMIT 1",
+      [email]
+    );
+
     const now = new Date().toISOString();
 
-    db.prepare(
-      `INSERT INTO subscribers (name, email, created_at)
-       VALUES (?, ?, ?)
-       ON CONFLICT(email) DO UPDATE SET name = excluded.name`
-    ).run(name, email, now);
+    if (existing) {
+      if (existing.status === "active") {
+        return NextResponse.json(
+          {
+            error: "هذا البريد الإلكتروني مشترك بالفعل في نشرة الإرشاد البريدية.",
+            alreadySubscribed: true,
+          },
+          { status: 409 }
+        );
+      }
 
-    return NextResponse.json({
-      ok: true,
-      message: "تم تسجيل اشتراكك في نشرة الإرشاد الأدبية بنجاح.",
-    });
-  } catch {
+      const token =
+        existing.unsubscribe_token || crypto.randomBytes(24).toString("hex");
+      await dbRun(
+        `UPDATE subscribers
+         SET status = 'active',
+             unsubscribe_token = ?,
+             subscribed_at = ?,
+             unsubscribed_at = NULL,
+             updated_at = ?
+         WHERE id = ?`,
+        [token, now, now, Number(existing.id)]
+      );
+
+      return NextResponse.json({
+        ok: true,
+        message: "تمت إعادة تفعيل اشتراكك في نشرة الإرشاد البريدية بنجاح.",
+      });
+    }
+
+    const unsubscribeToken = crypto.randomBytes(24).toString("hex");
+    await dbInsert(
+      `INSERT INTO subscribers (
+        name, email, status, unsubscribe_token, subscribed_at, unsubscribed_at, created_at, updated_at
+      ) VALUES ('', ?, 'active', ?, ?, NULL, ?, ?)`,
+      [email, unsubscribeToken, now, now, now]
+    );
+
+    return NextResponse.json(
+      {
+        ok: true,
+        message: "تم تسجيل اشتراكك في نشرة الإرشاد البريدية بنجاح.",
+      },
+      { status: 201 }
+    );
+  } catch (err) {
+    if (err instanceof PersistenceUnavailableError) {
+      return NextResponse.json({ error: err.message }, { status: 503 });
+    }
     return NextResponse.json(
       { error: "تعذر إتمام الاشتراك، يرجى المحاولة لاحقاً." },
       { status: 500 }

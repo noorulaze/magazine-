@@ -1,16 +1,29 @@
-import { getDb } from "./db";
+import {
+  dbAll,
+  dbGet,
+  dbRun,
+  isVercelWithoutPersistentDb,
+} from "./db";
 import { ensureSeeded } from "./seed";
+import { MOCK_BOOKS, MOCK_PROFILE, MOCK_PUBLICATIONS } from "./mock-data";
 import type { CategorySlug } from "./constants";
-import type { Book, Publication, ScholarMilestone, ScholarProfile } from "./types";
+import type {
+  AdminStats,
+  Book,
+  NotificationCampaign,
+  Publication,
+  ScholarMilestone,
+  ScholarProfile,
+  Subscriber,
+  SubscriberCounts,
+} from "./types";
 
 async function dbReady() {
-  const db = await getDb();
   await ensureSeeded();
-  return db;
 }
 
 interface RawPublication {
-  id: number;
+  id: number | string;
   title: string;
   slug: string;
   category: string;
@@ -20,17 +33,19 @@ interface RawPublication {
   author_name: string;
   tags_json: string;
   status: string;
-  featured: number;
-  hero_featured: number;
-  reading_minutes: number;
-  book_id: number | null;
+  featured: number | string;
+  hero_featured: number | string;
+  reading_minutes: number | string;
+  book_id: number | string | null;
   published_at: string;
+  notification_sent_at: string | null;
+  notification_count: number | string;
   created_at: string;
   updated_at: string;
 }
 
 interface RawBook {
-  id: number;
+  id: number | string;
   title: string;
   slug: string;
   author: string;
@@ -43,15 +58,17 @@ interface RawBook {
   edition: string;
   isbn: string;
   toc_json: string;
-  featured: number;
+  featured: number | string;
   status: string;
   published_at: string;
+  notification_sent_at: string | null;
+  notification_count: number | string;
   created_at: string;
   updated_at: string;
 }
 
 interface RawScholarProfile {
-  id: number;
+  id: number | string;
   name: string;
   title: string;
   tagline: string;
@@ -67,6 +84,33 @@ interface RawScholarProfile {
   social_telegram: string;
   contact_email: string;
   updated_at: string;
+}
+
+interface RawSubscriber {
+  id: number | string;
+  email: string;
+  status: string;
+  unsubscribe_token: string;
+  subscribed_at: string;
+  unsubscribed_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+interface RawNotificationCampaign {
+  id: number | string;
+  item_type: string;
+  item_id: number | string;
+  item_title: string;
+  item_slug: string;
+  category: string;
+  provider: string;
+  status: string;
+  total_recipients: number | string;
+  sent_count: number | string;
+  failed_count: number | string;
+  error_summary: string;
+  created_at: string;
 }
 
 function mapPublication(row: RawPublication): Publication {
@@ -87,11 +131,16 @@ function mapPublication(row: RawPublication): Publication {
     authorName: row.author_name,
     tags,
     status: row.status as "draft" | "published",
-    featured: Boolean(row.featured),
-    heroFeatured: Boolean(row.hero_featured),
+    featured: Boolean(Number(row.featured)),
+    heroFeatured: Boolean(Number(row.hero_featured)),
     readingMinutes: Number(row.reading_minutes),
-    bookId: row.book_id !== null && row.book_id !== undefined ? Number(row.book_id) : null,
+    bookId:
+      row.book_id !== null && row.book_id !== undefined
+        ? Number(row.book_id)
+        : null,
     publishedAt: row.published_at,
+    notificationSentAt: row.notification_sent_at || null,
+    notificationCount: Number(row.notification_count ?? 0),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -118,9 +167,11 @@ function mapBook(row: RawBook): Book {
     edition: row.edition,
     isbn: row.isbn,
     toc,
-    featured: Boolean(row.featured),
+    featured: Boolean(Number(row.featured)),
     status: row.status as "draft" | "published",
     publishedAt: row.published_at,
+    notificationSentAt: row.notification_sent_at || null,
+    notificationCount: Number(row.notification_count ?? 0),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -153,57 +204,93 @@ function mapProfile(row: RawScholarProfile): ScholarProfile {
   };
 }
 
+function mapSubscriber(row: RawSubscriber): Subscriber {
+  return {
+    id: Number(row.id),
+    email: row.email,
+    status: row.status === "unsubscribed" ? "unsubscribed" : "active",
+    subscribedAt: row.subscribed_at || row.created_at,
+    unsubscribedAt: row.unsubscribed_at || null,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at || row.created_at,
+  };
+}
+
+function mapCampaign(row: RawNotificationCampaign): NotificationCampaign {
+  return {
+    id: Number(row.id),
+    itemType: row.item_type === "book" ? "book" : "publication",
+    itemId: Number(row.item_id),
+    itemTitle: row.item_title,
+    itemSlug: row.item_slug,
+    category: row.category,
+    provider: row.provider,
+    status: row.status as NotificationCampaign["status"],
+    totalRecipients: Number(row.total_recipients ?? 0),
+    sentCount: Number(row.sent_count ?? 0),
+    failedCount: Number(row.failed_count ?? 0),
+    errorSummary: row.error_summary || "",
+    createdAt: row.created_at,
+  };
+}
+
 export async function getScholarProfile(): Promise<ScholarProfile> {
-  const db = await dbReady();
-  const row = db
-    .prepare("SELECT * FROM scholar_profile WHERE id = 1")
-    .get() as RawScholarProfile;
-  return mapProfile(row);
+  if (isVercelWithoutPersistentDb()) return MOCK_PROFILE;
+  await dbReady();
+  const row = await dbGet<RawScholarProfile>(
+    "SELECT * FROM scholar_profile WHERE id = 1"
+  );
+  return row ? mapProfile(row) : MOCK_PROFILE;
 }
 
 export async function getHeroPublications(limit = 5): Promise<Publication[]> {
-  const db = await dbReady();
-  const rows = db
-    .prepare(
-      `SELECT * FROM publications
-       WHERE status = 'published' AND hero_featured = 1
-       ORDER BY published_at DESC, id DESC LIMIT ?`
-    )
-    .all(limit) as RawPublication[];
+  if (isVercelWithoutPersistentDb()) {
+    return MOCK_PUBLICATIONS.filter((p) => p.heroFeatured).slice(0, limit);
+  }
+  await dbReady();
+  const rows = await dbAll<RawPublication>(
+    `SELECT * FROM publications
+     WHERE status = 'published' AND hero_featured = 1
+     ORDER BY published_at DESC, id DESC LIMIT ?`,
+    [limit]
+  );
 
   if (rows.length === 0) {
-    const fallback = db
-      .prepare(
-        `SELECT * FROM publications WHERE status = 'published'
-         ORDER BY published_at DESC, id DESC LIMIT ?`
-      )
-      .all(limit) as RawPublication[];
+    const fallback = await dbAll<RawPublication>(
+      `SELECT * FROM publications WHERE status = 'published'
+       ORDER BY published_at DESC, id DESC LIMIT ?`,
+      [limit]
+    );
     return fallback.map(mapPublication);
   }
   return rows.map(mapPublication);
 }
 
 export async function getFeaturedPublications(limit = 4): Promise<Publication[]> {
-  const db = await dbReady();
-  const rows = db
-    .prepare(
-      `SELECT * FROM publications
-       WHERE status = 'published' AND featured = 1
-       ORDER BY published_at DESC, id DESC LIMIT ?`
-    )
-    .all(limit) as RawPublication[];
+  if (isVercelWithoutPersistentDb()) {
+    return MOCK_PUBLICATIONS.filter((p) => p.featured).slice(0, limit);
+  }
+  await dbReady();
+  const rows = await dbAll<RawPublication>(
+    `SELECT * FROM publications
+     WHERE status = 'published' AND featured = 1
+     ORDER BY published_at DESC, id DESC LIMIT ?`,
+    [limit]
+  );
   return rows.map(mapPublication);
 }
 
 export async function getLatestPublications(limit = 4): Promise<Publication[]> {
-  const db = await dbReady();
-  const rows = db
-    .prepare(
-      `SELECT * FROM publications
-       WHERE status = 'published'
-       ORDER BY published_at DESC, id DESC LIMIT ?`
-    )
-    .all(limit) as RawPublication[];
+  if (isVercelWithoutPersistentDb()) {
+    return MOCK_PUBLICATIONS.slice(0, limit);
+  }
+  await dbReady();
+  const rows = await dbAll<RawPublication>(
+    `SELECT * FROM publications
+     WHERE status = 'published'
+     ORDER BY published_at DESC, id DESC LIMIT ?`,
+    [limit]
+  );
   return rows.map(mapPublication);
 }
 
@@ -225,7 +312,6 @@ export async function queryPublications(
   totalPages: number;
   page: number;
 }> {
-  const db = await dbReady();
   const {
     category,
     search,
@@ -235,6 +321,41 @@ export async function queryPublications(
     page = 1,
     pageSize = 9,
   } = opts;
+
+  if (isVercelWithoutPersistentDb()) {
+    let list = MOCK_PUBLICATIONS.filter((p) => {
+      if (status !== "all" && p.status !== status) return false;
+      if (category && category !== "all" && p.category !== category) return false;
+      if (featuredOnly && !p.featured) return false;
+      if (search && search.trim()) {
+        const q = search.trim().toLowerCase();
+        return (
+          p.title.toLowerCase().includes(q) ||
+          p.excerpt.toLowerCase().includes(q) ||
+          p.authorName.toLowerCase().includes(q) ||
+          p.tags.some((t) => t.toLowerCase().includes(q))
+        );
+      }
+      return true;
+    });
+    list = [...list].sort((a, b) =>
+      sort === "oldest"
+        ? a.publishedAt.localeCompare(b.publishedAt)
+        : b.publishedAt.localeCompare(a.publishedAt)
+    );
+    const total = list.length;
+    const safePageSize = Math.max(1, Math.min(100, pageSize));
+    const totalPages = Math.max(1, Math.ceil(total / safePageSize));
+    const safePage = Math.max(1, Math.min(page, totalPages));
+    return {
+      items: list.slice((safePage - 1) * safePageSize, safePage * safePageSize),
+      total,
+      totalPages,
+      page: safePage,
+    };
+  }
+
+  await dbReady();
 
   const where: string[] = [];
   const params: unknown[] = [];
@@ -252,7 +373,9 @@ export async function queryPublications(
   }
   if (search && search.trim()) {
     const q = `%${search.trim()}%`;
-    where.push("(title LIKE ? OR excerpt LIKE ? OR tags_json LIKE ? OR author_name LIKE ?)");
+    where.push(
+      "(LOWER(title) LIKE LOWER(?) OR LOWER(excerpt) LIKE LOWER(?) OR LOWER(tags_json) LIKE LOWER(?) OR LOWER(author_name) LIKE LOWER(?))"
+    );
     params.push(q, q, q, q);
   }
 
@@ -262,21 +385,21 @@ export async function queryPublications(
       ? "ORDER BY published_at ASC, id ASC"
       : "ORDER BY published_at DESC, id DESC";
 
-  const countRow = db
-    .prepare(`SELECT COUNT(*) as total FROM publications ${whereClause}`)
-    .get(...params) as { total: number };
+  const countRow = await dbGet<{ total: number | string }>(
+    `SELECT COUNT(*) as total FROM publications ${whereClause}`,
+    params
+  );
   const total = Number(countRow?.total ?? 0);
 
-  const safePageSize = Math.max(1, Math.min(50, pageSize));
+  const safePageSize = Math.max(1, Math.min(100, pageSize));
   const totalPages = Math.max(1, Math.ceil(total / safePageSize));
   const safePage = Math.max(1, Math.min(page, totalPages));
   const offset = (safePage - 1) * safePageSize;
 
-  const rows = db
-    .prepare(
-      `SELECT * FROM publications ${whereClause} ${orderBy} LIMIT ? OFFSET ?`
-    )
-    .all(...params, safePageSize, offset) as RawPublication[];
+  const rows = await dbAll<RawPublication>(
+    `SELECT * FROM publications ${whereClause} ${orderBy} LIMIT ? OFFSET ?`,
+    [...params, safePageSize, offset]
+  );
 
   return {
     items: rows.map(mapPublication),
@@ -290,23 +413,34 @@ export async function getPublicationBySlug(
   slug: string,
   includeDrafts = false
 ): Promise<Publication | null> {
-  const db = await dbReady();
   const decoded = decodeURIComponent(slug);
-  const row = db
-    .prepare(
-      includeDrafts
-        ? "SELECT * FROM publications WHERE slug = ? LIMIT 1"
-        : "SELECT * FROM publications WHERE slug = ? AND status = 'published' LIMIT 1"
-    )
-    .get(decoded) as RawPublication | undefined;
+  if (isVercelWithoutPersistentDb()) {
+    const found = MOCK_PUBLICATIONS.find(
+      (p) => p.slug === decoded && (includeDrafts || p.status === "published")
+    );
+    return found ?? null;
+  }
+  await dbReady();
+  const row = await dbGet<RawPublication>(
+    includeDrafts
+      ? "SELECT * FROM publications WHERE slug = ? LIMIT 1"
+      : "SELECT * FROM publications WHERE slug = ? AND status = 'published' LIMIT 1",
+    [decoded]
+  );
   return row ? mapPublication(row) : null;
 }
 
-export async function getPublicationById(id: number): Promise<Publication | null> {
-  const db = await dbReady();
-  const row = db
-    .prepare("SELECT * FROM publications WHERE id = ? LIMIT 1")
-    .get(id) as RawPublication | undefined;
+export async function getPublicationById(
+  id: number
+): Promise<Publication | null> {
+  if (isVercelWithoutPersistentDb()) {
+    return MOCK_PUBLICATIONS.find((p) => p.id === id) ?? null;
+  }
+  await dbReady();
+  const row = await dbGet<RawPublication>(
+    "SELECT * FROM publications WHERE id = ? LIMIT 1",
+    [id]
+  );
   return row ? mapPublication(row) : null;
 }
 
@@ -314,22 +448,30 @@ export async function getAdjacentPublications(
   publishedAt: string,
   currentId: number
 ): Promise<{ prev: Publication | null; next: Publication | null }> {
-  const db = await dbReady();
-  const prevRow = db
-    .prepare(
-      `SELECT * FROM publications
-       WHERE status = 'published' AND (published_at < ? OR (published_at = ? AND id < ?))
-       ORDER BY published_at DESC, id DESC LIMIT 1`
-    )
-    .get(publishedAt, publishedAt, currentId) as RawPublication | undefined;
+  if (isVercelWithoutPersistentDb()) {
+    const sorted = [...MOCK_PUBLICATIONS].sort((a, b) =>
+      b.publishedAt.localeCompare(a.publishedAt)
+    );
+    const idx = sorted.findIndex((p) => p.id === currentId);
+    return {
+      next: idx > 0 ? sorted[idx - 1] : null,
+      prev: idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1] : null,
+    };
+  }
+  await dbReady();
+  const prevRow = await dbGet<RawPublication>(
+    `SELECT * FROM publications
+     WHERE status = 'published' AND (published_at < ? OR (published_at = ? AND id < ?))
+     ORDER BY published_at DESC, id DESC LIMIT 1`,
+    [publishedAt, publishedAt, currentId]
+  );
 
-  const nextRow = db
-    .prepare(
-      `SELECT * FROM publications
-       WHERE status = 'published' AND (published_at > ? OR (published_at = ? AND id > ?))
-       ORDER BY published_at ASC, id ASC LIMIT 1`
-    )
-    .get(publishedAt, publishedAt, currentId) as RawPublication | undefined;
+  const nextRow = await dbGet<RawPublication>(
+    `SELECT * FROM publications
+     WHERE status = 'published' AND (published_at > ? OR (published_at = ? AND id > ?))
+     ORDER BY published_at ASC, id ASC LIMIT 1`,
+    [publishedAt, publishedAt, currentId]
+  );
 
   return {
     prev: prevRow ? mapPublication(prevRow) : null,
@@ -342,30 +484,40 @@ export async function getRelatedPublications(
   excludeId: number,
   limit = 3
 ): Promise<Publication[]> {
-  const db = await dbReady();
-  const rows = db
-    .prepare(
-      `SELECT * FROM publications
-       WHERE status = 'published' AND id != ?
-       ORDER BY CASE WHEN category = ? THEN 0 ELSE 1 END, published_at DESC
-       LIMIT ?`
-    )
-    .all(excludeId, category, limit) as RawPublication[];
+  if (isVercelWithoutPersistentDb()) {
+    return MOCK_PUBLICATIONS.filter((p) => p.id !== excludeId)
+      .sort((a, b) =>
+        a.category === category && b.category !== category ? -1 : 0
+      )
+      .slice(0, limit);
+  }
+  await dbReady();
+  const rows = await dbAll<RawPublication>(
+    `SELECT * FROM publications
+     WHERE status = 'published' AND id != ?
+     ORDER BY CASE WHEN category = ? THEN 0 ELSE 1 END, published_at DESC
+     LIMIT ?`,
+    [excludeId, category, limit]
+  );
   return rows.map(mapPublication);
 }
 
 export async function getBooks(
   opts: { includeDrafts?: boolean; limit?: number } = {}
 ): Promise<Book[]> {
-  const db = await dbReady();
   const { includeDrafts = false, limit = 50 } = opts;
-  const rows = db
-    .prepare(
-      includeDrafts
-        ? "SELECT * FROM books ORDER BY published_at DESC, id DESC LIMIT ?"
-        : "SELECT * FROM books WHERE status = 'published' ORDER BY published_at DESC, id DESC LIMIT ?"
-    )
-    .all(limit) as RawBook[];
+  if (isVercelWithoutPersistentDb()) {
+    return MOCK_BOOKS.filter(
+      (b) => includeDrafts || b.status === "published"
+    ).slice(0, limit);
+  }
+  await dbReady();
+  const rows = await dbAll<RawBook>(
+    includeDrafts
+      ? "SELECT * FROM books ORDER BY published_at DESC, id DESC LIMIT ?"
+      : "SELECT * FROM books WHERE status = 'published' ORDER BY published_at DESC, id DESC LIMIT ?",
+    [limit]
+  );
   return rows.map(mapBook);
 }
 
@@ -373,116 +525,260 @@ export async function getBookBySlug(
   slug: string,
   includeDrafts = false
 ): Promise<Book | null> {
-  const db = await dbReady();
   const decoded = decodeURIComponent(slug);
-  const row = db
-    .prepare(
-      includeDrafts
-        ? "SELECT * FROM books WHERE slug = ? LIMIT 1"
-        : "SELECT * FROM books WHERE slug = ? AND status = 'published' LIMIT 1"
-    )
-    .get(decoded) as RawBook | undefined;
+  if (isVercelWithoutPersistentDb()) {
+    return (
+      MOCK_BOOKS.find(
+        (b) => b.slug === decoded && (includeDrafts || b.status === "published")
+      ) ?? null
+    );
+  }
+  await dbReady();
+  const row = await dbGet<RawBook>(
+    includeDrafts
+      ? "SELECT * FROM books WHERE slug = ? LIMIT 1"
+      : "SELECT * FROM books WHERE slug = ? AND status = 'published' LIMIT 1",
+    [decoded]
+  );
   return row ? mapBook(row) : null;
 }
 
 export async function getBookById(id: number): Promise<Book | null> {
-  const db = await dbReady();
-  const row = db
-    .prepare("SELECT * FROM books WHERE id = ? LIMIT 1")
-    .get(id) as RawBook | undefined;
+  if (isVercelWithoutPersistentDb()) {
+    return MOCK_BOOKS.find((b) => b.id === id) ?? null;
+  }
+  await dbReady();
+  const row = await dbGet<RawBook>("SELECT * FROM books WHERE id = ? LIMIT 1", [
+    id,
+  ]);
   return row ? mapBook(row) : null;
 }
 
 export async function getRelatedArticlesForBook(
   bookId: number
 ): Promise<Publication[]> {
-  const db = await dbReady();
-  const rows = db
-    .prepare(
-      `SELECT * FROM publications
-       WHERE status = 'published' AND book_id = ?
-       ORDER BY published_at DESC`
-    )
-    .all(bookId) as RawPublication[];
+  if (isVercelWithoutPersistentDb()) {
+    return MOCK_PUBLICATIONS.filter(
+      (p) => p.bookId === bookId && p.status === "published"
+    );
+  }
+  await dbReady();
+  const rows = await dbAll<RawPublication>(
+    `SELECT * FROM publications
+     WHERE status = 'published' AND book_id = ?
+     ORDER BY published_at DESC`,
+    [bookId]
+  );
   return rows.map(mapPublication);
 }
 
-export async function getAdminStats() {
-  const db = await dbReady();
-  const totalPubs = Number(
-    (db.prepare("SELECT COUNT(*) as c FROM publications").get() as { c: number }).c
-  );
-  const publishedPubs = Number(
-    (
-      db
-        .prepare("SELECT COUNT(*) as c FROM publications WHERE status = 'published'")
-        .get() as { c: number }
-    ).c
-  );
-  const draftPubs = Number(
-    (
-      db
-        .prepare("SELECT COUNT(*) as c FROM publications WHERE status = 'draft'")
-        .get() as { c: number }
-    ).c
-  );
-  const featuredPubs = Number(
-    (
-      db
-        .prepare("SELECT COUNT(*) as c FROM publications WHERE featured = 1")
-        .get() as { c: number }
-    ).c
-  );
-  const totalBooks = Number(
-    (db.prepare("SELECT COUNT(*) as c FROM books").get() as { c: number }).c
-  );
-  const totalResearch = Number(
-    (
-      db
-        .prepare("SELECT COUNT(*) as c FROM publications WHERE category = 'research'")
-        .get() as { c: number }
-    ).c
-  );
-  const subscribers = Number(
-    (db.prepare("SELECT COUNT(*) as c FROM subscribers").get() as { c: number }).c
+export async function getAdminStats(): Promise<AdminStats> {
+  if (isVercelWithoutPersistentDb()) {
+    return {
+      totalPubs: MOCK_PUBLICATIONS.length,
+      publishedPubs: MOCK_PUBLICATIONS.filter((p) => p.status === "published")
+        .length,
+      draftPubs: MOCK_PUBLICATIONS.filter((p) => p.status === "draft").length,
+      featuredPubs: MOCK_PUBLICATIONS.filter((p) => p.featured).length,
+      totalBooks: MOCK_BOOKS.length,
+      publishedBooks: MOCK_BOOKS.filter((b) => b.status === "published").length,
+      totalResearch: MOCK_PUBLICATIONS.filter((p) => p.category === "research")
+        .length,
+      subscribers: 0,
+      subscribersActive: 0,
+      subscribersUnsubscribed: 0,
+    };
+  }
+  await dbReady();
+
+  const pubCounts = await dbGet<{
+    total: number | string;
+    published: number | string;
+    drafts: number | string;
+    featured: number | string;
+    research: number | string;
+  }>(
+    `SELECT
+      COUNT(*) as total,
+      COALESCE(SUM(CASE WHEN status = 'published' THEN 1 ELSE 0 END), 0) as published,
+      COALESCE(SUM(CASE WHEN status = 'draft' THEN 1 ELSE 0 END), 0) as drafts,
+      COALESCE(SUM(CASE WHEN featured = 1 THEN 1 ELSE 0 END), 0) as featured,
+      COALESCE(SUM(CASE WHEN category = 'research' THEN 1 ELSE 0 END), 0) as research
+     FROM publications`
   );
 
+  const bookCounts = await dbGet<{
+    total: number | string;
+    published: number | string;
+  }>(
+    `SELECT
+      COUNT(*) as total,
+      COALESCE(SUM(CASE WHEN status = 'published' THEN 1 ELSE 0 END), 0) as published
+     FROM books`
+  );
+
+  const subCounts = await getSubscriberCounts();
+
   return {
-    totalPubs,
-    publishedPubs,
-    draftPubs,
-    featuredPubs,
-    totalBooks,
-    totalResearch,
-    subscribers,
+    totalPubs: Number(pubCounts?.total ?? 0),
+    publishedPubs: Number(pubCounts?.published ?? 0),
+    draftPubs: Number(pubCounts?.drafts ?? 0),
+    featuredPubs: Number(pubCounts?.featured ?? 0),
+    totalBooks: Number(bookCounts?.total ?? 0),
+    publishedBooks: Number(bookCounts?.published ?? 0),
+    totalResearch: Number(pubCounts?.research ?? 0),
+    subscribers: subCounts.total,
+    subscribersActive: subCounts.active,
+    subscribersUnsubscribed: subCounts.unsubscribed,
   };
+}
+
+export async function getSubscriberCounts(): Promise<SubscriberCounts> {
+  if (isVercelWithoutPersistentDb()) {
+    return { total: 0, active: 0, unsubscribed: 0 };
+  }
+  await dbReady();
+  const row = await dbGet<{
+    total: number | string;
+    active: number | string;
+    unsubscribed: number | string;
+  }>(
+    `SELECT
+      COUNT(*) as total,
+      COALESCE(SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END), 0) as active,
+      COALESCE(SUM(CASE WHEN status = 'unsubscribed' THEN 1 ELSE 0 END), 0) as unsubscribed
+     FROM subscribers`
+  );
+  return {
+    total: Number(row?.total ?? 0),
+    active: Number(row?.active ?? 0),
+    unsubscribed: Number(row?.unsubscribed ?? 0),
+  };
+}
+
+export async function querySubscribers(
+  opts: { search?: string; status?: "all" | "active" | "unsubscribed" } = {}
+): Promise<{ items: Subscriber[]; counts: SubscriberCounts }> {
+  if (isVercelWithoutPersistentDb()) {
+    return { items: [], counts: { total: 0, active: 0, unsubscribed: 0 } };
+  }
+  await dbReady();
+
+  const where: string[] = [];
+  const params: unknown[] = [];
+
+  if (opts.status && opts.status !== "all") {
+    where.push("status = ?");
+    params.push(opts.status);
+  }
+  if (opts.search && opts.search.trim()) {
+    where.push("LOWER(email) LIKE LOWER(?)");
+    params.push(`%${opts.search.trim()}%`);
+  }
+
+  const whereClause = where.length ? `WHERE ${where.join(" AND ")}` : "";
+  const rows = await dbAll<RawSubscriber>(
+    `SELECT * FROM subscribers ${whereClause} ORDER BY created_at DESC, id DESC LIMIT 500`,
+    params
+  );
+
+  const counts = await getSubscriberCounts();
+  return { items: rows.map(mapSubscriber), counts };
+}
+
+export async function getRecentSubscribers(limit = 6): Promise<Subscriber[]> {
+  if (isVercelWithoutPersistentDb()) return [];
+  await dbReady();
+  const rows = await dbAll<RawSubscriber>(
+    "SELECT * FROM subscribers ORDER BY updated_at DESC, id DESC LIMIT ?",
+    [limit]
+  );
+  return rows.map(mapSubscriber);
+}
+
+export async function getActiveSubscribersForNotification(): Promise<
+  Array<{ id: number; email: string; unsubscribeToken: string }>
+> {
+  if (isVercelWithoutPersistentDb()) return [];
+  await dbReady();
+  const rows = await dbAll<{
+    id: number | string;
+    email: string;
+    unsubscribe_token: string;
+  }>(
+    "SELECT id, email, unsubscribe_token FROM subscribers WHERE status = 'active' ORDER BY id ASC"
+  );
+  return rows.map((r) => ({
+    id: Number(r.id),
+    email: r.email,
+    unsubscribeToken: r.unsubscribe_token,
+  }));
+}
+
+export async function deleteSubscriberById(id: number): Promise<boolean> {
+  await dbReady();
+  const res = await dbRun("DELETE FROM subscribers WHERE id = ?", [id]);
+  return res.changes > 0;
+}
+
+export async function getNotificationCampaigns(
+  limit = 30
+): Promise<NotificationCampaign[]> {
+  if (isVercelWithoutPersistentDb()) return [];
+  await dbReady();
+  const rows = await dbAll<RawNotificationCampaign>(
+    "SELECT * FROM notification_campaigns ORDER BY created_at DESC, id DESC LIMIT ?",
+    [limit]
+  );
+  return rows.map(mapCampaign);
 }
 
 export async function searchAllPublic(query: string): Promise<{
   publications: Publication[];
   books: Book[];
 }> {
-  const db = await dbReady();
-  const q = `%${query.trim()}%`;
-  if (!query.trim()) return { publications: [], books: [] };
+  const trimmed = query.trim();
+  if (!trimmed) return { publications: [], books: [] };
 
-  const pubs = db
-    .prepare(
-      `SELECT * FROM publications
-       WHERE status = 'published'
-         AND (title LIKE ? OR excerpt LIKE ? OR tags_json LIKE ? OR author_name LIKE ?)
-       ORDER BY published_at DESC LIMIT 12`
-    )
-    .all(q, q, q, q) as RawPublication[];
+  if (isVercelWithoutPersistentDb()) {
+    const q = trimmed.toLowerCase();
+    return {
+      publications: MOCK_PUBLICATIONS.filter(
+        (p) =>
+          p.status === "published" &&
+          (p.title.toLowerCase().includes(q) ||
+            p.excerpt.toLowerCase().includes(q) ||
+            p.authorName.toLowerCase().includes(q) ||
+            p.tags.some((t) => t.toLowerCase().includes(q)))
+      ).slice(0, 12),
+      books: MOCK_BOOKS.filter(
+        (b) =>
+          b.status === "published" &&
+          (b.title.toLowerCase().includes(q) ||
+            b.shortDescription.toLowerCase().includes(q) ||
+            b.author.toLowerCase().includes(q))
+      ).slice(0, 6),
+    };
+  }
 
-  const books = db
-    .prepare(
-      `SELECT * FROM books
-       WHERE status = 'published'
-         AND (title LIKE ? OR short_description LIKE ? OR author LIKE ?)
-       ORDER BY published_at DESC LIMIT 6`
-    )
-    .all(q, q, q) as RawBook[];
+  await dbReady();
+  const q = `%${trimmed}%`;
+
+  const pubs = await dbAll<RawPublication>(
+    `SELECT * FROM publications
+     WHERE status = 'published'
+       AND (LOWER(title) LIKE LOWER(?) OR LOWER(excerpt) LIKE LOWER(?) OR LOWER(tags_json) LIKE LOWER(?) OR LOWER(author_name) LIKE LOWER(?))
+     ORDER BY published_at DESC LIMIT 12`,
+    [q, q, q, q]
+  );
+
+  const books = await dbAll<RawBook>(
+    `SELECT * FROM books
+     WHERE status = 'published'
+       AND (LOWER(title) LIKE LOWER(?) OR LOWER(short_description) LIKE LOWER(?) OR LOWER(author) LIKE LOWER(?))
+     ORDER BY published_at DESC LIMIT 6`,
+    [q, q, q]
+  );
 
   return {
     publications: pubs.map(mapPublication),

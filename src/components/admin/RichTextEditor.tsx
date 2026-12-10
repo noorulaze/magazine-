@@ -42,7 +42,7 @@ export function RichTextEditor({ value, onChange }: RichTextEditorProps) {
       }),
       ImageExtension.configure({
         HTMLAttributes: {
-          class: "rounded-xl border border-[#D9C9B5]",
+          class: "rounded-xl border border-[#D5BE94]",
         },
       }),
       LinkExtension.configure({
@@ -123,14 +123,14 @@ export function RichTextEditor({ value, onChange }: RichTextEditorProps) {
   const btnClass = (active: boolean) =>
     `p-2 rounded-lg border text-xs transition-colors flex items-center gap-1 ${
       active
-        ? "bg-[#B51F28] border-[#B51F28] text-[#F8EBDD]"
-        : "bg-[#F8EBDD] border-[#D9C9B5] text-[#24211E] hover:border-[#B51F28]"
+        ? "bg-[#76232C] border-[#76232C] text-[#FAF6EF]"
+        : "bg-[#FAF6EF] border-[#D5BE94] text-[#282421] hover:border-[#76232C]"
     }`;
 
   return (
-    <div className="rounded-2xl border border-[#D9C9B5] bg-[#FBF3EA] overflow-hidden">
+    <div className="rounded-2xl border border-[#D5BE94] bg-[#FFFDF9] overflow-hidden">
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-1.5 p-2.5 border-b border-[#D9C9B5] bg-[#F1E5D6]/60">
+      <div className="flex flex-wrap items-center gap-1.5 p-2.5 border-b border-[#D5BE94] bg-[#EFE2D1]/60">
         <button
           type="button"
           title="غامق"

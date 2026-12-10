@@ -1,367 +1,138 @@
-import { getDb } from "./db";
+import { dbAll, dbGet, dbInsert, dbRun, isVercelWithoutPersistentDb } from "./db";
 import { hashPassword } from "./auth";
+import { MOCK_BOOKS, MOCK_PROFILE, MOCK_PUBLICATIONS } from "./mock-data";
 
 export async function ensureSeeded(): Promise<void> {
   if (global.__alIrshadSeeded) return;
-  const db = await getDb();
-
-  const userCount = (
-    db.prepare("SELECT COUNT(*) as c FROM users").get() as { c: number }
-  ).c;
+  if (isVercelWithoutPersistentDb()) return;
 
   const now = new Date().toISOString();
 
-  if (userCount === 0) {
-    const adminEmail = process.env.ADMIN_EMAIL || "admin@alirshad.org";
+  const userCountRow = await dbGet<{ c: number | string }>(
+    "SELECT COUNT(*) as c FROM users"
+  );
+  if (Number(userCountRow?.c ?? 0) === 0) {
+    const adminEmail = (
+      process.env.ADMIN_EMAIL || "admin@alirshad.org"
+    )
+      .trim()
+      .toLowerCase();
     const adminPass = process.env.ADMIN_PASSWORD || "Irshad@2026";
-    db.prepare(
+    await dbInsert(
       `INSERT INTO users (email, name, password_hash, role, created_at)
-       VALUES (?, ?, ?, 'admin', ?)`
-    ).run(adminEmail, "مدير الأرشيف", hashPassword(adminPass), now);
+       VALUES (?, ?, ?, 'admin', ?)`,
+      [adminEmail, "مدير الأرشيف", hashPassword(adminPass), now]
+    );
   }
 
-  const profileCount = (
-    db.prepare("SELECT COUNT(*) as c FROM scholar_profile").get() as { c: number }
-  ).c;
-
-  if (profileCount === 0) {
-    const milestones = [
-      {
-        year: "١٤١٨ هـ",
-        title: "التأسيس العلمي والأدبي المبكر",
-        description:
-          "بداية التكوين المنهجي في علوم اللغة العربية والبلاغة والأدب الإسلامي الكلاسيكي، وملازمة مجالس العلماء والأدباء.",
-      },
-      {
-        year: "١٤٢٧ هـ",
-        title: "الدراسات العليا والبحث المحكم",
-        description:
-          "التفرغ للتحقيق التراثي والدراسات المقاصدية، ونشر سلسلة من البحوث المحكمة في الدوريات الأدبية والعلمية.",
-      },
-      {
-        year: "١٤٣٨ هـ",
-        title: "تأسيس الندوة الفكرية وإصدار المؤلفات",
-        description:
-          "الانتقال إلى الكتابة التأصيلية الجامعة بين رصانة التراث ووعي العصر، وإصدار عدد من المؤلفات والمجموعات البحثية.",
-      },
-      {
-        year: "١٤٤٧ هـ",
-        title: "إطلاق أرشيف الإرشاد الرقمي",
-        description:
-          "توثيق النتاج العلمي والأدبي والشعري في منصة رقمية مفتوحة تحفظ النصوص وتتيحها للباحثين والقراء.",
-      },
-    ];
-
-    db.prepare(
+  const profileCountRow = await dbGet<{ c: number | string }>(
+    "SELECT COUNT(*) as c FROM scholar_profile"
+  );
+  if (Number(profileCountRow?.c ?? 0) === 0) {
+    await dbRun(
       `INSERT INTO scholar_profile (
         id, name, title, tagline, portrait_url, short_bio, education,
         literary_contributions, intellectual_journey, milestones_json,
         social_x, social_instagram, social_facebook, social_telegram, contact_email, updated_at
-      ) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-    ).run(
-      "الأستاذ عبد الرحمن المنصوري",
-      "باحث ومفكر وأديب — أرشيف الإرشاد الرقمي (نموذج تحريري قابل للتعديل)",
-      "أرشيف رقمي للمعرفة والأدب والبحوث والإسهامات الفكرية",
-      "/images/usthad-portrait.jpg",
-      "باحث في الفكر الإسلامي والأدب العربي، كرّس مسيرته للجمع بين دقة التحقيق التراثي وجماليات البيان العربي المعاصر، من خلال المقالات الفكرية والبحوث المحكمة والقصائد الأدبية.",
-      "تلقّى تعليمه الأساسي في الحلقات العلمية التقليدية، حيث حفظ المتون اللغوية والأدبية ودرس البلاغة والمنطق وأصول الفقه، ثم واصل دراساته الأكاديمية العليا في الأدب العربي وفلسفة الحضارة الإسلامية.",
-      "أسهم عبر أكثر من ثلاثة عقود في إثراء المكتبة العربية بمجموعة من المقالات النقدية، والمقدمات التحقيقية، والدراسات الفكرية التي تعالج سؤال الهوية واللغة والتجديد الحضاري، إلى جانب قصائد وجدانية وحكمية.",
-      "بدأت رحلته الفكرية من قراءة متأنية للمصادر الكلاسيكية في الأدب والتاريخ، باحثاً عن الجسور الخفية التي تصل ذوق السلف بأسئلة الإنسان المعاصر. ويرى الأستاذ أن الكلمة الأصيلة ليست زينةً لفظية، بل أمانة معرفية تصون الذاكرة وتفتح أفقاً للتأمل الرصين والمسؤولية الأخلاقية.",
-      JSON.stringify(milestones),
-      "https://x.com",
-      "https://instagram.com",
-      "https://facebook.com",
-      "https://t.me",
-      "archive@alirshad.org",
-      now
+      ) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        MOCK_PROFILE.name,
+        MOCK_PROFILE.title,
+        MOCK_PROFILE.tagline,
+        MOCK_PROFILE.portraitUrl,
+        MOCK_PROFILE.shortBio,
+        MOCK_PROFILE.education,
+        MOCK_PROFILE.literaryContributions,
+        MOCK_PROFILE.intellectualJourney,
+        JSON.stringify(MOCK_PROFILE.milestones),
+        MOCK_PROFILE.socialX,
+        MOCK_PROFILE.socialInstagram,
+        MOCK_PROFILE.socialFacebook,
+        MOCK_PROFILE.socialTelegram,
+        MOCK_PROFILE.contactEmail,
+        now,
+      ]
     );
   }
 
-  const bookCount = (
-    db.prepare("SELECT COUNT(*) as c FROM books").get() as { c: number }
-  ).c;
+  const bookCountRow = await dbGet<{ c: number | string }>(
+    "SELECT COUNT(*) as c FROM books"
+  );
+  const bookIdByMockId = new Map<number, number>();
 
-  if (bookCount === 0) {
-    const insertBook = db.prepare(
-      `INSERT INTO books (
-        title, slug, author, short_description, full_description, cover_image,
-        publication_year, publisher, pages_count, edition, isbn, toc_json,
-        featured, status, published_at, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 'published', ?, ?, ?)`
+  if (Number(bookCountRow?.c ?? 0) === 0) {
+    for (const book of MOCK_BOOKS) {
+      const inserted = await dbInsert(
+        `INSERT INTO books (
+          title, slug, author, short_description, full_description, cover_image,
+          publication_year, publisher, pages_count, edition, isbn, toc_json,
+          featured, status, published_at, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          book.title,
+          book.slug,
+          book.author,
+          book.shortDescription,
+          book.fullDescription,
+          book.coverImage,
+          book.publicationYear,
+          book.publisher,
+          book.pagesCount,
+          book.edition,
+          book.isbn,
+          JSON.stringify(book.toc),
+          book.featured ? 1 : 0,
+          book.status,
+          book.publishedAt,
+          book.createdAt || now,
+          book.updatedAt || now,
+        ]
+      );
+      bookIdByMockId.set(book.id, inserted.lastInsertId);
+    }
+  } else {
+    const existingBooks = await dbAll<{ id: number; slug: string }>(
+      "SELECT id, slug FROM books ORDER BY id ASC"
     );
-
-    insertBook.run(
-      "في ظلال البيان والوجدان (نموذج كتاب ١)",
-      "fi-zilal-al-bayan",
-      "الأستاذ عبد الرحمن المنصوري",
-      "مختارات أدبية وتأملات شعرية ونثرية تستكشف جماليات التعبير العربي وصلة اللغة بالتجربة الروحية.",
-      "يضم هذا الكتاب النموذجي القابل للتعديل من لوحة الإدارة باقةً من النصوص الأدبية والخواطر الوجدانية والقراءات النقدية في الشعر العربي الكلاسيكي والمعاصر، مع عناية خاصة بإيقاع الجملة العربية ودلالات الرمز في الأدب الإسلامي.",
-      "/images/cover-poetry.jpg",
-      "١٤٤٦ هـ / ٢٠٢٥ م",
-      "دار الإرشاد للنشر التجريبي (قابل للتعديل)",
-      "٢٤٠ صفحة",
-      "إصدار أرشيفي نموذجي — الطبعة الأولى",
-      "غير مخصص (نموذج تحريري)",
-      JSON.stringify([
-        "مقدمة: في معنى البيان وأثره في الوجدان",
-        "الفصل الأول: اللغة بوصفها وعاء الذاكرة",
-        "الفصل الثاني: قراءات في الشعر الصوفي والحكمي",
-        "الفصل الثالث: قصائد الليل والرحيل",
-        "خاتمة: مسؤولية الكاتب في زمن الضجيج",
-      ]),
-      "2025-11-18",
-      now,
-      now
-    );
-
-    insertBook.run(
-      "مدارات العقل والنص في التراث (نموذج كتاب ٢)",
-      "madarat-al-aql-wal-nass",
-      "الأستاذ عبد الرحمن المنصوري",
-      "دراسة فكرية ومنهجية حول العلاقة بين النص المرجعي والاجتهاد العقلي في الحضارة الإسلامية.",
-      "يتناول هذا الإصدار النموذجي القابل للاستبدال من لوحة التحكم إشكالية القراءة المعاصرة للتراث، ويعرض مقاربة متوازنة ترفض الانقطاع عن الأصول كما ترفض الجمود عند القوالب التاريخية، عبر أمثلة تطبيقية من كتب الأصول والفلسفة الإسلامية.",
-      "/images/cover-philosophy.jpg",
-      "١٤٤٥ هـ / ٢٠٢٤ م",
-      "منشورات أرشيف الإرشاد (قابل للتعديل)",
-      "٣١٢ صفحة",
-      "إصدار أرشيفي نموذجي — قابل للتحديث",
-      "غير مخصص (نموذج تحريري)",
-      JSON.stringify([
-        "توطئة منهجية في تعريف التراث",
-        "الباب الأول: أدوات الفهم عند المتقدمين",
-        "الباب الثاني: العقل بين البرهان والبيان",
-        "الباب الثالث: آفاق التجديد في العلوم الإنسانية",
-      ]),
-      "2024-09-10",
-      now,
-      now
-    );
-
-    insertBook.run(
-      "أروقة المعرفة والكتاب المخطوط (نموذج كتاب ٣)",
-      "arwiqat-al-marifa",
-      "الأستاذ عبد الرحمن المنصوري",
-      "جولة تاريخية وأدبية في خزائن الكتب الأندلسية والمشرقية وتقاليد التأليف والنسخ والوراقة.",
-      "كتاب تعريفي وتوثيقي (نموذج قابل للتعديل بالكامل من لوحة التحكم) يسلط الضوء على دور المكتبات الوقفية والمدارس العلمية في حفظ المعرفة الإنسانية، ويروي قصصاً موثقة عن الوراقين والنساخ ومنهجية التأليف عند علماء المسلمين.",
-      "/images/cover-heritage.jpg",
-      "١٤٤٤ هـ / ٢٠٢٣ م",
-      "سلسلة الإرشاد التراثية (قابل للتعديل)",
-      "٢٨٠ صفحة",
-      "إصدار أرشيفي نموذجي",
-      "غير مخصص (نموذج تحريري)",
-      JSON.stringify([
-        "الفصل الأول: نشأة الوراقة وصناعة المخطوط",
-        "الفصل الثاني: خزائن قرطبة وبغداد والقاهرة",
-        "الفصل الثالث: آداب المطالعة وتقييد الفوائد",
-      ]),
-      "2023-06-22",
-      now,
-      now
-    );
+    for (const mockBook of MOCK_BOOKS) {
+      const match = existingBooks.find((b) => b.slug === mockBook.slug);
+      if (match) bookIdByMockId.set(mockBook.id, Number(match.id));
+    }
   }
 
-  const pubCount = (
-    db.prepare("SELECT COUNT(*) as c FROM publications").get() as { c: number }
-  ).c;
-
-  if (pubCount === 0) {
-    const books = db.prepare("SELECT id, slug FROM books ORDER BY id ASC").all() as {
-      id: number;
-      slug: string;
-    }[];
-    const book1Id = books[0]?.id ?? null;
-    const book2Id = books[1]?.id ?? null;
-    const book3Id = books[2]?.id ?? null;
-
-    const insertPub = db.prepare(
-      `INSERT INTO publications (
-        title, slug, category, excerpt, content_html, cover_image, author_name,
-        tags_json, status, featured, hero_featured, reading_minutes, book_id,
-        published_at, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'published', ?, ?, ?, ?, ?, ?, ?)`
-    );
-
-    insertPub.run(
-      "ذاكرة المخطوطات: كيف تحفظ المكتبات الوقفية روح الحضارة؟",
-      "dhakirat-al-makhtutat",
-      "research",
-      "تأمل معرفي وتاريخي في دور الخزائن الوقفية والمخطوطات العربية في صون الذاكرة العلمية للأمة عبر القرون.",
-      `<p>لم تكن الخزانة العلمية في الحضارة الإسلامية مجرد مستودع للورق والجلد، بل كانت فضاءً حياً تتلاقى فيه همم الطلاب والعلماء، وتُصان فيه خلاصة التجربة الإنسانية عبر أجيال متعاقبة من النساخ والمحققين.</p>
-<h2>الكتاب بوصفه أمانةً حضارية</h2>
-<p>حين يتأمل الباحث في هوامش المخطوطات القديمة يدرك أن القراءة لم تكن فعلاً عابراً، بل حواراً صامتاً بين المؤلف والقارئ؛ إذ تتحول الحاشية إلى ساحة نقاش علمي، والتملك في الصفحة الأولى إلى وثيقة تاريخية تروي رحلة الكتاب من مدينة إلى أخرى.</p>
-<blockquote>«إن الأمة التي تحسن صيانة دفاترها وذاكرتها المكتوبة، تملك دائماً مفتاح العودة إلى ذاتها مهما تقلبت بها أحوال التاريخ.»</blockquote>
-<img src="/images/archive-library.jpg" alt="قاعة المخطوطات التاريخية" />
-<h3>تقاليد الوراقة والدقة العلمية</h3>
-<p>لقد وضع العلماء ضوابط صارمة للمقابلة والتصحيح، فلم يكن يُعتد بنسخةٍ ما لم تُعرض على أصلٍ موثوق وتُقيد عليها علامات البلاغ والسماع. ومن هنا نشأت أخلاقيات التوثيق التي سبقت مناهج النقد النصي الحديث بقرون.</p>
-<p>واليوم، ونحن ننتقل إلى الأرشفة الرقمية في منصة الإرشاد، نستعيد الروح ذاتها بأدوات العصر: أن نمنح النص العربي مكانته اللائقة، مضبوطاً ومحفوظاً ومتاحاً لكل باحث عن المعرفة الرصينة.</p>`,
-      "/images/archive-library.jpg",
-      "الأستاذ عبد الرحمن المنصوري",
-      JSON.stringify(["المخطوطات", "التراث", "المكتبات الوقفية"]),
-      1,
-      1,
-      6,
-      book3Id,
-      "2026-11-20",
-      now,
-      now
-    );
-
-    insertPub.run(
-      "في أدب القلم والقرطاس: جماليات النثر العربي الأصيل",
-      "adab-al-qalam-wal-qirtas",
-      "essays",
-      "قراءة في سرّ البلاغة العربية عندما تلتقي صفاء الفكرة بوقار الأسلوب واتزان الإيقاع الداخلي للجملة.",
-      `<p>يخطئ من يظن أن البلاغة العربية مجرد حشد للمحسنات أو تكلف في الألفاظ؛ فالبيان الحق هو الذي يخرج من معاناة الفكرة وصدق التجربة، فيأتي اللفظ على قدر المعنى لا يضيق عنه ولا يترهل حوله.</p>
-<h2>إيقاع الجملة وهدوء المعنى</h2>
-<p>في النصوص الكلاسيكية الكبرى، نلاحظ كيف يمنح الكاتب جملته نفساً هادئاً يتيح للقارئ أن يتنقل بين الفواصل دون أن يلهث. إن الوقفة في موضعها، واستعمال أدوات الربط الدقيقة، هما ما يصنع موسيقى النثر الرفيع.</p>
-<blockquote>«الكتابة الرصينة لا تصرخ لتُلفت الانتباه، بل تضيء بهدوء حتى يلتفت إليها الباحث عن اليقين.»</blockquote>
-<img src="/images/essay-qalam.jpg" alt="القلم والمحبرة والقرطاس" />
-<h3>مسؤولية الأديب في العصر الرقمي</h3>
-<p>في زمن تتسارع فيه المنشورات القصيرة وتغلب فيه العجلة على التروي، تصبح العودة إلى المقالة الأدبية المتأنية ضرورة ثقافية. فالنص الطويل يعلمنا الصبر الذهني، ويعيد إلى القراءة متعة الاكتشاف المتدرج.</p>`,
-      "/images/essay-qalam.jpg",
-      "الأستاذ عبد الرحمن المنصوري",
-      JSON.stringify(["البلاغة", "الأدب العربي", "النثر"]),
-      1,
-      1,
-      5,
-      book1Id,
-      "2026-11-04",
-      now,
-      now
-    );
-
-    insertPub.run(
-      "جدلية الأصالة والمعاصرة في الفكر الإسلامي الحديث",
-      "jadaliyat-al-asala-wal-muasara",
-      "articles",
-      "مقالة تحليلية تبحث في إمكان بناء وعي نقدي يستلهم المقاصد الكلية دون انغلاق أو ذوبان.",
-      `<p>لعل من أكثر القضايا حضوراً في الفكر العربي والإسلامي خلال القرن الأخير قضية العلاقة بين الموروث الثقافي ومقتضيات الحداثة. غير أن كثيراً من المعالجات وقعت في ثنائية حادة تفترض خصومة دائمة بين الطرفين.</p>
-<h2>نحو قراءة مقاصدية متوازنة</h2>
-<p>الأصالة الحقيقية ليست استنساخاً حرفياً لأشكال تاريخية مضت، بل هي استيعاب للسنن والغايات الكبرى التي أرشدت حركة الاجتهاد عبر العصور. وحين نفهم المقاصد ندرك أن التراث نفسه كان في زمانه استجابة حية لأسئلة واقعه.</p>
-<blockquote>«ليس التجديد هدمًا للذاكرة، بل هو تنشيط لعقل الأمة كي يجيب عن أسئلة يومه بعينٍ تبصر أصوله.»</blockquote>
-<p>إن التكوين المعرفي السليم يقتضي الجمع بين عمق النظر في أصول اللغة والشريعة، والاطلاع المنفتح على منجزات الفكر الإنساني، مع امتلاك ميزان نقدي يميز بين الصالح النافع والعابر الزائل.</p>`,
-      "/images/research-manuscripts.jpg",
-      "الأستاذ عبد الرحمن المنصوري",
-      JSON.stringify(["الفكر الإسلامي", "المقاصد", "التجديد"]),
-      1,
-      1,
-      6,
-      book2Id,
-      "2026-10-15",
-      now,
-      now
-    );
-
-    insertPub.run(
-      "مناجاة في أروقة الفجر — قصيدة عمودية",
-      "munajat-fi-arwiqat-al-fajr",
-      "poetry",
-      "قصيدة وجدانية في الحنين إلى السكينة والبحث عن النور في زحام الأيام وتقلبات المسير.",
-      `<p>نُظمت هذه الأبيات في لحظة تأملٍ هادئة قبيل الفجر، تستحضر معنى الثبات والرجاء وصفاء القلب وسط تقلبات الزمان.</p>
-<div class="poetry-block">
-<p class="poetry-line"><span>سَرَى الصُّبْحُ فِي أُفْقِ المَدَى يَتَبَسَّمُ</span><span>وَفِي القَلْبِ نَبْضٌ بِاليَقِينِ يُتَمْتِمُ</span></p>
-<p class="poetry-line"><span>تَرَكْنَا ضَجِيجَ العَابِرِينَ وَرَاءَنَا</span><span>وَجِئْنَا إِلَى بَابِ السَّكِينَةِ نَحْلُمُ</span></p>
-<p class="poetry-line"><span>إِذَا ضَاقَتِ الأَيَّامُ وَاشْتَدَّ لَيْلُهَا</span><span>فَفِي لُطْفِ مَوْلَانَا النَّجَاةُ وَمَغْنَمُ</span></p>
-<p class="poetry-line"><span>عَلَى وَرَقِ التَّارِيخِ نَكْتُبُ سِيرَةً</span><span>يُضِيءُ بِهَا حَرْفٌ وَيَصْفُو بِهَا فَمُ</span></p>
-<p class="poetry-line"><span>فَمَا الكَلِمُ الصِّدْقُ الَّذِي طَابَ غَرْسُهُ</span><span>سِوَى أَثَرٍ يَبْقَى إِذَا غَابَ مُلْهِمُ</span></p>
-</div>
-<h3>إضاءة حول القصيدة</h3>
-<p>تعتمد القصيدة على البحر الطويل لما يمنحه من سعة نفسٍ ووقار إيقاعي يلائم مقام المناجاة والتأمل الحكمي.</p>`,
-      "/images/cover-poetry.jpg",
-      "الأستاذ عبد الرحمن المنصوري",
-      JSON.stringify(["شعر", "قصائد", "حكمة"]),
-      1,
-      1,
-      3,
-      book1Id,
-      "2026-09-28",
-      now,
-      now
-    );
-
-    insertPub.run(
-      "منهجية التحقيق والنقد النصي عند علماء المشرق",
-      "manhajiyat-al-tahqiq-wal-naqd",
-      "research",
-      "بحث مقارن في أصول مقابلة النسخ، وتوثيق النسبة، ومعالجة التصحيف والتحريف في التراث المكتوب.",
-      `<p>يقوم علم تحقيق النصوص على أساسين لا ينفصلان: الأمانة العلمية في إخراج النص كما أراده مؤلفه، والخبرة اللغوية والتاريخية التي تمكّن المحقق من كشف مواضع السقط أو التصحيف.</p>
-<h2>مراتب النسخ الخطية</h2>
-<p>لا تتساوى النسخ في قيمتها؛ فنسخة المؤلف أو النسخة المقروءة عليه تتقدم على ما سواها، تليها النسخ المتصلة السند في الإجازات العلمية. وقد برع المحدثون واللغويون المسلمون في وضع قواعد دقيقة لتمييز الروايات.</p>
-<blockquote>«التحقيق ليس مجرد نسخٍ حديثٍ لمخطوطٍ قديم، بل هو عملية إحياء علمي تستلزم صبر الباحث وحسّ اللغوي.»</blockquote>
-<p>يستعرض هذا البحث نماذج تطبيقية من مقدمات المحققين الكبار في القرن العشرين، ويقترح إطاراً عملياً لتدريس فن التحقيق لطلبة الدراسات العليا.</p>`,
-      "/images/cover-heritage.jpg",
-      "الأستاذ عبد الرحمن المنصوري",
-      JSON.stringify(["التحقيق", "مناهج البحث", "المخطوطات"]),
-      0,
-      1,
-      8,
-      book3Id,
-      "2026-08-19",
-      now,
-      now
-    );
-
-    insertPub.run(
-      "القراءة البطيئة واستعادة الدهشة المعرفية",
-      "al-qiraa-al-batia",
-      "articles",
-      "لماذا نحتاج اليوم إلى ممارسة القراءة المتأنية في مواجهة ثقافة التصفح السريع وتشتت الانتباه؟",
-      `<p>أفرز الفضاء الرقمي المعاصر نمطاً جديداً من التلقي يقوم على السرعة والاختزال؛ حيث نقرأ عشرات العناوين في دقائق معدودة، لكننا قلما نمنح فكرةً واحدةً ساعةً كاملة من التأمل الهادئ.</p>
-<h2>ما الذي تمنحه القراءة المتأنية؟</h2>
-<p>القراءة البطيئة تعيد بناء الصلة الحميمة بين القارئ والكتاب. إنها تدعونا إلى الوقوف عند المفردة، ومساءلة الحجة، ومراجعة هوامشنا الخاصة. في هذا البطء الواعي تتولد الأسئلة العميقة التي تصنع الباحث الحقيقي.</p>
-<blockquote>«لا تُقاس المعرفة بعدد الصفحات التي نطويها، بل بعمق الأثر الذي تتركه صفحةٌ واحدة في بصيرتنا.»</blockquote>`,
-      "/images/essay-qalam.jpg",
-      "الأستاذ عبد الرحمن المنصوري",
-      JSON.stringify(["القراءة", "الثقافة", "التربية الفكرية"]),
-      0,
-      0,
-      4,
-      null,
-      "2026-07-12",
-      now,
-      now
-    );
-
-    insertPub.run(
-      "العقل الأخلاقي في الفلسفة الإسلامية الكلاسيكية",
-      "al-aql-al-akhlaqi",
-      "essays",
-      "بحث في مفهوم المروءة والعدالة والفضيلة عند مسكويه والماوردي والغزالي وأثرها في بناء العمران.",
-      `<p>لم ينفصل التفكير الفلسفي والشرعي في التراث الإسلامي عن السؤال الأخلاقي؛ فقد كان العلم يُطلب لتزكية النفس وتقويم السلوك وبناء العمران الصالح قبل أن يكون ترفاً ذهنياً.</p>
-<h2>التوازن بين المعرفة والخلق</h2>
-<p>في كتابات الماوردي ومسكويه نجد تصوراً متكاملاً للإنسان بوصفه كائناً مدنياً لا يكتمل إلا في صحبة العدل والإحسان. ومن هنا اعتُبرت مكارم الأخلاق قوام الاستقرار الاجتماعي والثقافي.</p>
-<blockquote>«إذا خلا العلم من الأخلاق تحوّل إلى أداة غلبة، وإذا اقترن بالبصيرة صار رحمةً وعمارةً.»</blockquote>`,
-      "/images/cover-philosophy.jpg",
-      "الأستاذ عبد الرحمن المنصوري",
-      JSON.stringify(["الأخلاق", "الفلسفة الإسلامية", "العمران"]),
-      0,
-      0,
-      7,
-      book2Id,
-      "2026-06-05",
-      now,
-      now
-    );
-
-    insertPub.run(
-      "ملف خاص: نحو أرشيف عربي رقمي يليق بالدرس الأدبي",
-      "malaf-nahwa-arshif-arabi",
-      "publications",
-      "افتتاحية الأرشيف والبيان التأسيسي لمشروع الإرشاد في توثيق الأدب والبحوث الإسلامية والعربية.",
-      `<p>ينطلق مشروع «الإرشاد» من قناعة راسخة بأن المحتوى العربي الجاد يستحق منصات رقمية تحترم عين القارئ وذوقه، وتوفر للخط العربي والفقرة العربية بيئة طباعية متقنة تحاكي أرقى المجلات الأدبية العالمية.</p>
-<h2>ركائز النشر في الإرشاد</h2>
-<p>نلتزم في هذا الأرشيف بتوثيق النصوص الكاملة مع تواريخها وتصنيفاتها الدقيقة، وربط المقالات بالمؤلفات والأبحاث ذات الصلة، لتكون المنصة مرجعاً دائماً للطلبة والباحثين والمهتمين بالشأن الفكري والأدبي.</p>`,
-      "/images/archive-library.jpg",
-      "الأستاذ عبد الرحمن المنصوري",
-      JSON.stringify(["الإرشاد", "النشر الرقمي", "بيان تأسيسي"]),
-      0,
-      0,
-      4,
-      null,
-      "2026-05-01",
-      now,
-      now
-    );
+  const pubCountRow = await dbGet<{ c: number | string }>(
+    "SELECT COUNT(*) as c FROM publications"
+  );
+  if (Number(pubCountRow?.c ?? 0) === 0) {
+    for (const pub of MOCK_PUBLICATIONS) {
+      const mappedBookId =
+        pub.bookId !== null ? (bookIdByMockId.get(pub.bookId) ?? null) : null;
+      await dbInsert(
+        `INSERT INTO publications (
+          title, slug, category, excerpt, content_html, cover_image, author_name,
+          tags_json, status, featured, hero_featured, reading_minutes, book_id,
+          published_at, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          pub.title,
+          pub.slug,
+          pub.category,
+          pub.excerpt,
+          pub.contentHtml,
+          pub.coverImage,
+          pub.authorName,
+          JSON.stringify(pub.tags),
+          pub.status,
+          pub.featured ? 1 : 0,
+          pub.heroFeatured ? 1 : 0,
+          pub.readingMinutes,
+          mappedBookId,
+          pub.publishedAt,
+          pub.createdAt || now,
+          pub.updatedAt || now,
+        ]
+      );
+    }
   }
 
   global.__alIrshadSeeded = true;

@@ -1,10 +1,12 @@
-import React from "react";
+import React, { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { ArrowLeft, BookOpen, Compass, Target } from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
 import { BotanicalCorner } from "@/components/EditorialDecor";
-import { MOCK_PROFILE } from "@/lib/mock-data";
+import { PageSkeleton } from "@/components/PageSkeleton";
+import { getScholarProfile } from "@/lib/queries";
 
 export const metadata: Metadata = {
   title: "عن الإرشاد",
@@ -12,8 +14,9 @@ export const metadata: Metadata = {
     "التعريف بمشروع الإرشاد الرقمي، رسالته ورؤيته وأهدافه في حفظ المعرفة والأدب والبحوث.",
 };
 
-export default function AboutPage() {
-  const profile = MOCK_PROFILE;
+async function AboutContent() {
+  await connection();
+  const profile = await getScholarProfile();
 
   return (
     <PublicShell profile={profile}>
@@ -115,5 +118,13 @@ export default function AboutPage() {
         </section>
       </div>
     </PublicShell>
+  );
+}
+
+export default function AboutPage() {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <AboutContent />
+    </Suspense>
   );
 }

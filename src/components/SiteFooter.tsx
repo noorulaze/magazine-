@@ -62,6 +62,11 @@ export function SiteFooter({ profile }: { profile: ScholarProfile }) {
                   عن الإرشاد
                 </Link>
               </li>
+              <li>
+                <Link href="/subscribe" className="hover:text-[#B89554] transition-colors">
+                  النشرة البريدية
+                </Link>
+              </li>
             </ul>
           </div>
 
