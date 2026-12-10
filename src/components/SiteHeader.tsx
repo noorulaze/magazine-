@@ -58,10 +58,10 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-[#E3D8C9] bg-[#FAF6EF]/95 backdrop-blur-md">
       <div className="h-[3px] w-full bg-gradient-to-l from-[#76232C] via-[#B89554] to-[#244C3B]" />
-      <div className="max-w-[1160px] mx-auto px-4 sm:px-6 relative">
+      <div className="max-w-[1380px] 2xl:max-w-[1580px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 relative">
         <nav
           aria-label="التنقل الرئيسي"
-          className="h-16 flex items-center justify-between gap-4"
+          className="h-16 lg:h-[70px] flex items-center justify-between gap-4"
         >
           {/* Start side (Right in RTL): Compact Logo + Mobile Toggle */}
           <div className="flex items-center gap-3">
@@ -86,15 +86,20 @@ export function SiteHeader() {
               }}
               className="group flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#76232C] rounded"
             >
-              <span className="w-2.5 h-2.5 rounded-full bg-[#B89554] ring-4 ring-[#76232C]/15 group-hover:scale-110 transition-transform" />
-              <span className="text-2xl sm:text-[26px] font-extrabold tracking-tight text-[#76232C] font-reading">
+              <span
+                aria-hidden="true"
+                className="w-8 h-8 rounded-lg bg-[#76232C]/8 border border-[#D5BE94]/80 flex items-center justify-center text-[#76232C] group-hover:bg-[#76232C] group-hover:text-[#FAF6EF] group-hover:border-[#76232C] transition-colors duration-200"
+              >
+                <BookOpen className="w-4 h-4" />
+              </span>
+              <span className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#76232C] font-reading">
                 الإرشاد
               </span>
             </Link>
           </div>
 
           {/* Center: 4 Primary Navigation Links with Animated Underlines */}
-          <div className="hidden md:flex items-center gap-7 text-sm">
+          <div className="hidden md:flex items-center gap-7 lg:gap-10 text-sm lg:text-[15px]">
             {navLinks.map((item) => {
               const active =
                 item.href === "/"
@@ -121,7 +126,7 @@ export function SiteHeader() {
             })}
           </div>
 
-          {/* End side (Left in RTL): Visible Search Trigger */}
+          {/* End side (Left in RTL): Accessible Editorial Search Pill */}
           <button
             type="button"
             onClick={() => {
@@ -130,14 +135,21 @@ export function SiteHeader() {
             }}
             aria-label="بحث في الأرشيف والمكتبة"
             aria-expanded={searchOpen}
-            className={`min-h-[40px] px-3.5 rounded-full border flex items-center gap-2 text-xs sm:text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#76232C] ${
+            className={`min-h-[40px] px-3.5 md:px-4 rounded-full border flex items-center gap-2.5 text-xs sm:text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#76232C] ${
               searchOpen
                 ? "bg-[#76232C] border-[#76232C] text-[#FAF6EF] shadow-sm"
-                : "border-[#D5BE94] bg-[#EFE2D1]/70 text-[#282421] hover:border-[#76232C] hover:bg-[#76232C] hover:text-[#FAF6EF]"
+                : "border-[#D5BE94] bg-[#EFE2D1]/70 text-[#282421] hover:border-[#76232C] hover:bg-[#FFFDF9]"
             }`}
           >
-            <Search className="w-4 h-4 shrink-0" />
-            <span>بحث</span>
+            <Search
+              className={`w-4 h-4 shrink-0 transition-colors ${
+                searchOpen ? "text-[#FAF6EF]" : "text-[#76232C]"
+              }`}
+            />
+            <span className="md:hidden">بحث</span>
+            <span className="hidden md:inline text-[#77716A]">
+              {searchOpen ? "إغلاق البحث" : "ابحث في الأرشيف..."}
+            </span>
           </button>
         </nav>
 

@@ -22,7 +22,7 @@ export function SiteFooter({ profile }: { profile: ScholarProfile }) {
         className="absolute inset-x-0 top-0 h-px bg-gradient-to-l from-transparent via-[#B89554]/70 to-transparent pointer-events-none"
       />
 
-      <div className="relative max-w-[1160px] mx-auto px-4 sm:px-6 py-9 sm:py-11">
+      <div className="relative max-w-[1380px] 2xl:max-w-[1580px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 py-10 sm:py-12">
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-8 pb-7 border-b border-[#FAF6EF]/15">
           {/* Brand & Institutional Description */}
           <div className="sm:col-span-2 md:col-span-5 space-y-2.5">

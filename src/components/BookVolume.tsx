@@ -5,26 +5,30 @@ const BINDING_THEMES = [
   {
     bg: "from-[#244C3B] via-[#1C3D2F] to-[#132B21]",
     text: "text-[#FAF6EF]",
-    sub: "text-[#D5BE94]",
-    border: "border-[#B89554]/60",
+    sub: "text-[#DFC79A]",
+    border: "border-[#B89554]/65",
+    rib: "bg-[#B89554]/55",
   },
   {
-    bg: "from-[#76232C] via-[#5E1A22] to-[#461118]",
+    bg: "from-[#76232C] via-[#5E1A22] to-[#420F16]",
     text: "text-[#FAF6EF]",
-    sub: "text-[#D5BE94]",
-    border: "border-[#B89554]/60",
+    sub: "text-[#DFC79A]",
+    border: "border-[#B89554]/65",
+    rib: "bg-[#B89554]/55",
   },
   {
-    bg: "from-[#244C3B] via-[#204233] to-[#173226]",
-    text: "text-[#FAF6EF]",
-    sub: "text-[#D5BE94]",
-    border: "border-[#B89554]/60",
-  },
-  {
-    bg: "from-[#EFE2D1] via-[#E5D2BA] to-[#D6BF9E]",
+    bg: "from-[#F2E5D3] via-[#E7D4BA] to-[#D6BC99]",
     text: "text-[#282421]",
     sub: "text-[#76232C]",
     border: "border-[#76523B]/45",
+    rib: "bg-[#76523B]/35",
+  },
+  {
+    bg: "from-[#76523B] via-[#5E3E2B] to-[#432B1D]",
+    text: "text-[#FAF6EF]",
+    sub: "text-[#DFC79A]",
+    border: "border-[#B89554]/65",
+    rib: "bg-[#B89554]/55",
   },
 ];
 
@@ -42,31 +46,57 @@ export function BookVolume({
   return (
     <div className="book-stage">
       <div
-        className={`book-volume relative rounded-r-sm rounded-l-lg overflow-hidden aspect-[3/4] bg-gradient-to-br ${theme.bg} p-3 sm:p-3.5 flex flex-col justify-between border border-[#282421]/15`}
+        className={`book-volume relative rounded-r-sm rounded-l-lg overflow-hidden aspect-[3/4] bg-gradient-to-br ${theme.bg} p-2.5 sm:p-3.5 flex flex-col justify-between border border-[#282421]/20`}
       >
-        {/* Realistic book spine crease & highlight (Right side in RTL) */}
+        {/* Fore-edge cream pages thickness (Left side in RTL) */}
         <div
           aria-hidden="true"
-          className="absolute inset-y-0 right-0 w-3.5 bg-gradient-to-l from-black/25 via-white/10 to-transparent pointer-events-none"
+          className="book-pages-edge absolute inset-y-[3px] left-0 w-[5px] border-r border-[#282421]/15 pointer-events-none"
+        />
+
+        {/* Realistic raised leather spine crease & bands (Right side in RTL) */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-y-0 right-0 w-3.5 sm:w-4 bg-gradient-to-l from-black/30 via-white/10 to-transparent pointer-events-none"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-y-0 right-3.5 w-px bg-black/20 pointer-events-none"
+          className="absolute inset-y-0 right-3.5 sm:right-4 w-px bg-black/25 pointer-events-none"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-y-5 right-0.5 w-2.5 sm:w-3 flex flex-col justify-between pointer-events-none"
+        >
+          {[0, 1, 2, 3].map((band) => (
+            <span key={band} className={`block h-[2px] w-full rounded-full ${theme.rib}`} />
+          ))}
+        </div>
+
+        {/* Specular folio shimmer on hover */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/0 to-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
         />
 
         {/* Gilded inner ornamental frame */}
         <div
-          className={`relative h-full w-full border ${theme.border} rounded-sm p-2.5 sm:p-3 flex flex-col justify-between gap-2 mr-1`}
+          className={`relative h-full w-full border ${theme.border} rounded-sm p-2.5 sm:p-3 flex flex-col justify-between gap-2 mr-1.5 ml-1`}
         >
-          <div className="text-center space-y-1">
+          {/* Corner accent dots */}
+          <span aria-hidden="true" className={`absolute top-1 right-1 w-1 h-1 rounded-full ${theme.rib}`} />
+          <span aria-hidden="true" className={`absolute top-1 left-1 w-1 h-1 rounded-full ${theme.rib}`} />
+          <span aria-hidden="true" className={`absolute bottom-1 right-1 w-1 h-1 rounded-full ${theme.rib}`} />
+          <span aria-hidden="true" className={`absolute bottom-1 left-1 w-1 h-1 rounded-full ${theme.rib}`} />
+
+          <div className="text-center space-y-1 pt-0.5">
             <span
-              className={`block text-[10px] font-bold tracking-wider ${theme.sub}`}
+              className={`block text-[9px] sm:text-[10px] font-bold tracking-wider ${theme.sub}`}
             >
-              ✦ الإرشاد ✦
+              ✦ مكتبة الإرشاد ✦
             </span>
             <h4
-              className={`font-reading font-bold leading-snug line-clamp-2 ${theme.text} ${
-                size === "lg" ? "text-base sm:text-lg" : "text-xs sm:text-sm"
+              className={`font-reading font-extrabold leading-snug line-clamp-2 ${theme.text} ${
+                size === "lg" ? "text-base sm:text-xl" : "text-xs sm:text-sm"
               }`}
             >
               {book.title}
@@ -74,7 +104,7 @@ export function BookVolume({
           </div>
 
           {/* Framed archival illustration window */}
-          <div className="relative flex-1 overflow-hidden rounded-sm border border-[#B89554]/50 bg-[#FAF6EF]">
+          <div className="relative flex-1 overflow-hidden rounded-sm border border-[#B89554]/55 bg-[#FAF6EF] shadow-inner">
             <img
               src={book.coverImage}
               alt={book.title}
@@ -82,10 +112,12 @@ export function BookVolume({
             />
           </div>
 
-          <div className="text-center pt-0.5">
-            <span className={`text-[10px] font-medium ${theme.sub}`}>
+          <div className="text-center pt-0.5 flex items-center justify-center gap-1.5">
+            <span className={`w-3 h-px ${theme.rib}`} aria-hidden="true" />
+            <span className={`text-[10px] font-bold ${theme.sub}`}>
               {book.publicationYear}
             </span>
+            <span className={`w-3 h-px ${theme.rib}`} aria-hidden="true" />
           </div>
         </div>
       </div>

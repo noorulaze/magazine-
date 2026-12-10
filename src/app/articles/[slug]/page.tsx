@@ -94,7 +94,7 @@ export default async function ArticlePage({
           </nav>
 
           {/* Atmospheric Editorial Article Header */}
-          <header className="relative overflow-hidden rounded-2xl border border-[#D5BE94]/70 bg-gradient-to-bl from-[#FAF6EF] via-[#EFE2D1]/45 to-[#FAF6EF] p-5 sm:p-8 max-w-[900px] mx-auto space-y-5">
+          <header className="relative overflow-hidden rounded-2xl border border-[#D5BE94]/80 bg-gradient-to-bl from-[#FAF6EF] via-[#EFE2D1]/50 to-[#FAF6EF] p-5 sm:p-8 lg:p-10 max-w-[1080px] mx-auto space-y-5 shadow-xs">
             <BotanicalCorner className="hidden sm:block w-16 h-16 absolute -top-1 -left-1 rotate-90 opacity-65" />
 
             <div className="flex flex-wrap items-center justify-between gap-3">

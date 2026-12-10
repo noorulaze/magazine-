@@ -36,11 +36,15 @@ export default function AboutPage() {
                 {profile.shortBio}
               </p>
             </div>
-            <div className="lg:col-span-5 h-56 lg:h-full min-h-[260px]">
+            <div className="lg:col-span-5 relative h-56 lg:h-full min-h-[260px] bg-[#EFE2D1]">
               <img
                 src="/images/cover-heritage.jpg"
                 alt="رواق المخطوطات والمعرفة"
                 className="w-full h-full object-cover"
+              />
+              <span
+                aria-hidden="true"
+                className="hidden lg:block absolute inset-0 bg-gradient-to-l from-[#FAF6EF] via-[#FAF6EF]/35 to-transparent pointer-events-none"
               />
             </div>
           </div>
@@ -80,29 +84,30 @@ export default function AboutPage() {
         </section>
 
         {/* Archive Objectives Band */}
-        <section className="rounded-xl border border-[#E3D8C9] bg-[#EFE2D1]/45 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2.5">
-            <h2 className="text-lg font-bold text-[#282421]">
+        <section className="relative overflow-hidden rounded-2xl border border-[#244C3B]/25 bg-gradient-to-l from-[#244C3B] to-[#1A382B] text-[#FAF6EF] p-6 sm:p-9 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-sm">
+          <div aria-hidden="true" className="absolute inset-0 burgundy-lattice opacity-60 pointer-events-none" />
+          <div className="relative space-y-2.5">
+            <h2 className="text-lg sm:text-xl font-bold text-[#DFC79A]">
               أهداف الأرشيف الرقمي
             </h2>
-            <ul className="space-y-1.5 text-sm text-[#282421]/85 leading-relaxed font-reading list-disc pr-5">
+            <ul className="space-y-1.5 text-sm sm:text-base text-[#FAF6EF]/90 leading-relaxed font-reading list-disc pr-5">
               <li>صون النصوص الأدبية والفكرية والبحوث العلمية في بيئة منظمة.</li>
               <li>تقديم المحتوى العربي بإخراج طباعي يحترم جمالية الخط العربي.</li>
               <li>تيسير البحث والتصنيف عبر المقالات والدراسات والشعر والمراجعات والمؤلفات.</li>
             </ul>
           </div>
 
-          <div className="flex flex-wrap gap-3 shrink-0">
+          <div className="relative flex flex-wrap gap-3 shrink-0">
             <Link
               href="/archive"
-              className="min-h-[42px] px-5 rounded-full bg-[#76232C] text-[#FAF6EF] text-xs sm:text-sm font-bold hover:bg-[#5C1A21] transition-colors inline-flex items-center gap-2"
+              className="min-h-[44px] px-6 rounded-full bg-[#B89554] text-[#282421] text-xs sm:text-sm font-extrabold hover:bg-[#DFC79A] transition-colors inline-flex items-center gap-2"
             >
               <span>تصفح الأرشيف</span>
               <ArrowLeft className="w-4 h-4" />
             </Link>
             <Link
               href="/books"
-              className="min-h-[42px] px-5 rounded-full border border-[#244C3B]/40 bg-[#FFFDF9] text-xs sm:text-sm font-bold text-[#244C3B] hover:bg-[#244C3B] hover:text-[#FAF6EF] transition-colors inline-flex items-center"
+              className="min-h-[44px] px-5 rounded-full border border-[#FAF6EF]/35 bg-white/10 text-xs sm:text-sm font-bold text-[#FAF6EF] hover:bg-white/20 transition-colors inline-flex items-center"
             >
               المكتبة
             </Link>

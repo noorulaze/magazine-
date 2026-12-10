@@ -73,10 +73,16 @@ export default async function BookPage({
           <span className="text-[#282421] line-clamp-1">{book.title}</span>
         </nav>
 
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           <div className="lg:col-span-4 space-y-5">
-            <div className="max-w-[260px] mx-auto">
-              <BookVolume book={book} index={bookIndex} size="lg" />
+            <div className="rounded-2xl border border-[#D5BE94] bg-gradient-to-b from-[#EFE2D1]/85 via-[#F6EBDC] to-[#E6D4BA]/70 pt-8 pb-6 px-6 shadow-xs">
+              <div className="max-w-[260px] mx-auto relative z-10">
+                <BookVolume book={book} index={bookIndex} size="lg" />
+              </div>
+              <div
+                aria-hidden="true"
+                className="library-shelf-ledge h-3 w-[88%] mx-auto -mt-1.5 rounded-full relative z-0 opacity-90"
+              />
             </div>
 
             <ShareButtons title={book.title} />

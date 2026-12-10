@@ -93,7 +93,7 @@ export function BooksExplorer({ books }: { books: Book[] }) {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 xl:gap-8">
           {filtered.map((book, idx) => (
             <BookCard key={book.id} book={book} index={idx} />
           ))}
