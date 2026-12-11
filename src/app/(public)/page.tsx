@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { ArrowLeft, BookOpen, Library, Sparkles } from "lucide-react";
+import { ArrowLeft, BookOpen, Library } from "lucide-react";
 import { ArticleCard } from "@/components/ArticleCard";
 import { FeaturedCarousel } from "@/components/FeaturedCarousel";
 import { BookVolume } from "@/components/BookVolume";
@@ -11,7 +11,6 @@ import {
   ScrollReveal,
 } from "@/components/EditorialDecor";
 import { CATEGORIES } from "@/lib/constants";
-import { toArabicDigits } from "@/lib/format";
 import { getCachedHomeData } from "@/lib/public-cache";
 
 const CATEGORY_DOT_COLORS: Record<string, string> = {
@@ -25,8 +24,7 @@ const CATEGORY_DOT_COLORS: Record<string, string> = {
 };
 
 export default async function HomePage() {
-  const { featuredItems, latestItems, totalPublications, booksList } =
-    await getCachedHomeData();
+  const { featuredItems, latestItems, booksList } = await getCachedHomeData();
 
   const heroIds = new Set(featuredItems.map((p) => p.id));
   const nonHeroPubs = latestItems.filter((p) => !heroIds.has(p.id));
@@ -109,21 +107,6 @@ export default async function HomePage() {
                     <BookOpen className="w-4 h-4" />
                     <span>تصفح المكتبة</span>
                   </Link>
-                </div>
-              </div>
-
-              {/* Subtle Editorial Index Capsule hovering over bottom-left scene on wide desktop */}
-              <div className="hidden lg:flex lg:col-span-5 xl:col-span-6 justify-end self-end pt-6">
-                <div className="rounded-xl border border-[#D5BE94]/80 bg-[#FAF6EF]/90 backdrop-blur-sm px-4 py-2.5 shadow-sm flex items-center gap-4 text-xs">
-                  <div className="flex items-center gap-1.5 text-[#76232C] font-bold">
-                    <Sparkles className="w-3.5 h-3.5 text-[#B89554]" />
-                    <span>{toArabicDigits(totalPublications)} مادة منشورة</span>
-                  </div>
-                  <span className="h-3.5 w-px bg-[#D5BE94]" aria-hidden="true" />
-                  <div className="flex items-center gap-1.5 text-[#244C3B] font-bold">
-                    <Library className="w-3.5 h-3.5" />
-                    <span>{toArabicDigits(booksList.length)} إصدارات محققة</span>
-                  </div>
                 </div>
               </div>
             </div>
