@@ -23,9 +23,9 @@ export function SiteFooter({ profile }: { profile: ScholarProfile }) {
       />
 
       <div className="relative max-w-[1380px] 2xl:max-w-[1580px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 py-8 sm:py-10">
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-6 sm:gap-7 pb-5 border-b border-[#FAF6EF]/15">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-12 gap-6 sm:gap-7 pb-5 border-b border-[#FAF6EF]/15">
           {/* Brand & Institutional Description */}
-          <div className="sm:col-span-2 md:col-span-5 space-y-2">
+          <div className="col-span-2 sm:col-span-3 md:col-span-5 space-y-2">
             <Link
               href="/"
               className="inline-flex items-center gap-2.5 text-3xl font-extrabold text-[#FAF6EF] font-reading hover:text-[#EFE2D1] transition-colors duration-150"
@@ -39,31 +39,31 @@ export function SiteFooter({ profile }: { profile: ScholarProfile }) {
           </div>
 
           {/* Main Navigation */}
-          <div className="md:col-span-2 space-y-2">
+          <div className="col-span-1 md:col-span-2 space-y-2">
             <h3 className="text-xs font-bold text-[#B89554]">التنقل</h3>
-            <ul className="space-y-0.5 min-[1024px]:space-y-1.5 text-sm text-[#FAF6EF]/85">
+            <ul className="space-y-1 min-[1024px]:space-y-1.5 text-sm text-[#FAF6EF]/85">
               <li>
-                <Link href="/" className="inline-flex items-center min-h-[42px] min-[1024px]:min-h-0 min-[1024px]:inline hover:text-[#B89554] transition-colors duration-150">
+                <Link href="/" className="inline-flex items-center min-h-[38px] min-[1024px]:min-h-0 min-[1024px]:inline hover:text-[#B89554] transition-colors duration-150">
                   الرئيسية
                 </Link>
               </li>
               <li>
-                <Link href="/archive" className="inline-flex items-center min-h-[42px] min-[1024px]:min-h-0 min-[1024px]:inline hover:text-[#B89554] transition-colors duration-150">
+                <Link href="/archive" className="inline-flex items-center min-h-[38px] min-[1024px]:min-h-0 min-[1024px]:inline hover:text-[#B89554] transition-colors duration-150">
                   الأرشيف
                 </Link>
               </li>
               <li>
-                <Link href="/books" className="inline-flex items-center min-h-[42px] min-[1024px]:min-h-0 min-[1024px]:inline hover:text-[#B89554] transition-colors duration-150">
+                <Link href="/books" className="inline-flex items-center min-h-[38px] min-[1024px]:min-h-0 min-[1024px]:inline hover:text-[#B89554] transition-colors duration-150">
                   المكتبة
                 </Link>
               </li>
               <li>
-                <Link href="/about" className="inline-flex items-center min-h-[42px] min-[1024px]:min-h-0 min-[1024px]:inline hover:text-[#B89554] transition-colors duration-150">
+                <Link href="/about" className="inline-flex items-center min-h-[38px] min-[1024px]:min-h-0 min-[1024px]:inline hover:text-[#B89554] transition-colors duration-150">
                   عن الإرشاد
                 </Link>
               </li>
               <li>
-                <Link href="/subscribe" className="inline-flex items-center min-h-[42px] min-[1024px]:min-h-0 min-[1024px]:inline hover:text-[#B89554] transition-colors duration-150">
+                <Link href="/subscribe" className="inline-flex items-center min-h-[38px] min-[1024px]:min-h-0 min-[1024px]:inline hover:text-[#B89554] transition-colors duration-150">
                   النشرة البريدية
                 </Link>
               </li>
@@ -71,13 +71,13 @@ export function SiteFooter({ profile }: { profile: ScholarProfile }) {
           </div>
 
           {/* Archive Categories */}
-          <div className="md:col-span-3 space-y-2">
+          <div className="col-span-1 md:col-span-3 space-y-2">
             <h3 className="text-xs font-bold text-[#B89554]">أقسام الأرشيف</h3>
-            <ul className="space-y-0.5 min-[1024px]:space-y-1.5 text-sm text-[#FAF6EF]/85">
+            <ul className="space-y-1 min-[1024px]:space-y-1.5 text-sm text-[#FAF6EF]/85">
               <li>
                 <Link
                   href="/archive?category=articles"
-                  className="inline-flex items-center min-h-[42px] min-[1024px]:min-h-0 min-[1024px]:inline hover:text-[#B89554] transition-colors duration-150"
+                  className="inline-flex items-center min-h-[38px] min-[1024px]:min-h-0 min-[1024px]:inline hover:text-[#B89554] transition-colors duration-150"
                 >
                   المقالات
                 </Link>
@@ -85,7 +85,7 @@ export function SiteFooter({ profile }: { profile: ScholarProfile }) {
               <li>
                 <Link
                   href="/archive?category=essays"
-                  className="inline-flex items-center min-h-[42px] min-[1024px]:min-h-0 min-[1024px]:inline hover:text-[#B89554] transition-colors duration-150"
+                  className="inline-flex items-center min-h-[38px] min-[1024px]:min-h-0 min-[1024px]:inline hover:text-[#B89554] transition-colors duration-150"
                 >
                   المقالات الفكرية
                 </Link>
@@ -93,7 +93,7 @@ export function SiteFooter({ profile }: { profile: ScholarProfile }) {
               <li>
                 <Link
                   href="/archive?category=research"
-                  className="inline-flex items-center min-h-[42px] min-[1024px]:min-h-0 min-[1024px]:inline hover:text-[#B89554] transition-colors duration-150"
+                  className="inline-flex items-center min-h-[38px] min-[1024px]:min-h-0 min-[1024px]:inline hover:text-[#B89554] transition-colors duration-150"
                 >
                   البحوث والدراسات
                 </Link>
@@ -101,7 +101,7 @@ export function SiteFooter({ profile }: { profile: ScholarProfile }) {
               <li>
                 <Link
                   href="/archive?category=poetry"
-                  className="inline-flex items-center min-h-[42px] min-[1024px]:min-h-0 min-[1024px]:inline hover:text-[#B89554] transition-colors duration-150"
+                  className="inline-flex items-center min-h-[38px] min-[1024px]:min-h-0 min-[1024px]:inline hover:text-[#B89554] transition-colors duration-150"
                 >
                   الشعر
                 </Link>
@@ -109,7 +109,7 @@ export function SiteFooter({ profile }: { profile: ScholarProfile }) {
               <li>
                 <Link
                   href="/archive?category=reviews"
-                  className="inline-flex items-center min-h-[42px] min-[1024px]:min-h-0 min-[1024px]:inline hover:text-[#B89554] transition-colors duration-150"
+                  className="inline-flex items-center min-h-[38px] min-[1024px]:min-h-0 min-[1024px]:inline hover:text-[#B89554] transition-colors duration-150"
                 >
                   المراجعات
                 </Link>
@@ -117,7 +117,7 @@ export function SiteFooter({ profile }: { profile: ScholarProfile }) {
               <li>
                 <Link
                   href="/books"
-                  className="inline-flex items-center min-h-[42px] min-[1024px]:min-h-0 min-[1024px]:inline hover:text-[#B89554] transition-colors duration-150"
+                  className="inline-flex items-center min-h-[38px] min-[1024px]:min-h-0 min-[1024px]:inline hover:text-[#B89554] transition-colors duration-150"
                 >
                   المؤلفات
                 </Link>
@@ -126,13 +126,13 @@ export function SiteFooter({ profile }: { profile: ScholarProfile }) {
           </div>
 
           {/* Legal */}
-          <div className="md:col-span-2 space-y-2">
+          <div className="col-span-2 sm:col-span-1 md:col-span-2 space-y-2">
             <h3 className="text-xs font-bold text-[#B89554]">البيانات القانونية</h3>
-            <ul className="space-y-0.5 min-[1024px]:space-y-1.5 text-sm text-[#FAF6EF]/85">
+            <ul className="flex flex-wrap gap-x-6 sm:block space-y-0 sm:space-y-1 min-[1024px]:space-y-1.5 text-sm text-[#FAF6EF]/85">
               <li>
                 <Link
                   href="/privacy"
-                  className="inline-flex items-center min-h-[42px] min-[1024px]:min-h-0 min-[1024px]:inline hover:text-[#B89554] transition-colors duration-150"
+                  className="inline-flex items-center min-h-[38px] min-[1024px]:min-h-0 min-[1024px]:inline hover:text-[#B89554] transition-colors duration-150"
                 >
                   سياسة الخصوصية
                 </Link>
@@ -140,7 +140,7 @@ export function SiteFooter({ profile }: { profile: ScholarProfile }) {
               <li>
                 <Link
                   href="/terms"
-                  className="inline-flex items-center min-h-[42px] min-[1024px]:min-h-0 min-[1024px]:inline hover:text-[#B89554] transition-colors duration-150"
+                  className="inline-flex items-center min-h-[38px] min-[1024px]:min-h-0 min-[1024px]:inline hover:text-[#B89554] transition-colors duration-150"
                 >
                   شروط الاستخدام
                 </Link>

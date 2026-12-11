@@ -14,10 +14,21 @@ export const metadata: Metadata = {
 function ArchiveControlsPlaceholder() {
   return (
     <div className="space-y-6" aria-hidden="true">
-      <div className="h-12 rounded-full bg-[#EFE2D1]/55 animate-pulse" />
+      <div className="space-y-4">
+        <div className="flex flex-col md:flex-row gap-3">
+          <div className="flex-1 h-12 rounded-full bg-[#EFE2D1]/55 animate-pulse" />
+          <div className="h-11 md:h-10 w-full md:w-72 rounded-full bg-[#EFE2D1]/45 animate-pulse" />
+        </div>
+        <div className="flex flex-wrap gap-2 pt-1">
+          {[1, 2, 3, 4, 5, 6].map((i) => (
+            <div key={i} className="h-11 lg:h-10 w-24 rounded-full bg-[#EFE2D1]/45 animate-pulse" />
+          ))}
+        </div>
+      </div>
+      <div className="h-7 w-44 rounded bg-[#EFE2D1]/40 animate-pulse" />
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 xl:gap-7">
         {[1, 2, 3].map((i) => (
-          <div key={i} className="h-72 rounded-2xl border border-[#E3D8C9] bg-[#EFE2D1]/35 animate-pulse" />
+          <div key={i} className="h-80 rounded-2xl border border-[#E3D8C9] bg-[#EFE2D1]/35 animate-pulse" />
         ))}
       </div>
     </div>

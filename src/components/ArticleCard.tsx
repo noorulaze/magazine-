@@ -36,13 +36,15 @@ export const ArticleCard = memo(function ArticleCard({
         <Link
           href={`/articles/${item.slug}`}
           prefetch={true}
-          className="sm:col-span-5 relative overflow-hidden bg-[#EFE2D1] min-h-[190px] sm:min-h-[210px] block"
+          className="sm:col-span-5 relative overflow-hidden bg-[#EFE2D1] aspect-[16/10] sm:aspect-auto sm:min-h-[220px] sm:h-full block"
         >
-          <EditorialImage
-            src={item.coverImage}
-            alt={item.title}
-            className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
-          />
+          <div className="w-full h-full sm:absolute sm:inset-0">
+            <EditorialImage
+              src={item.coverImage}
+              alt={item.title}
+              className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
+            />
+          </div>
           <span
             aria-hidden="true"
             className="hidden sm:block absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-[#FFFDF9] via-[#FFFDF9]/40 to-transparent pointer-events-none"
