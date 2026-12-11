@@ -1,27 +1,19 @@
-import React, { Suspense } from "react";
+import React from "react";
 import type { Metadata } from "next";
-import { connection } from "next/server";
-import { PublicShell } from "@/components/PublicShell";
 import { BooksExplorer } from "@/components/BooksExplorer";
 import { EditorialImage } from "@/components/EditorialImage";
 import { BotanicalCorner } from "@/components/EditorialDecor";
-import { PageSkeleton } from "@/components/PageSkeleton";
-import { getBooks, getScholarProfile } from "@/lib/queries";
+import { getCachedBooksList } from "@/lib/public-cache";
 
 export const metadata: Metadata = {
   title: "المكتبة",
   description: "مكتبة المؤلفات والإصدارات في أرشيف الإرشاد.",
 };
 
-async function BooksContent() {
-  await connection();
-  const [profile, books] = await Promise.all([
-    getScholarProfile(),
-    getBooks({ includeDrafts: false, limit: 100 }),
-  ]);
+export default async function BooksPage() {
+  const books = await getCachedBooksList(100);
 
   return (
-    <PublicShell profile={profile}>
       <div className="space-y-7 animate-editorial">
         <header className="relative overflow-hidden rounded-2xl border border-[#D5BE94] bg-[#FAF6EF] editorial-lattice">
           <BotanicalCorner className="hidden sm:block w-20 h-20 absolute -top-2 -right-2 opacity-75" />
@@ -54,14 +46,5 @@ async function BooksContent() {
 
         <BooksExplorer books={books} />
       </div>
-    </PublicShell>
-  );
-}
-
-export default function BooksPage() {
-  return (
-    <Suspense fallback={<PageSkeleton />}>
-      <BooksContent />
-    </Suspense>
   );
 }

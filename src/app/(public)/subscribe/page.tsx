@@ -1,13 +1,9 @@
-import React, { Suspense } from "react";
+import React from "react";
 import type { Metadata } from "next";
-import { connection } from "next/server";
 import Link from "next/link";
 import { BookOpen, Feather, ScrollText } from "lucide-react";
-import { PublicShell } from "@/components/PublicShell";
 import { BotanicalCorner } from "@/components/EditorialDecor";
 import { SubscribeForm } from "@/components/SubscribeForm";
-import { PageSkeleton } from "@/components/PageSkeleton";
-import { getScholarProfile } from "@/lib/queries";
 
 export const metadata: Metadata = {
   title: "اشترك في نشرتنا البريدية",
@@ -15,12 +11,8 @@ export const metadata: Metadata = {
     "ابقَ على اطلاع بأحدث المقالات والكتب والبحوث والإصدارات الجديدة من الإرشاد.",
 };
 
-async function SubscribeContent() {
-  await connection();
-  const profile = await getScholarProfile();
-
+export default function SubscribePage() {
   return (
-    <PublicShell profile={profile}>
       <div className="max-w-4xl mx-auto py-3 sm:py-6 animate-editorial">
         <section className="relative overflow-hidden rounded-2xl border border-[#D5BE94] bg-gradient-to-bl from-[#FAF6EF] via-[#EFE2D1]/55 to-[#FAF6EF] shadow-[0_14px_38px_rgba(40,36,33,0.07)] editorial-lattice">
           <BotanicalCorner className="hidden sm:block w-24 h-24 absolute -top-2 -right-2 opacity-80 animate-float-gentle" />
@@ -80,14 +72,5 @@ async function SubscribeContent() {
           </div>
         </section>
       </div>
-    </PublicShell>
-  );
-}
-
-export default function SubscribePage() {
-  return (
-    <Suspense fallback={<PageSkeleton />}>
-      <SubscribeContent />
-    </Suspense>
   );
 }

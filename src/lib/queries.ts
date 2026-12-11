@@ -18,6 +18,8 @@ import type {
   SubscriberCounts,
 } from "./types";
 
+const PUBLICATION_SUMMARY_COLS = `id, title, slug, category, excerpt, '' AS content_html, cover_image, author_name, tags_json, status, featured, hero_featured, reading_minutes, book_id, published_at, notification_sent_at, notification_count, created_at, updated_at`;
+
 async function dbReady() {
   await ensureSeeded();
 }
@@ -249,7 +251,7 @@ export async function getHeroPublications(limit = 5): Promise<Publication[]> {
   }
   await dbReady();
   const rows = await dbAll<RawPublication>(
-    `SELECT * FROM publications
+    `SELECT ${PUBLICATION_SUMMARY_COLS} FROM publications
      WHERE status = 'published' AND hero_featured = 1
      ORDER BY published_at DESC, id DESC LIMIT ?`,
     [limit]
@@ -257,7 +259,7 @@ export async function getHeroPublications(limit = 5): Promise<Publication[]> {
 
   if (rows.length === 0) {
     const fallback = await dbAll<RawPublication>(
-      `SELECT * FROM publications WHERE status = 'published'
+      `SELECT ${PUBLICATION_SUMMARY_COLS} FROM publications WHERE status = 'published'
        ORDER BY published_at DESC, id DESC LIMIT ?`,
       [limit]
     );
@@ -272,7 +274,7 @@ export async function getFeaturedPublications(limit = 4): Promise<Publication[]>
   }
   await dbReady();
   const rows = await dbAll<RawPublication>(
-    `SELECT * FROM publications
+    `SELECT ${PUBLICATION_SUMMARY_COLS} FROM publications
      WHERE status = 'published' AND featured = 1
      ORDER BY published_at DESC, id DESC LIMIT ?`,
     [limit]
@@ -286,7 +288,7 @@ export async function getLatestPublications(limit = 4): Promise<Publication[]> {
   }
   await dbReady();
   const rows = await dbAll<RawPublication>(
-    `SELECT * FROM publications
+    `SELECT ${PUBLICATION_SUMMARY_COLS} FROM publications
      WHERE status = 'published'
      ORDER BY published_at DESC, id DESC LIMIT ?`,
     [limit]
@@ -302,6 +304,7 @@ export interface PublicationQueryOptions {
   status?: "published" | "draft" | "all";
   page?: number;
   pageSize?: number;
+  summaryOnly?: boolean;
 }
 
 export async function queryPublications(
@@ -320,6 +323,7 @@ export async function queryPublications(
     status = "published",
     page = 1,
     pageSize = 9,
+    summaryOnly = false,
   } = opts;
 
   if (isVercelWithoutPersistentDb()) {
@@ -347,8 +351,9 @@ export async function queryPublications(
     const safePageSize = Math.max(1, Math.min(100, pageSize));
     const totalPages = Math.max(1, Math.ceil(total / safePageSize));
     const safePage = Math.max(1, Math.min(page, totalPages));
+    const sliced = list.slice((safePage - 1) * safePageSize, safePage * safePageSize);
     return {
-      items: list.slice((safePage - 1) * safePageSize, safePage * safePageSize),
+      items: summaryOnly ? sliced.map((p) => ({ ...p, contentHtml: "" })) : sliced,
       total,
       totalPages,
       page: safePage,
@@ -385,19 +390,21 @@ export async function queryPublications(
       ? "ORDER BY published_at ASC, id ASC"
       : "ORDER BY published_at DESC, id DESC";
 
+  const cols = summaryOnly ? PUBLICATION_SUMMARY_COLS : "*";
+  const safePageSize = Math.max(1, Math.min(100, pageSize));
+
   const countRow = await dbGet<{ total: number | string }>(
     `SELECT COUNT(*) as total FROM publications ${whereClause}`,
     params
   );
   const total = Number(countRow?.total ?? 0);
 
-  const safePageSize = Math.max(1, Math.min(100, pageSize));
   const totalPages = Math.max(1, Math.ceil(total / safePageSize));
   const safePage = Math.max(1, Math.min(page, totalPages));
   const offset = (safePage - 1) * safePageSize;
 
   const rows = await dbAll<RawPublication>(
-    `SELECT * FROM publications ${whereClause} ${orderBy} LIMIT ? OFFSET ?`,
+    `SELECT ${cols} FROM publications ${whereClause} ${orderBy} LIMIT ? OFFSET ?`,
     [...params, safePageSize, offset]
   );
 
@@ -459,19 +466,20 @@ export async function getAdjacentPublications(
     };
   }
   await dbReady();
-  const prevRow = await dbGet<RawPublication>(
-    `SELECT * FROM publications
-     WHERE status = 'published' AND (published_at < ? OR (published_at = ? AND id < ?))
-     ORDER BY published_at DESC, id DESC LIMIT 1`,
-    [publishedAt, publishedAt, currentId]
-  );
-
-  const nextRow = await dbGet<RawPublication>(
-    `SELECT * FROM publications
-     WHERE status = 'published' AND (published_at > ? OR (published_at = ? AND id > ?))
-     ORDER BY published_at ASC, id ASC LIMIT 1`,
-    [publishedAt, publishedAt, currentId]
-  );
+  const [prevRow, nextRow] = await Promise.all([
+    dbGet<RawPublication>(
+      `SELECT ${PUBLICATION_SUMMARY_COLS} FROM publications
+       WHERE status = 'published' AND (published_at < ? OR (published_at = ? AND id < ?))
+       ORDER BY published_at DESC, id DESC LIMIT 1`,
+      [publishedAt, publishedAt, currentId]
+    ),
+    dbGet<RawPublication>(
+      `SELECT ${PUBLICATION_SUMMARY_COLS} FROM publications
+       WHERE status = 'published' AND (published_at > ? OR (published_at = ? AND id > ?))
+       ORDER BY published_at ASC, id ASC LIMIT 1`,
+      [publishedAt, publishedAt, currentId]
+    ),
+  ]);
 
   return {
     prev: prevRow ? mapPublication(prevRow) : null,
@@ -493,7 +501,7 @@ export async function getRelatedPublications(
   }
   await dbReady();
   const rows = await dbAll<RawPublication>(
-    `SELECT * FROM publications
+    `SELECT ${PUBLICATION_SUMMARY_COLS} FROM publications
      WHERE status = 'published' AND id != ?
      ORDER BY CASE WHEN category = ? THEN 0 ELSE 1 END, published_at DESC
      LIMIT ?`,
@@ -564,7 +572,7 @@ export async function getRelatedArticlesForBook(
   }
   await dbReady();
   const rows = await dbAll<RawPublication>(
-    `SELECT * FROM publications
+    `SELECT ${PUBLICATION_SUMMARY_COLS} FROM publications
      WHERE status = 'published' AND book_id = ?
      ORDER BY published_at DESC`,
     [bookId]
@@ -600,7 +608,7 @@ export async function getTopicalRelatedPublicationsForBook(
   } else {
     await dbReady();
     const rows = await dbAll<RawPublication>(
-      `SELECT * FROM publications
+      `SELECT ${PUBLICATION_SUMMARY_COLS} FROM publications
        WHERE status = 'published'
        ORDER BY published_at DESC, id DESC
        LIMIT 40`
@@ -809,21 +817,22 @@ export async function searchAllPublic(query: string): Promise<{
   await dbReady();
   const q = `%${trimmed}%`;
 
-  const pubs = await dbAll<RawPublication>(
-    `SELECT * FROM publications
-     WHERE status = 'published'
-       AND (LOWER(title) LIKE LOWER(?) OR LOWER(excerpt) LIKE LOWER(?) OR LOWER(tags_json) LIKE LOWER(?) OR LOWER(author_name) LIKE LOWER(?))
-     ORDER BY published_at DESC LIMIT 12`,
-    [q, q, q, q]
-  );
-
-  const books = await dbAll<RawBook>(
-    `SELECT * FROM books
-     WHERE status = 'published'
-       AND (LOWER(title) LIKE LOWER(?) OR LOWER(short_description) LIKE LOWER(?) OR LOWER(author) LIKE LOWER(?))
-     ORDER BY published_at DESC LIMIT 6`,
-    [q, q, q]
-  );
+  const [pubs, books] = await Promise.all([
+    dbAll<RawPublication>(
+      `SELECT ${PUBLICATION_SUMMARY_COLS} FROM publications
+       WHERE status = 'published'
+         AND (LOWER(title) LIKE LOWER(?) OR LOWER(excerpt) LIKE LOWER(?) OR LOWER(tags_json) LIKE LOWER(?) OR LOWER(author_name) LIKE LOWER(?))
+       ORDER BY published_at DESC LIMIT 12`,
+      [q, q, q, q]
+    ),
+    dbAll<RawBook>(
+      `SELECT * FROM books
+       WHERE status = 'published'
+         AND (LOWER(title) LIKE LOWER(?) OR LOWER(short_description) LIKE LOWER(?) OR LOWER(author) LIKE LOWER(?))
+       ORDER BY published_at DESC LIMIT 6`,
+      [q, q, q]
+    ),
+  ]);
 
   return {
     publications: pubs.map(mapPublication),

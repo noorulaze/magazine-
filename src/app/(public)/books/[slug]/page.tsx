@@ -2,7 +2,6 @@ import React, { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { connection } from "next/server";
 import {
   ArrowLeft,
   ArrowRight,
@@ -10,7 +9,6 @@ import {
   ChevronLeft,
   ScrollText,
 } from "lucide-react";
-import { PublicShell } from "@/components/PublicShell";
 import { ArticleCard } from "@/components/ArticleCard";
 import { BookVolume } from "@/components/BookVolume";
 import { EditorialImage } from "@/components/EditorialImage";
@@ -18,16 +16,12 @@ import {
   BotanicalCorner,
   ScrollReveal,
 } from "@/components/EditorialDecor";
-import { PageSkeleton } from "@/components/PageSkeleton";
 import { getCategoryLabel } from "@/lib/constants";
 import { MOCK_BOOKS } from "@/lib/mock-data";
 import {
-  getBookBySlug,
-  getBooks,
-  getRelatedArticlesForBook,
-  getScholarProfile,
-  getTopicalRelatedPublicationsForBook,
-} from "@/lib/queries";
+  getCachedBookBySlug,
+  getCachedBookDetailData,
+} from "@/lib/public-cache";
 import type { Publication } from "@/lib/types";
 
 export function generateStaticParams() {
@@ -43,7 +37,7 @@ export async function generateMetadata({
   const decoded = decodeURIComponent(slug);
   let book = null;
   try {
-    book = await getBookBySlug(decoded);
+    book = await getCachedBookBySlug(decoded);
   } catch {
     book = MOCK_BOOKS.find((b) => b.slug === decoded) ?? null;
   }
@@ -105,6 +99,7 @@ function BookContentCard({
     >
       <Link
         href={`/articles/${item.slug}`}
+        prefetch={true}
         className={`relative block overflow-hidden bg-[#EFE2D1] shrink-0 ${
           isSingle
             ? "md:w-[46%] aspect-[16/10] md:aspect-auto md:min-h-[260px]"
@@ -162,32 +157,16 @@ function BookContentCard({
   );
 }
 
-async function BookContent({ slug }: { slug: string }) {
-  await connection();
-  const decoded = decodeURIComponent(slug);
-  const book = await getBookBySlug(decoded);
-  if (!book) {
+async function BookContent({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const data = await getCachedBookDetailData(slug);
+  if (!data) {
     notFound();
   }
 
-  const [profile, allBooks, bookContents] = await Promise.all([
-    getScholarProfile(),
-    getBooks({ includeDrafts: false, limit: 100 }),
-    getRelatedArticlesForBook(book.id),
-  ]);
-
-  const foundIndex = allBooks.findIndex((b) => b.id === book.id);
-  const bookIndex = foundIndex >= 0 ? foundIndex : 0;
-
-  const contentIds = bookContents.map((item) => item.id);
-  const topicalRelated = await getTopicalRelatedPublicationsForBook(
-    book,
-    contentIds,
-    3
-  );
+  const { book, bookIndex, bookContents, topicalRelated } = data;
 
   return (
-    <PublicShell profile={profile}>
       <div className="space-y-12 sm:space-y-14 animate-editorial">
         {/* Minimal Breadcrumbs */}
         <nav
@@ -409,19 +388,30 @@ async function BookContent({ slug }: { slug: string }) {
           </Link>
         </div>
       </div>
-    </PublicShell>
   );
 }
 
-export default async function BookPage({
+function BookContentFallback() {
+  return (
+    <div className="space-y-8" aria-hidden="true">
+      <div className="h-72 rounded-3xl border border-[#E3D8C9] bg-[#EFE2D1]/40 animate-pulse" />
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {[1, 2].map((i) => (
+          <div key={i} className="h-64 rounded-2xl border border-[#E3D8C9] bg-[#EFE2D1]/30 animate-pulse" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default function BookPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const { slug } = await params;
   return (
-    <Suspense fallback={<PageSkeleton />}>
-      <BookContent slug={slug} />
+    <Suspense fallback={<BookContentFallback />}>
+      <BookContent params={params} />
     </Suspense>
   );
 }

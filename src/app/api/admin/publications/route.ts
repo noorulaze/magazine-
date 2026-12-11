@@ -12,6 +12,7 @@ import { queryPublications } from "@/lib/queries";
 import { isValidCategory } from "@/lib/constants";
 import { notifyActiveSubscribersForItem } from "@/lib/email";
 import { estimateReadingMinutes, slugifyArabicOrLatin } from "@/lib/format";
+import { invalidatePublicArchiveCache } from "@/lib/public-cache";
 import { sanitizeEditorialHtml, verifySameOrigin } from "@/lib/security";
 
 async function makeUniqueSlug(base: string, excludeId?: number): Promise<string> {
@@ -155,6 +156,7 @@ export async function POST(req: Request) {
       );
     }
 
+    invalidatePublicArchiveCache();
     revalidatePath("/");
     revalidatePath("/archive");
     revalidatePath(`/articles/${slug}`);

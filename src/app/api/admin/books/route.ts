@@ -11,6 +11,7 @@ import { ensureSeeded } from "@/lib/seed";
 import { getBooks } from "@/lib/queries";
 import { notifyActiveSubscribersForItem } from "@/lib/email";
 import { slugifyArabicOrLatin } from "@/lib/format";
+import { invalidatePublicArchiveCache } from "@/lib/public-cache";
 import { verifySameOrigin } from "@/lib/security";
 
 async function makeUniqueBookSlug(base: string): Promise<string> {
@@ -136,6 +137,7 @@ export async function POST(req: Request) {
       );
     }
 
+    invalidatePublicArchiveCache();
     revalidatePath("/");
     revalidatePath("/books");
     revalidatePath(`/books/${slug}`);

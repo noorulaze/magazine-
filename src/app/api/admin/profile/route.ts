@@ -8,6 +8,7 @@ import {
 } from "@/lib/db";
 import { ensureSeeded } from "@/lib/seed";
 import { getScholarProfile } from "@/lib/queries";
+import { invalidatePublicArchiveCache } from "@/lib/public-cache";
 import { verifySameOrigin } from "@/lib/security";
 
 export async function GET() {
@@ -68,6 +69,7 @@ export async function PUT(req: Request) {
       ]
     );
 
+    invalidatePublicArchiveCache();
     revalidatePath("/");
     revalidatePath("/about");
     return NextResponse.json({ ok: true });

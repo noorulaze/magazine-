@@ -47,6 +47,7 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
           <div className="md:col-span-6 xl:col-span-7 relative min-h-[220px] sm:min-h-[260px] lg:min-h-[340px] carousel-art-box bg-[#EFE2D1]">
             <Link
               href={`/articles/${active.slug}`}
+              prefetch={true}
               className="group block w-full h-full overflow-hidden"
             >
               <EditorialImage

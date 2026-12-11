@@ -1,13 +1,10 @@
-import React, { Suspense } from "react";
+import React from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { connection } from "next/server";
 import { ArrowLeft, BookOpen, Compass, Target } from "lucide-react";
-import { PublicShell } from "@/components/PublicShell";
 import { BotanicalCorner } from "@/components/EditorialDecor";
 import { EditorialImage } from "@/components/EditorialImage";
-import { PageSkeleton } from "@/components/PageSkeleton";
-import { getScholarProfile } from "@/lib/queries";
+import { getCachedScholarProfile } from "@/lib/public-cache";
 
 export const metadata: Metadata = {
   title: "عن الإرشاد",
@@ -15,12 +12,10 @@ export const metadata: Metadata = {
     "التعريف بمشروع الإرشاد الرقمي، رسالته ورؤيته وأهدافه في حفظ المعرفة والأدب والبحوث.",
 };
 
-async function AboutContent() {
-  await connection();
-  const profile = await getScholarProfile();
+export default async function AboutPage() {
+  const profile = await getCachedScholarProfile();
 
   return (
-    <PublicShell profile={profile}>
       <div className="space-y-8 animate-editorial">
         {/* Split Arch & Manuscripts Header */}
         <section className="relative overflow-hidden rounded-2xl border border-[#D5BE94] bg-gradient-to-bl from-[#FAF6EF] via-[#EFE2D1]/60 to-[#FAF6EF] editorial-lattice">
@@ -119,14 +114,5 @@ async function AboutContent() {
           </div>
         </section>
       </div>
-    </PublicShell>
-  );
-}
-
-export default function AboutPage() {
-  return (
-    <Suspense fallback={<PageSkeleton />}>
-      <AboutContent />
-    </Suspense>
   );
 }

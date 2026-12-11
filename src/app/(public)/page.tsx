@@ -1,13 +1,10 @@
-import React, { Suspense } from "react";
-import { connection } from "next/server";
+import React from "react";
 import Link from "next/link";
 import { ArrowLeft, BookOpen, Library, Sparkles } from "lucide-react";
-import { PublicShell } from "@/components/PublicShell";
 import { ArticleCard } from "@/components/ArticleCard";
 import { FeaturedCarousel } from "@/components/FeaturedCarousel";
 import { BookVolume } from "@/components/BookVolume";
 import { EditorialImage } from "@/components/EditorialImage";
-import { PageSkeleton } from "@/components/PageSkeleton";
 import {
   BotanicalCorner,
   EditorialDivider,
@@ -15,12 +12,7 @@ import {
 } from "@/components/EditorialDecor";
 import { CATEGORIES } from "@/lib/constants";
 import { toArabicDigits } from "@/lib/format";
-import {
-  getBooks,
-  getHeroPublications,
-  getScholarProfile,
-  queryPublications,
-} from "@/lib/queries";
+import { getCachedHomeData } from "@/lib/public-cache";
 
 const CATEGORY_DOT_COLORS: Record<string, string> = {
   articles: "bg-[#76232C]",
@@ -32,25 +24,19 @@ const CATEGORY_DOT_COLORS: Record<string, string> = {
   books: "bg-[#76523B]",
 };
 
-async function HomeContent() {
-  await connection();
-  const [profile, featuredItems, latestRes, booksList] = await Promise.all([
-    getScholarProfile(),
-    getHeroPublications(5),
-    queryPublications({ status: "published", page: 1, pageSize: 20 }),
-    getBooks({ includeDrafts: false, limit: 20 }),
-  ]);
+export default async function HomePage() {
+  const { featuredItems, latestItems, totalPublications, booksList } =
+    await getCachedHomeData();
 
   const heroIds = new Set(featuredItems.map((p) => p.id));
-  const nonHeroPubs = latestRes.items.filter((p) => !heroIds.has(p.id));
-  const latestPool = nonHeroPubs.length >= 4 ? nonHeroPubs : latestRes.items;
+  const nonHeroPubs = latestItems.filter((p) => !heroIds.has(p.id));
+  const latestPool = nonHeroPubs.length >= 4 ? nonHeroPubs : latestItems;
   const latestLead = latestPool[0];
   const latestWide = latestPool[1];
   const latestPair = latestPool.slice(2, 4);
   const selectedBooks = booksList.slice(0, 4);
 
   return (
-    <PublicShell profile={profile}>
       <div className="space-y-10 sm:space-y-12 lg:space-y-14">
         {/* 1. Seamless Blended Atmospheric Editorial Hero */}
         <section className="relative overflow-hidden rounded-2xl border border-[#D5BE94] bg-[#FAF6EF] shadow-[0_14px_40px_rgba(40,36,33,0.07)] animate-editorial">
@@ -131,7 +117,7 @@ async function HomeContent() {
                 <div className="rounded-xl border border-[#D5BE94]/80 bg-[#FAF6EF]/90 backdrop-blur-sm px-4 py-2.5 shadow-sm flex items-center gap-4 text-xs">
                   <div className="flex items-center gap-1.5 text-[#76232C] font-bold">
                     <Sparkles className="w-3.5 h-3.5 text-[#B89554]" />
-                    <span>{toArabicDigits(latestRes.total)} مادة منشورة</span>
+                    <span>{toArabicDigits(totalPublications)} مادة منشورة</span>
                   </div>
                   <span className="h-3.5 w-px bg-[#D5BE94]" aria-hidden="true" />
                   <div className="flex items-center gap-1.5 text-[#244C3B] font-bold">
@@ -267,6 +253,7 @@ async function HomeContent() {
                 <Link
                   key={book.id}
                   href={`/books/${book.slug}`}
+                  prefetch={true}
                   className="group block space-y-4 text-center"
                 >
                   <div className="px-1 sm:px-3">
@@ -302,14 +289,5 @@ async function HomeContent() {
           </section>
         </ScrollReveal>
       </div>
-    </PublicShell>
-  );
-}
-
-export default function HomePage() {
-  return (
-    <Suspense fallback={<PageSkeleton />}>
-      <HomeContent />
-    </Suspense>
   );
 }

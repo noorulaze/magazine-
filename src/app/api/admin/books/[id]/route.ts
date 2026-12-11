@@ -11,6 +11,7 @@ import { ensureSeeded } from "@/lib/seed";
 import { getBookById } from "@/lib/queries";
 import { notifyActiveSubscribersForItem } from "@/lib/email";
 import { slugifyArabicOrLatin } from "@/lib/format";
+import { invalidatePublicArchiveCache } from "@/lib/public-cache";
 import { verifySameOrigin } from "@/lib/security";
 
 export async function PATCH(
@@ -170,6 +171,7 @@ export async function PATCH(
       );
     }
 
+    invalidatePublicArchiveCache();
     revalidatePath("/");
     revalidatePath("/books");
     revalidatePath(`/books/${existing.slug}`);
@@ -205,6 +207,7 @@ export async function DELETE(
     await ensureSeeded();
     await dbRun("DELETE FROM books WHERE id = ?", [numericId]);
 
+    invalidatePublicArchiveCache();
     revalidatePath("/");
     revalidatePath("/books");
     if (existing) revalidatePath(`/books/${existing.slug}`);

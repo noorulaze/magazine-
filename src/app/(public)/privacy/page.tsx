@@ -1,7 +1,5 @@
 import React from "react";
 import type { Metadata } from "next";
-import { PublicShell } from "@/components/PublicShell";
-import { MOCK_PROFILE } from "@/lib/mock-data";
 
 export const metadata: Metadata = {
   title: "سياسة الخصوصية",
@@ -10,7 +8,6 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <PublicShell profile={MOCK_PROFILE}>
       <article className="py-4 space-y-5 max-w-3xl mx-auto animate-editorial">
         <header className="pb-4 border-b border-[#E3D8C9]">
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[#76232C] font-reading">
@@ -26,6 +23,5 @@ export default function PrivacyPage() {
           </p>
         </div>
       </article>
-    </PublicShell>
   );
 }

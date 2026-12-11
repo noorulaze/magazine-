@@ -35,6 +35,7 @@ export const ArticleCard = memo(function ArticleCard({
       <article className="group rounded-2xl border border-[#D5BE94]/70 bg-[#FFFDF9] hover:border-[#B89554] overflow-hidden grid grid-cols-1 sm:grid-cols-12 transition-[transform,border-color,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(40,36,33,0.08)]">
         <Link
           href={`/articles/${item.slug}`}
+          prefetch={true}
           className="sm:col-span-5 relative overflow-hidden bg-[#EFE2D1] min-h-[190px] sm:min-h-[210px] block"
         >
           <EditorialImage
@@ -165,6 +166,7 @@ export const ArticleCard = memo(function ArticleCard({
       <div className="space-y-3.5">
         <Link
           href={`/articles/${item.slug}`}
+          prefetch={true}
           className={`block overflow-hidden rounded-xl border border-[#E3D8C9] bg-[#EFE2D1] ${
             isTall ? "aspect-[16/11] lg:aspect-[4/3]" : "aspect-[16/10]"
           }`}

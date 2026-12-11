@@ -2,26 +2,20 @@ import React, { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { connection } from "next/server";
 import { ArrowLeft, ArrowRight, BookOpen, Clock, Calendar, ChevronLeft } from "lucide-react";
-import { PublicShell } from "@/components/PublicShell";
 import { ReadingProgress } from "@/components/ReadingProgress";
 import { ShareButtons } from "@/components/ShareButtons";
 import { ArticleCard } from "@/components/ArticleCard";
 import { EditorialImage } from "@/components/EditorialImage";
 import { BotanicalCorner } from "@/components/EditorialDecor";
-import { PageSkeleton } from "@/components/PageSkeleton";
 import { getCategoryLabel } from "@/lib/constants";
 import { formatArabicDate, toArabicDigits } from "@/lib/format";
 import { sanitizeEditorialHtml } from "@/lib/security";
 import { MOCK_PUBLICATIONS } from "@/lib/mock-data";
 import {
-  getAdjacentPublications,
-  getBookById,
-  getPublicationBySlug,
-  getRelatedPublications,
-  getScholarProfile,
-} from "@/lib/queries";
+  getCachedArticleDetailData,
+  getCachedPublicationBySlug,
+} from "@/lib/public-cache";
 
 export function generateStaticParams() {
   return MOCK_PUBLICATIONS.map((p) => ({ slug: p.slug }));
@@ -36,7 +30,7 @@ export async function generateMetadata({
   const decoded = decodeURIComponent(slug);
   let article = null;
   try {
-    article = await getPublicationBySlug(decoded);
+    article = await getCachedPublicationBySlug(decoded);
   } catch {
     article = MOCK_PUBLICATIONS.find((p) => p.slug === decoded) ?? null;
   }
@@ -49,31 +43,25 @@ export async function generateMetadata({
   };
 }
 
-async function ArticleContent({ slug }: { slug: string }) {
-  await connection();
-  const decoded = decodeURIComponent(slug);
-  const article = await getPublicationBySlug(decoded);
-  if (!article) {
+async function ArticleContent({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const data = await getCachedArticleDetailData(slug);
+  if (!data) {
     notFound();
   }
 
-  const [profile, adjacent, related, linkedBook] = await Promise.all([
-    getScholarProfile(),
-    getAdjacentPublications(article.publishedAt, article.id),
-    getRelatedPublications(article.category, article.id, 3),
-    article.bookId ? getBookById(article.bookId) : Promise.resolve(null),
-  ]);
-
+  const { article, adjacent, related, safeBook } = data;
   const { prev, next } = adjacent;
-  const safeBook =
-    linkedBook && linkedBook.status === "published" ? linkedBook : null;
   const safeContentHtml = sanitizeEditorialHtml(article.contentHtml);
 
   return (
     <>
       <ReadingProgress />
-      <PublicShell profile={profile}>
-        <article className="space-y-8 animate-editorial">
+      <article className="space-y-8 animate-editorial">
           {/* Breadcrumbs */}
           <nav
             aria-label="مسار التصفح"
@@ -279,20 +267,31 @@ async function ArticleContent({ slug }: { slug: string }) {
             </section>
           )}
         </article>
-      </PublicShell>
     </>
   );
 }
 
-export default async function ArticlePage({
+function ArticleContentFallback() {
+  return (
+    <div className="space-y-6 max-w-[1080px] mx-auto" aria-hidden="true">
+      <div className="h-64 rounded-2xl border border-[#E3D8C9] bg-[#EFE2D1]/40 animate-pulse" />
+      <div className="space-y-3 max-w-[70ch] mx-auto">
+        <div className="h-5 w-3/4 rounded bg-[#EFE2D1]/50 animate-pulse" />
+        <div className="h-5 w-full rounded bg-[#EFE2D1]/40 animate-pulse" />
+        <div className="h-5 w-5/6 rounded bg-[#EFE2D1]/40 animate-pulse" />
+      </div>
+    </div>
+  );
+}
+
+export default function ArticlePage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const { slug } = await params;
   return (
-    <Suspense fallback={<PageSkeleton />}>
-      <ArticleContent slug={slug} />
+    <Suspense fallback={<ArticleContentFallback />}>
+      <ArticleContent params={params} />
     </Suspense>
   );
 }

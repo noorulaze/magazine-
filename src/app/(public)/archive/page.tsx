@@ -1,16 +1,9 @@
 import React, { Suspense } from "react";
 import type { Metadata } from "next";
-import { connection } from "next/server";
-import { PublicShell } from "@/components/PublicShell";
 import { ArchiveExplorer } from "@/components/ArchiveExplorer";
 import { EditorialImage } from "@/components/EditorialImage";
-import { PageSkeleton } from "@/components/PageSkeleton";
 import { BotanicalCorner } from "@/components/EditorialDecor";
-import {
-  getBooks,
-  getScholarProfile,
-  queryPublications,
-} from "@/lib/queries";
+import { getCachedArchiveData } from "@/lib/public-cache";
 
 export const metadata: Metadata = {
   title: "الأرشيف",
@@ -18,16 +11,23 @@ export const metadata: Metadata = {
     "تصفح المقالات والمقالات الفكرية والبحوث والدراسات والشعر والمراجعات والمنشورات في أرشيف الإرشاد.",
 };
 
-async function ArchiveContent() {
-  await connection();
-  const [profile, pubsRes, books] = await Promise.all([
-    getScholarProfile(),
-    queryPublications({ status: "published", page: 1, pageSize: 100 }),
-    getBooks({ includeDrafts: false, limit: 100 }),
-  ]);
+function ArchiveControlsPlaceholder() {
+  return (
+    <div className="space-y-6" aria-hidden="true">
+      <div className="h-12 rounded-full bg-[#EFE2D1]/55 animate-pulse" />
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 xl:gap-7">
+        {[1, 2, 3].map((i) => (
+          <div key={i} className="h-72 rounded-2xl border border-[#E3D8C9] bg-[#EFE2D1]/35 animate-pulse" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default async function ArchivePage() {
+  const { publications, books } = await getCachedArchiveData();
 
   return (
-    <PublicShell profile={profile}>
       <div className="space-y-7 animate-editorial">
         <header className="relative overflow-hidden rounded-2xl border border-[#D5BE94] bg-[#FAF6EF] editorial-lattice">
           <BotanicalCorner className="hidden sm:block w-20 h-20 absolute -top-2 -right-2 opacity-75" />
@@ -58,20 +58,13 @@ async function ArchiveContent() {
           </div>
         </header>
 
-        <ArchiveExplorer
-          publications={pubsRes.items}
-          books={books}
-          pageSize={6}
-        />
+        <Suspense fallback={<ArchiveControlsPlaceholder />}>
+          <ArchiveExplorer
+            publications={publications}
+            books={books}
+            pageSize={6}
+          />
+        </Suspense>
       </div>
-    </PublicShell>
-  );
-}
-
-export default function ArchivePage() {
-  return (
-    <Suspense fallback={<PageSkeleton />}>
-      <ArchiveContent />
-    </Suspense>
   );
 }

@@ -12,6 +12,7 @@ import { getPublicationById } from "@/lib/queries";
 import { isValidCategory } from "@/lib/constants";
 import { notifyActiveSubscribersForItem } from "@/lib/email";
 import { estimateReadingMinutes, slugifyArabicOrLatin } from "@/lib/format";
+import { invalidatePublicArchiveCache } from "@/lib/public-cache";
 import { sanitizeEditorialHtml, verifySameOrigin } from "@/lib/security";
 
 async function makeUniqueSlug(base: string, excludeId: number): Promise<string> {
@@ -195,6 +196,7 @@ export async function PATCH(
       );
     }
 
+    invalidatePublicArchiveCache();
     revalidatePath("/");
     revalidatePath("/archive");
     revalidatePath(`/articles/${existing.slug}`);
@@ -230,6 +232,7 @@ export async function DELETE(
     await ensureSeeded();
     await dbRun("DELETE FROM publications WHERE id = ?", [numericId]);
 
+    invalidatePublicArchiveCache();
     revalidatePath("/");
     revalidatePath("/archive");
     if (existing) revalidatePath(`/articles/${existing.slug}`);
