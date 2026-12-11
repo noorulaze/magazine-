@@ -58,8 +58,10 @@ export default async function ArchivePage() {
               <EditorialImage
                 src="/images/research-manuscripts.jpg"
                 alt="مخطوطات ودراسات الأرشيف"
+                mode="fill"
+                objectPosition="object-[center_56%]"
                 priority
-                className="w-full h-full object-cover"
+                className="w-full h-full"
               />
               <span
                 aria-hidden="true"

@@ -117,12 +117,13 @@ async function ArticleContent({
               {article.excerpt}
             </p>
 
-            <div className="overflow-hidden rounded-xl border border-[#E3D8C9] aspect-[16/9] bg-[#EFE2D1]">
+            <div className="overflow-hidden rounded-xl border border-[#E3D8C9] aspect-[16/9] bg-[#FAF6EF]">
               <EditorialImage
                 src={article.coverImage}
                 alt={article.title}
+                mode="editorial"
                 priority
-                className="w-full h-full object-cover"
+                className="w-full h-full"
               />
             </div>
           </header>
@@ -132,12 +133,16 @@ async function ArticleContent({
             <aside className="lg:col-span-3 space-y-5 lg:sticky lg:top-24 order-2 lg:order-1 pt-4 lg:pt-0 border-t lg:border-t-0 lg:border-l border-[#E3D8C9] lg:pl-6">
               <div className="space-y-3 pb-4 border-b border-[#E3D8C9]">
                 <div className="flex items-center gap-3">
-                  <EditorialImage
-                    src="/images/essay-qalam.jpg"
-                    alt="الإرشاد"
-                    className="w-11 h-11 rounded-lg object-cover border border-[#D5BE94] shrink-0"
-                  />
-                  <div>
+                  <div className="w-11 h-11 rounded-lg overflow-hidden border border-[#D5BE94] bg-[#FAF6EF] shrink-0">
+                    <EditorialImage
+                      src="/images/essay-qalam.jpg"
+                      alt="الإرشاد"
+                      mode="editorial"
+                      useThumbPosition
+                      className="w-full h-full"
+                    />
+                  </div>
+                  <div className="min-w-0">
                     <span className="text-[11px] text-[#77716A]">تحرير</span>
                     <h2 className="text-sm font-bold text-[#282421]">
                       {article.authorName}
@@ -177,12 +182,15 @@ async function ArticleContent({
                     <span>مرتبط بكتاب</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <EditorialImage
-                      src={safeBook.coverImage}
-                      alt={safeBook.title}
-                      className="w-12 h-16 rounded object-cover border border-[#E3D8C9] shrink-0"
-                    />
-                    <p className="text-xs font-bold text-[#282421] line-clamp-2 leading-snug">
+                    <div className="w-12 h-16 rounded overflow-hidden border border-[#E3D8C9] bg-[#FAF6EF] shrink-0">
+                      <EditorialImage
+                        src={safeBook.coverImage}
+                        alt={safeBook.title}
+                        mode="contain"
+                        className="w-full h-full"
+                      />
+                    </div>
+                    <p className="min-w-0 text-xs font-bold text-[#282421] line-clamp-2 leading-snug">
                       {safeBook.title}
                     </p>
                   </div>

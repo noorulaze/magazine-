@@ -236,9 +236,6 @@ body {
   .books-tablet-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .carousel-art-box {
-    min-height: 260px;
-  }
 }
 
 @media (min-width: 768px) {
@@ -284,6 +281,8 @@ body {
 }
 
 .editorial-prose img {
+  display: block;
+  max-width: 100%;
   width: 100%;
   height: auto;
   border-radius: 0.5rem;

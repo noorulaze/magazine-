@@ -33,8 +33,10 @@ export default async function BooksPage() {
               <EditorialImage
                 src="/images/archive-library.jpg"
                 alt="مكتبة الإرشاد"
+                mode="fill"
+                objectPosition="object-[center_58%]"
                 priority
-                className="w-full h-full object-cover"
+                className="w-full h-full"
               />
               <span
                 aria-hidden="true"

@@ -39,8 +39,10 @@ export default async function AboutPage() {
               <EditorialImage
                 src="/images/cover-heritage.jpg"
                 alt="رواق المخطوطات والمعرفة"
+                mode="fill"
+                objectPosition="object-[center_42%]"
                 priority
-                className="w-full h-full object-cover"
+                className="w-full h-full"
               />
               <span
                 aria-hidden="true"

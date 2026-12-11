@@ -36,13 +36,14 @@ export const ArticleCard = memo(function ArticleCard({
         <Link
           href={`/articles/${item.slug}`}
           prefetch={true}
-          className="sm:col-span-5 relative overflow-hidden bg-[#EFE2D1] aspect-[16/10] sm:aspect-auto sm:min-h-[220px] sm:h-full block"
+          className="sm:col-span-5 relative overflow-hidden bg-[#FAF6EF] aspect-[16/10] sm:aspect-auto sm:min-h-[220px] sm:h-full block"
         >
           <div className="w-full h-full sm:absolute sm:inset-0">
             <EditorialImage
               src={item.coverImage}
               alt={item.title}
-              className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
+              mode="editorial"
+              className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-105"
             />
           </div>
           <span
@@ -123,12 +124,14 @@ export const ArticleCard = memo(function ArticleCard({
             </div>
             <Link
               href={`/articles/${item.slug}`}
-              className="w-20 h-20 rounded-xl overflow-hidden border border-[#D5BE94] shrink-0 bg-[#EFE2D1]"
+              className="w-20 h-20 rounded-xl overflow-hidden border border-[#D5BE94] shrink-0 bg-[#FAF6EF]"
             >
               <EditorialImage
                 src={item.coverImage}
                 alt={item.title}
-                className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
+                mode="editorial"
+                useThumbPosition
+                className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-105"
               />
             </Link>
           </div>
@@ -169,14 +172,15 @@ export const ArticleCard = memo(function ArticleCard({
         <Link
           href={`/articles/${item.slug}`}
           prefetch={true}
-          className={`block overflow-hidden rounded-xl border border-[#E3D8C9] bg-[#EFE2D1] ${
+          className={`block overflow-hidden rounded-xl border border-[#E3D8C9] bg-[#FAF6EF] ${
             isTall ? "aspect-[16/11] lg:aspect-[4/3]" : "aspect-[16/10]"
           }`}
         >
           <EditorialImage
             src={item.coverImage}
             alt={item.title}
-            className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
+            mode="editorial"
+            className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-105"
           />
         </Link>
 

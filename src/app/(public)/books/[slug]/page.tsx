@@ -100,7 +100,7 @@ function BookContentCard({
       <Link
         href={`/articles/${item.slug}`}
         prefetch={true}
-        className={`relative block overflow-hidden bg-[#EFE2D1] shrink-0 ${
+        className={`relative block overflow-hidden bg-[#FAF6EF] shrink-0 ${
           isSingle
             ? "md:w-[46%] aspect-[16/10] md:aspect-auto md:min-h-[260px]"
             : `m-3 mb-0 rounded-xl border border-[#E3D8C9] ${imageAspect}`
@@ -109,7 +109,8 @@ function BookContentCard({
         <EditorialImage
           src={item.coverImage}
           alt={item.title}
-          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+          mode="editorial"
+          className="w-full h-full transition-transform duration-300 group-hover:scale-105"
         />
         <span
           className={`absolute top-2.5 right-2.5 px-3 py-0.5 rounded-full text-[11px] font-bold shadow-xs ${getContentBadgeClass(
@@ -198,7 +199,9 @@ async function BookContent({ params }: { params: Promise<{ slug: string }> }) {
             <EditorialImage
               src="/images/essay-qalam.jpg"
               alt=""
-              className="w-full h-full object-cover opacity-20 mix-blend-multiply"
+              mode="fill"
+              objectPosition="object-[62%_54%]"
+              className="w-full h-full opacity-20 mix-blend-multiply"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-[#FAF6EF]/35 via-[#FAF6EF]/75 to-[#FAF6EF]" />
           </div>

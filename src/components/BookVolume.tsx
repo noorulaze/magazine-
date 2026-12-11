@@ -51,7 +51,7 @@ export function BookVolume({
   return (
     <div className="book-stage">
       <div
-        className={`book-volume relative rounded-r-sm rounded-l-lg overflow-hidden aspect-[3/4] bg-gradient-to-br ${theme.bg} p-2.5 sm:p-3.5 flex flex-col justify-between border border-[#282421]/20`}
+        className={`book-volume relative rounded-r-sm rounded-l-lg overflow-hidden aspect-[3/4] bg-gradient-to-br ${theme.bg} p-1.5 sm:p-3.5 flex flex-col justify-between border border-[#282421]/20`}
       >
         {/* Fore-edge cream pages thickness (Left side in RTL) */}
         <div
@@ -62,15 +62,15 @@ export function BookVolume({
         {/* Realistic raised leather spine crease & bands (Right side in RTL) */}
         <div
           aria-hidden="true"
-          className="absolute inset-y-0 right-0 w-3.5 sm:w-4 bg-gradient-to-l from-black/30 via-white/10 to-transparent pointer-events-none"
+          className="absolute inset-y-0 right-0 w-2.5 sm:w-4 bg-gradient-to-l from-black/30 via-white/10 to-transparent pointer-events-none"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-y-0 right-3.5 sm:right-4 w-px bg-black/25 pointer-events-none"
+          className="absolute inset-y-0 right-2.5 sm:right-4 w-px bg-black/25 pointer-events-none"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-y-5 right-0.5 w-2.5 sm:w-3 flex flex-col justify-between pointer-events-none"
+          className="absolute inset-y-5 right-0.5 w-2 sm:w-3 flex flex-col justify-between pointer-events-none"
         >
           {[0, 1, 2, 3].map((band) => (
             <span key={band} className={`block h-[2px] w-full rounded-full ${theme.rib}`} />
@@ -85,7 +85,7 @@ export function BookVolume({
 
         {/* Gilded inner ornamental frame */}
         <div
-          className={`relative h-full w-full border ${theme.border} rounded-sm p-2.5 sm:p-3 flex flex-col justify-between gap-2 mr-1.5 ml-1`}
+          className={`relative h-full w-full border ${theme.border} rounded-sm p-1.5 sm:p-3 flex flex-col justify-between gap-1 sm:gap-2 mr-1 ml-0.5 sm:mr-1.5 sm:ml-1`}
         >
           {/* Corner accent dots */}
           <span aria-hidden="true" className={`absolute top-1 right-1 w-1 h-1 rounded-full ${theme.rib}`} />
@@ -93,15 +93,17 @@ export function BookVolume({
           <span aria-hidden="true" className={`absolute bottom-1 right-1 w-1 h-1 rounded-full ${theme.rib}`} />
           <span aria-hidden="true" className={`absolute bottom-1 left-1 w-1 h-1 rounded-full ${theme.rib}`} />
 
-          <div className="text-center space-y-1 pt-0.5">
+          <div className="text-center space-y-0.5 sm:space-y-1 pt-0.5">
             <span
-              className={`block text-[9px] sm:text-[10px] font-bold tracking-wider ${theme.sub}`}
+              className={`block text-[7.5px] leading-none sm:leading-normal sm:text-[10px] font-bold tracking-wider ${theme.sub}`}
             >
               ✦ مكتبة الإرشاد ✦
             </span>
             <h4
-              className={`font-reading font-extrabold leading-snug line-clamp-2 ${theme.text} ${
-                size === "lg" ? "text-base sm:text-xl" : "text-xs sm:text-sm"
+              className={`font-reading font-extrabold line-clamp-2 ${theme.text} ${
+                size === "lg"
+                  ? "text-base leading-snug sm:text-xl"
+                  : "text-[10.5px] leading-[1.25] sm:text-sm sm:leading-snug"
               }`}
             >
               {book.title}
@@ -109,22 +111,23 @@ export function BookVolume({
           </div>
 
           {/* Framed archival illustration window */}
-          <div className="relative flex-1 overflow-hidden rounded-sm border border-[#B89554]/55 bg-[#FAF6EF] shadow-inner">
+          <div className="relative flex-1 min-h-0 overflow-hidden rounded-sm border border-[#B89554]/55 bg-[#FAF6EF] shadow-inner">
             <EditorialImage
               src={book.coverImage}
               alt={book.title}
+              mode="contain"
               priority={priority}
-              className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
+              className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-105"
             />
           </div>
 
           {showYear && (
-            <div className="text-center pt-0.5 flex items-center justify-center gap-1.5">
-              <span className={`w-3 h-px ${theme.rib}`} aria-hidden="true" />
-              <span className={`text-[10px] font-bold ${theme.sub}`}>
+            <div className="text-center pt-0 sm:pt-0.5 flex items-center justify-center gap-1.5">
+              <span className={`w-2.5 sm:w-3 h-px ${theme.rib}`} aria-hidden="true" />
+              <span className={`text-[8.5px] leading-none sm:leading-normal sm:text-[10px] font-bold ${theme.sub}`}>
                 {book.publicationYear}
               </span>
-              <span className={`w-3 h-px ${theme.rib}`} aria-hidden="true" />
+              <span className={`w-2.5 sm:w-3 h-px ${theme.rib}`} aria-hidden="true" />
             </div>
           )}
         </div>

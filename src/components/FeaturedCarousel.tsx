@@ -63,7 +63,7 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
           className="grid grid-cols-1 md:grid-cols-12 flex-1 animate-soft-fade"
         >
           {/* Generous Blended Artwork Column */}
-          <div className="md:col-span-6 xl:col-span-7 relative min-h-[220px] sm:min-h-[260px] lg:min-h-[340px] carousel-art-box bg-[#EFE2D1]">
+          <div className="md:col-span-6 xl:col-span-7 relative min-h-[220px] sm:min-h-[260px] lg:min-h-[340px] bg-[#FAF6EF]">
             <Link
               href={`/articles/${active.slug}`}
               prefetch={true}
@@ -72,8 +72,9 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
               <EditorialImage
                 src={active.coverImage}
                 alt={active.title}
+                mode="editorial"
                 priority={activeIdx === 0}
-                className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
+                className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-105"
               />
             </Link>
             {/* Soft edge blend into card body on desktop */}
@@ -197,7 +198,9 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
               <EditorialImage
                 src={item.coverImage}
                 alt={item.title}
-                className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
+                mode="editorial"
+                useThumbPosition
+                className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-105"
               />
             </Link>
             <div className="min-w-0 flex-1 space-y-1.5">

@@ -48,8 +48,10 @@ export default async function HomePage() {
               <EditorialImage
                 src="/images/essay-qalam.jpg"
                 alt="القلم والمحبرة والمخطوط العربي"
+                mode="fill"
+                objectPosition="object-center"
                 priority
-                className="w-full h-full object-cover object-center"
+                className="w-full h-full"
               />
               {/* Soft directional fade into #FAF6EF parchment */}
               <div className="hidden lg:block absolute inset-0 bg-gradient-to-l from-[#FAF6EF] via-[#FAF6EF]/55 to-transparent" />
