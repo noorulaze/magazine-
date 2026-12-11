@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { PublicShell } from "@/components/PublicShell";
 import { BooksExplorer } from "@/components/BooksExplorer";
+import { EditorialImage } from "@/components/EditorialImage";
 import { BotanicalCorner } from "@/components/EditorialDecor";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import { getBooks, getScholarProfile } from "@/lib/queries";
@@ -37,9 +38,10 @@ async function BooksContent() {
               </p>
             </div>
             <div className="md:col-span-5 relative h-44 md:h-56 bg-[#EFE2D1]">
-              <img
+              <EditorialImage
                 src="/images/archive-library.jpg"
                 alt="مكتبة الإرشاد"
+                priority
                 className="w-full h-full object-cover"
               />
               <span

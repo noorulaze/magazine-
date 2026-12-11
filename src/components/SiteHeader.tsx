@@ -1,23 +1,47 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, Search, X, ArrowLeft, BookOpen, FileText } from "lucide-react";
 import { CATEGORIES, getCategoryLabel } from "@/lib/constants";
 import { formatArabicDate } from "@/lib/format";
-import { MOCK_BOOKS, MOCK_PUBLICATIONS } from "@/lib/mock-data";
 import type { Book, Publication } from "@/lib/types";
+
+interface SearchResultsPayload {
+  publications: Publication[];
+  books: Book[];
+}
+
+const SEARCH_CACHE = new Map<string, SearchResultsPayload>();
 
 export function SiteHeader() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [remoteResults, setRemoteResults] = useState<{
-    publications: Publication[];
-    books: Book[];
+  const [fetched, setFetched] = useState<{
+    query: string;
+    data: SearchResultsPayload;
   } | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const trimmedQuery = searchQuery.trim();
+  const cacheKey = trimmedQuery.toLowerCase();
+  const activeResults =
+    trimmedQuery && fetched?.query === cacheKey ? fetched.data : null;
+  const searching = Boolean(trimmedQuery) && activeResults === null;
+
+  function handleSearchChange(val: string) {
+    setSearchQuery(val);
+    const key = val.trim().toLowerCase();
+    if (key) {
+      const hit = SEARCH_CACHE.get(key);
+      if (hit) {
+        setFetched({ query: key, data: hit });
+      }
+    }
+  }
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
@@ -31,8 +55,17 @@ export function SiteHeader() {
   }, []);
 
   useEffect(() => {
+    if (searchOpen) {
+      inputRef.current?.focus();
+    }
+  }, [searchOpen]);
+
+  useEffect(() => {
     const q = searchQuery.trim();
-    if (!q) return;
+    const key = q.toLowerCase();
+    if (!q || SEARCH_CACHE.has(key)) {
+      return;
+    }
 
     const controller = new AbortController();
     const timer = setTimeout(async () => {
@@ -41,42 +74,28 @@ export function SiteHeader() {
           signal: controller.signal,
         });
         if (res.ok) {
-          const data = await res.json();
-          setRemoteResults({
+          const data: SearchResultsPayload = await res.json();
+          const normalized = {
             publications: data.publications || [],
             books: data.books || [],
-          });
+          };
+          SEARCH_CACHE.set(key, normalized);
+          setFetched({ query: key, data: normalized });
+        } else {
+          setFetched({ query: key, data: { publications: [], books: [] } });
         }
       } catch {
-        // fallback cleanly to local search
+        if (!controller.signal.aborted) {
+          setFetched({ query: key, data: { publications: [], books: [] } });
+        }
       }
-    }, 180);
+    }, 100);
 
     return () => {
       clearTimeout(timer);
       controller.abort();
     };
   }, [searchQuery]);
-
-  const searchResults = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return { publications: [], books: [] };
-    if (remoteResults) return remoteResults;
-    return {
-      publications: MOCK_PUBLICATIONS.filter(
-        (p) =>
-          p.title.toLowerCase().includes(q) ||
-          p.excerpt.toLowerCase().includes(q) ||
-          p.tags.some((t) => t.toLowerCase().includes(q))
-      ).slice(0, 8),
-      books: MOCK_BOOKS.filter(
-        (b) =>
-          b.title.toLowerCase().includes(q) ||
-          b.shortDescription.toLowerCase().includes(q) ||
-          b.author.toLowerCase().includes(q)
-      ).slice(0, 4),
-    };
-  }, [searchQuery, remoteResults]);
 
   // 4 primary navigation destinations
   const navLinks = [
@@ -107,7 +126,7 @@ export function SiteHeader() {
               }}
               aria-label={menuOpen ? "إغلاق القائمة" : "فتح القائمة"}
               aria-expanded={menuOpen}
-              className="md:hidden w-11 h-11 -mr-2 rounded-lg flex items-center justify-center text-[#282421] hover:bg-[#EFE2D1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#76232C] transition-colors"
+              className="md:hidden w-11 h-11 -mr-2 rounded-lg flex items-center justify-center text-[#282421] hover:bg-[#EFE2D1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#76232C] transition-colors duration-150"
             >
               {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -122,7 +141,7 @@ export function SiteHeader() {
             >
               <span
                 aria-hidden="true"
-                className="w-8 h-8 rounded-lg bg-[#76232C]/8 border border-[#D5BE94]/80 flex items-center justify-center text-[#76232C] group-hover:bg-[#76232C] group-hover:text-[#FAF6EF] group-hover:border-[#76232C] transition-colors duration-200"
+                className="w-8 h-8 rounded-lg bg-[#76232C]/8 border border-[#D5BE94]/80 flex items-center justify-center text-[#76232C] group-hover:bg-[#76232C] group-hover:text-[#FAF6EF] group-hover:border-[#76232C] transition-colors duration-150"
               >
                 <BookOpen className="w-4 h-4" />
               </span>
@@ -132,7 +151,7 @@ export function SiteHeader() {
             </Link>
           </div>
 
-          {/* Center: 4 Primary Navigation Links with Animated Underlines */}
+          {/* Center: 4 Primary Navigation Links with Instant Underlines */}
           <div className="hidden md:flex items-center gap-7 lg:gap-10 text-sm lg:text-[15px]">
             {navLinks.map((item) => {
               const active =
@@ -143,7 +162,7 @@ export function SiteHeader() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`relative py-2 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#76232C] rounded group ${
+                  className={`relative py-2 transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#76232C] rounded group ${
                     active
                       ? "text-[#76232C] font-bold"
                       : "text-[#282421] font-medium hover:text-[#76232C]"
@@ -151,8 +170,10 @@ export function SiteHeader() {
                 >
                   <span>{item.label}</span>
                   <span
-                    className={`absolute bottom-0 right-0 h-[2px] bg-[#76232C] transition-all duration-300 ${
-                      active ? "w-full" : "w-0 group-hover:w-full"
+                    className={`absolute bottom-0 right-0 left-0 h-[2px] bg-[#76232C] origin-right transition-transform duration-150 ease-out ${
+                      active
+                        ? "scale-x-100"
+                        : "scale-x-0 group-hover:scale-x-100"
                     }`}
                   />
                 </Link>
@@ -169,14 +190,14 @@ export function SiteHeader() {
             }}
             aria-label="بحث في الأرشيف والمكتبة"
             aria-expanded={searchOpen}
-            className={`min-h-[40px] px-3.5 md:px-4 rounded-full border flex items-center gap-2.5 text-xs sm:text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#76232C] ${
+            className={`min-h-[40px] px-3.5 md:px-4 rounded-full border flex items-center gap-2.5 text-xs sm:text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#76232C] ${
               searchOpen
                 ? "bg-[#76232C] border-[#76232C] text-[#FAF6EF] shadow-sm"
                 : "border-[#D5BE94] bg-[#EFE2D1]/70 text-[#282421] hover:border-[#76232C] hover:bg-[#FFFDF9]"
             }`}
           >
             <Search
-              className={`w-4 h-4 shrink-0 transition-colors ${
+              className={`w-4 h-4 shrink-0 transition-colors duration-150 ${
                 searchOpen ? "text-[#FAF6EF]" : "text-[#76232C]"
               }`}
             />
@@ -201,7 +222,7 @@ export function SiteHeader() {
                     key={l.href}
                     href={l.href}
                     onClick={() => setMenuOpen(false)}
-                    className={`min-h-[44px] px-4 rounded-lg border flex items-center justify-between text-sm font-bold transition-colors ${
+                    className={`min-h-[44px] px-4 rounded-lg border flex items-center justify-between text-sm font-bold transition-colors duration-150 ${
                       active
                         ? "bg-[#76232C] border-[#76232C] text-[#FAF6EF]"
                         : "bg-[#EFE2D1]/60 border-[#E3D8C9] text-[#282421] hover:border-[#76232C]"
@@ -224,7 +245,7 @@ export function SiteHeader() {
                     key={cat.slug}
                     href={getCategoryTargetHref(cat.slug)}
                     onClick={() => setMenuOpen(false)}
-                    className="px-3 py-1.5 rounded-full border border-[#E3D8C9] bg-[#FFFDF9] text-xs font-medium text-[#244C3B] hover:border-[#244C3B] transition-colors"
+                    className="px-3 py-1.5 rounded-full border border-[#E3D8C9] bg-[#FFFDF9] text-xs font-medium text-[#244C3B] hover:border-[#244C3B] transition-colors duration-150"
                   >
                     {cat.label}
                   </Link>
@@ -240,24 +261,17 @@ export function SiteHeader() {
             <div className="flex items-center gap-3 border border-[#D5BE94] bg-[#FFFDF9] rounded-xl px-4 py-2.5 focus-within:border-[#76232C] focus-within:ring-2 focus-within:ring-[#76232C]/20">
               <Search className="w-4 h-4 text-[#76232C] shrink-0" />
               <input
+                ref={inputRef}
                 type="search"
-                autoFocus
                 value={searchQuery}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setSearchQuery(val);
-                  if (!val.trim()) setRemoteResults(null);
-                }}
+                onChange={(e) => handleSearchChange(e.target.value)}
                 placeholder="ابحث في العناوين، الملخصات، الكلمات المفتاحية، أو الكتب..."
                 className="w-full bg-transparent text-sm sm:text-base text-[#282421] placeholder:text-[#77716A] focus:outline-none"
               />
               {searchQuery && (
                 <button
                   type="button"
-                  onClick={() => {
-                    setSearchQuery("");
-                    setRemoteResults(null);
-                  }}
+                  onClick={() => handleSearchChange("")}
                   className="text-xs font-bold text-[#77716A] hover:text-[#76232C] px-2 py-1"
                 >
                   مسح
@@ -282,14 +296,18 @@ export function SiteHeader() {
                       key={c.slug}
                       href={getCategoryTargetHref(c.slug)}
                       onClick={() => setSearchOpen(false)}
-                      className="px-3 py-1.5 rounded-full border border-[#E3D8C9] bg-[#EFE2D1]/55 text-[#282421] hover:border-[#76232C] hover:bg-[#76232C] hover:text-[#FAF6EF] transition-colors"
+                      className="px-3 py-1.5 rounded-full border border-[#E3D8C9] bg-[#EFE2D1]/55 text-[#282421] hover:border-[#76232C] hover:bg-[#76232C] hover:text-[#FAF6EF] transition-colors duration-150"
                     >
                       {c.label}
                     </Link>
                   ))}
                 </div>
-              ) : searchResults.publications.length === 0 &&
-                searchResults.books.length === 0 ? (
+              ) : searching || !activeResults ? (
+                <p className="py-5 text-center text-xs text-[#77716A]">
+                  جاري البحث في الأرشيف...
+                </p>
+              ) : activeResults.publications.length === 0 &&
+                activeResults.books.length === 0 ? (
                 <div className="py-5 text-center space-y-1.5">
                   <p className="text-sm font-bold text-[#282421]">
                     لم نعثر على نتائج مطابقة لعبارة «{searchQuery}»
@@ -300,12 +318,12 @@ export function SiteHeader() {
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 max-h-[340px] overflow-y-auto pl-1">
-                  {searchResults.publications.map((pub) => (
+                  {activeResults.publications.map((pub) => (
                     <Link
                       key={`pub-${pub.id}`}
                       href={`/articles/${pub.slug}`}
                       onClick={() => setSearchOpen(false)}
-                      className="flex items-start gap-3 p-3 rounded-xl border border-[#E3D8C9] bg-[#FFFDF9] hover:border-[#76232C] transition-colors"
+                      className="flex items-start gap-3 p-3 rounded-xl border border-[#E3D8C9] bg-[#FFFDF9] hover:border-[#76232C] transition-colors duration-150"
                     >
                       <FileText className="w-4 h-4 text-[#76232C] mt-1 shrink-0" />
                       <div className="min-w-0">
@@ -324,12 +342,12 @@ export function SiteHeader() {
                       </div>
                     </Link>
                   ))}
-                  {searchResults.books.map((book) => (
+                  {activeResults.books.map((book) => (
                     <Link
                       key={`book-${book.id}`}
                       href={`/books/${book.slug}`}
                       onClick={() => setSearchOpen(false)}
-                      className="flex items-start gap-3 p-3 rounded-xl border border-[#E3D8C9] bg-[#FFFDF9] hover:border-[#244C3B] transition-colors"
+                      className="flex items-start gap-3 p-3 rounded-xl border border-[#E3D8C9] bg-[#FFFDF9] hover:border-[#244C3B] transition-colors duration-150"
                     >
                       <BookOpen className="w-4 h-4 text-[#244C3B] mt-1 shrink-0" />
                       <div className="min-w-0">

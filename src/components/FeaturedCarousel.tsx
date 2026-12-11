@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Calendar, ChevronLeft, ChevronRight, Clock, Sparkles } from "lucide-react";
+import { EditorialImage } from "@/components/EditorialImage";
 import { getCategoryLabel } from "@/lib/constants";
 import { formatArabicDate, toArabicDigits } from "@/lib/format";
 import type { Publication } from "@/lib/types";
@@ -48,10 +49,11 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
               href={`/articles/${active.slug}`}
               className="group block w-full h-full overflow-hidden"
             >
-              <img
+              <EditorialImage
                 src={active.coverImage}
                 alt={active.title}
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                priority={activeIdx === 0}
+                className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
               />
             </Link>
             {/* Soft edge blend into card body on desktop */}
@@ -99,10 +101,10 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
               </span>
               <Link
                 href={`/articles/${active.slug}`}
-                className="min-h-[40px] inline-flex items-center gap-1.5 px-4 rounded-full bg-[#76232C] text-[#FAF6EF] text-xs font-bold hover:bg-[#5C1820] transition-all hover:gap-2 shadow-xs"
+                className="group min-h-[40px] inline-flex items-center gap-1.5 px-4 rounded-full bg-[#76232C] text-[#FAF6EF] text-xs font-bold hover:bg-[#5C1820] transition-colors duration-150 shadow-xs"
               >
                 <span>قراءة المادة</span>
-                <ArrowLeft className="w-3.5 h-3.5" />
+                <ArrowLeft className="w-3.5 h-3.5 transition-transform duration-150 group-hover:-translate-x-0.5" />
               </Link>
             </div>
           </div>
@@ -118,7 +120,7 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
                   type="button"
                   aria-label={`عرض المادة المختارة ${toArabicDigits(i + 1)}`}
                   onClick={() => setActiveIdx(i)}
-                  className={`h-2 rounded-full transition-all duration-300 ${
+                  className={`h-2 rounded-full transition-[width,background-color] duration-150 ease-out ${
                     i === activeIdx
                       ? "w-8 bg-[#76232C]"
                       : "w-2 bg-[#D5BE94] hover:bg-[#B89554]"
@@ -135,7 +137,7 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
                 type="button"
                 aria-label="المادة السابقة"
                 onClick={() => setActiveIdx((p) => (p - 1 + total) % total)}
-                className="w-8 h-8 rounded-full border border-[#D5BE94] bg-[#FFFDF9] text-[#282421] flex items-center justify-center hover:border-[#76232C] hover:text-[#76232C] transition-colors"
+                className="w-8 h-8 rounded-full border border-[#D5BE94] bg-[#FFFDF9] text-[#282421] flex items-center justify-center hover:border-[#76232C] hover:text-[#76232C] active:scale-95 transition-[transform,border-color,color] duration-150"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -143,7 +145,7 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
                 type="button"
                 aria-label="المادة التالية"
                 onClick={() => setActiveIdx((p) => (p + 1) % total)}
-                className="w-8 h-8 rounded-full border border-[#D5BE94] bg-[#FFFDF9] text-[#282421] flex items-center justify-center hover:border-[#76232C] hover:text-[#76232C] transition-colors"
+                className="w-8 h-8 rounded-full border border-[#D5BE94] bg-[#FFFDF9] text-[#282421] flex items-center justify-center hover:border-[#76232C] hover:text-[#76232C] active:scale-95 transition-[transform,border-color,color] duration-150"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -157,7 +159,7 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
         {companions.map(({ item, i }, idx) => (
           <div
             key={item.id}
-            className={`group flex-1 rounded-2xl border p-4 flex gap-4 items-center transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ${
+            className={`group flex-1 rounded-2xl border p-4 flex gap-4 items-center transition-[transform,border-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md ${
               idx === 0
                 ? "border-[#D5BE94]/80 bg-gradient-to-bl from-[#EFE2D1]/65 to-[#FFFDF9] hover:border-[#76232C]/50"
                 : "border-[#E3D8C9] bg-[#FFFDF9] hover:border-[#244C3B]/50"
@@ -167,10 +169,10 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
               href={`/articles/${item.slug}`}
               className="w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden border border-[#D5BE94]/70 shrink-0 bg-[#FAF6EF]"
             >
-              <img
+              <EditorialImage
                 src={item.coverImage}
                 alt={item.title}
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
               />
             </Link>
             <div className="min-w-0 flex-1 space-y-1.5">
@@ -181,7 +183,7 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
                 <button
                   type="button"
                   onClick={() => setActiveIdx(i)}
-                  className="text-[11px] font-bold text-[#B89554] hover:text-[#76232C] transition-colors"
+                  className="text-[11px] font-bold text-[#B89554] hover:text-[#76232C] transition-colors duration-150"
                 >
                   معاينة هنا
                 </button>

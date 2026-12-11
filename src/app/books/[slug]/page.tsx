@@ -13,6 +13,7 @@ import {
 import { PublicShell } from "@/components/PublicShell";
 import { ArticleCard } from "@/components/ArticleCard";
 import { BookVolume } from "@/components/BookVolume";
+import { EditorialImage } from "@/components/EditorialImage";
 import {
   BotanicalCorner,
   ScrollReveal,
@@ -98,7 +99,7 @@ function BookContentCard({
 
   return (
     <article
-      className={`group rounded-2xl border border-[#D5BE94]/85 bg-[#FFFDF9] hover:border-[#B89554] overflow-hidden shadow-[0_8px_24px_rgba(40,36,33,0.05)] hover:-translate-y-1 hover:shadow-[0_18px_36px_rgba(40,36,33,0.1)] transition-all duration-300 flex ${
+      className={`group rounded-2xl border border-[#D5BE94]/85 bg-[#FFFDF9] hover:border-[#B89554] overflow-hidden shadow-[0_8px_24px_rgba(40,36,33,0.05)] hover:-translate-y-1 hover:shadow-[0_18px_36px_rgba(40,36,33,0.1)] transition-[transform,box-shadow,border-color] duration-200 flex ${
         isSingle ? "flex-col md:flex-row" : "flex-col justify-between"
       }`}
     >
@@ -110,10 +111,10 @@ function BookContentCard({
             : `m-3 mb-0 rounded-xl border border-[#E3D8C9] ${imageAspect}`
         }`}
       >
-        <img
+        <EditorialImage
           src={item.coverImage}
           alt={item.title}
-          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
         />
         <span
           className={`absolute top-2.5 right-2.5 px-3 py-0.5 rounded-full text-[11px] font-bold shadow-xs ${getContentBadgeClass(
@@ -150,10 +151,10 @@ function BookContentCard({
         >
           <Link
             href={`/articles/${item.slug}`}
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#76232C] group-hover:gap-2.5 transition-all"
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#76232C] transition-colors duration-150"
           >
             <span>{getReadActionLabel(item.category)}</span>
-            <ArrowLeft className="w-3.5 h-3.5" />
+            <ArrowLeft className="w-3.5 h-3.5 transition-transform duration-150 group-hover:-translate-x-1" />
           </Link>
         </div>
       </div>
@@ -215,7 +216,7 @@ async function BookContent({ slug }: { slug: string }) {
             aria-hidden="true"
             className="hidden lg:block absolute inset-y-0 left-0 w-[44%] pointer-events-none overflow-hidden"
           >
-            <img
+            <EditorialImage
               src="/images/essay-qalam.jpg"
               alt=""
               className="w-full h-full object-cover opacity-20 mix-blend-multiply"
@@ -241,6 +242,7 @@ async function BookContent({ slug }: { slug: string }) {
                     index={bookIndex}
                     size="lg"
                     showYear={false}
+                    priority
                   />
                 </div>
 
@@ -284,11 +286,11 @@ async function BookContent({ slug }: { slug: string }) {
               <div className="pt-2">
                 <a
                   href="#book-contents"
-                  className="group min-h-[48px] px-7 rounded-full bg-[#76232C] text-[#FAF6EF] text-sm sm:text-base font-bold hover:bg-[#5C1820] ring-2 ring-[#B89554]/45 shadow-[0_12px_26px_rgba(118,35,44,0.24)] transition-all duration-200 hover:-translate-y-0.5 inline-flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#76232C]"
+                  className="group min-h-[48px] px-7 rounded-full bg-[#76232C] text-[#FAF6EF] text-sm sm:text-base font-bold hover:bg-[#5C1820] ring-2 ring-[#B89554]/45 shadow-[0_12px_26px_rgba(118,35,44,0.24)] transition-[transform,background-color] duration-150 hover:-translate-y-0.5 inline-flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#76232C]"
                 >
                   <BookOpen className="w-4 h-4 shrink-0" />
                   <span>استكشف محتويات الكتاب</span>
-                  <ArrowLeft className="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-1" />
+                  <ArrowLeft className="w-4 h-4 transition-transform duration-150 group-hover:-translate-x-1" />
                 </a>
               </div>
             </div>

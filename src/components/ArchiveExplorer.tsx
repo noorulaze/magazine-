@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useDeferredValue, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Search, SlidersHorizontal, ArrowLeft, ArrowRight } from "lucide-react";
 import { ArticleCard } from "@/components/ArticleCard";
@@ -54,11 +54,12 @@ export function ArchiveExplorer({
     []
   );
 
+  const deferredSearch = useDeferredValue(search);
   const isBooksCategory = category === "books";
 
   const filteredBooks = useMemo(() => {
     if (!isBooksCategory) return [];
-    const q = search.trim().toLowerCase();
+    const q = deferredSearch.trim().toLowerCase();
     const list = books.filter((b) => {
       if (!q) return true;
       return (
@@ -72,11 +73,11 @@ export function ArchiveExplorer({
         ? a.publishedAt.localeCompare(b.publishedAt)
         : b.publishedAt.localeCompare(a.publishedAt)
     );
-  }, [isBooksCategory, books, search, sort]);
+  }, [isBooksCategory, books, deferredSearch, sort]);
 
   const filteredPubs = useMemo(() => {
     if (isBooksCategory) return [];
-    const q = search.trim().toLowerCase();
+    const q = deferredSearch.trim().toLowerCase();
     const list = publications.filter((p) => {
       if (category !== "all" && p.category !== category) return false;
       if (featuredOnly && !p.featured) return false;
@@ -94,7 +95,7 @@ export function ArchiveExplorer({
         ? a.publishedAt.localeCompare(b.publishedAt)
         : b.publishedAt.localeCompare(a.publishedAt)
     );
-  }, [isBooksCategory, publications, category, featuredOnly, search, sort]);
+  }, [isBooksCategory, publications, category, featuredOnly, deferredSearch, sort]);
 
   const totalPages = Math.max(1, Math.ceil(filteredPubs.length / pageSize));
   const safePage = Math.min(page, totalPages);
@@ -199,7 +200,7 @@ export function ArchiveExplorer({
           <button
             type="button"
             onClick={() => selectCategory("all")}
-            className={`min-h-[40px] px-4 rounded-full text-xs sm:text-sm font-bold border transition-all duration-200 ${
+            className={`min-h-[40px] px-4 rounded-full text-xs sm:text-sm font-bold border transition-colors duration-150 ${
               category === "all"
                 ? "bg-[#76232C] border-[#76232C] text-[#FAF6EF] shadow-sm"
                 : "bg-[#FFFDF9] border-[#E3D8C9] text-[#282421] hover:border-[#244C3B] hover:text-[#244C3B]"
@@ -215,7 +216,7 @@ export function ArchiveExplorer({
                 key={cat.slug}
                 type="button"
                 onClick={() => selectCategory(cat.slug)}
-                className={`min-h-[40px] px-4 rounded-full text-xs sm:text-sm font-bold border transition-all duration-200 ${
+                className={`min-h-[40px] px-4 rounded-full text-xs sm:text-sm font-bold border transition-colors duration-150 ${
                   active
                     ? "bg-[#76232C] border-[#76232C] text-[#FAF6EF] shadow-sm"
                     : "bg-[#FFFDF9] border-[#E3D8C9] text-[#282421] hover:border-[#244C3B] hover:text-[#244C3B]"

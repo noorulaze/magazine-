@@ -8,6 +8,7 @@ import { PublicShell } from "@/components/PublicShell";
 import { ReadingProgress } from "@/components/ReadingProgress";
 import { ShareButtons } from "@/components/ShareButtons";
 import { ArticleCard } from "@/components/ArticleCard";
+import { EditorialImage } from "@/components/EditorialImage";
 import { BotanicalCorner } from "@/components/EditorialDecor";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import { getCategoryLabel } from "@/lib/constants";
@@ -129,9 +130,10 @@ async function ArticleContent({ slug }: { slug: string }) {
             </p>
 
             <div className="overflow-hidden rounded-xl border border-[#E3D8C9] aspect-[16/9] bg-[#EFE2D1]">
-              <img
+              <EditorialImage
                 src={article.coverImage}
                 alt={article.title}
+                priority
                 className="w-full h-full object-cover"
               />
             </div>
@@ -142,7 +144,7 @@ async function ArticleContent({ slug }: { slug: string }) {
             <aside className="lg:col-span-3 space-y-5 lg:sticky lg:top-24 order-2 lg:order-1 pt-4 lg:pt-0 border-t lg:border-t-0 lg:border-l border-[#E3D8C9] lg:pl-6">
               <div className="space-y-3 pb-4 border-b border-[#E3D8C9]">
                 <div className="flex items-center gap-3">
-                  <img
+                  <EditorialImage
                     src="/images/essay-qalam.jpg"
                     alt="الإرشاد"
                     className="w-11 h-11 rounded-lg object-cover border border-[#D5BE94] shrink-0"
@@ -187,7 +189,7 @@ async function ArticleContent({ slug }: { slug: string }) {
                     <span>مرتبط بكتاب</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <img
+                    <EditorialImage
                       src={safeBook.coverImage}
                       alt={safeBook.title}
                       className="w-12 h-16 rounded object-cover border border-[#E3D8C9] shrink-0"

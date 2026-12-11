@@ -1,6 +1,7 @@
-import React from "react";
+import React, { memo } from "react";
 import Link from "next/link";
 import { ArrowLeft, Calendar, Clock } from "lucide-react";
+import { EditorialImage } from "@/components/EditorialImage";
 import { getCategoryLabel } from "@/lib/constants";
 import { formatArabicDate, toArabicDigits } from "@/lib/format";
 import type { Publication } from "@/lib/types";
@@ -20,7 +21,7 @@ function getCategoryBadgeStyle(category: string): string {
   }
 }
 
-export function ArticleCard({
+export const ArticleCard = memo(function ArticleCard({
   item,
   compact = false,
   variant = "default",
@@ -31,15 +32,15 @@ export function ArticleCard({
 }) {
   if (variant === "horizontal") {
     return (
-      <article className="group rounded-2xl border border-[#D5BE94]/70 bg-[#FFFDF9] hover:border-[#B89554] overflow-hidden grid grid-cols-1 sm:grid-cols-12 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(40,36,33,0.08)]">
+      <article className="group rounded-2xl border border-[#D5BE94]/70 bg-[#FFFDF9] hover:border-[#B89554] overflow-hidden grid grid-cols-1 sm:grid-cols-12 transition-[transform,border-color,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(40,36,33,0.08)]">
         <Link
           href={`/articles/${item.slug}`}
           className="sm:col-span-5 relative overflow-hidden bg-[#EFE2D1] min-h-[190px] sm:min-h-[210px] block"
         >
-          <img
+          <EditorialImage
             src={item.coverImage}
             alt={item.title}
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
           />
           <span
             aria-hidden="true"
@@ -84,10 +85,10 @@ export function ArticleCard({
             </span>
             <Link
               href={`/articles/${item.slug}`}
-              className="inline-flex items-center gap-1 font-bold text-[#76232C] group-hover:gap-1.5 transition-all"
+              className="inline-flex items-center gap-1 font-bold text-[#76232C]"
             >
               <span>قراءة المادة</span>
-              <ArrowLeft className="w-3.5 h-3.5" />
+              <ArrowLeft className="w-3.5 h-3.5 transition-transform duration-150 group-hover:-translate-x-0.5" />
             </Link>
           </div>
         </div>
@@ -97,7 +98,7 @@ export function ArticleCard({
 
   if (variant === "typographic") {
     return (
-      <article className="group rounded-2xl border border-[#D5BE94] bg-gradient-to-br from-[#EFE2D1]/70 via-[#FFFDF9] to-[#FAF6EF] hover:border-[#76232C]/50 p-4 sm:p-5 flex flex-col justify-between gap-3.5 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_14px_28px_rgba(40,36,33,0.08)] border-r-4 border-r-[#B96848]">
+      <article className="group rounded-2xl border border-[#D5BE94] bg-gradient-to-br from-[#EFE2D1]/70 via-[#FFFDF9] to-[#FAF6EF] hover:border-[#76232C]/50 p-4 sm:p-5 flex flex-col justify-between gap-3.5 transition-[transform,border-color,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:shadow-[0_14px_28px_rgba(40,36,33,0.08)] border-r-4 border-r-[#B96848]">
         <div className="space-y-3">
           <div className="flex items-start justify-between gap-3">
             <div className="space-y-2 flex-1">
@@ -121,10 +122,10 @@ export function ArticleCard({
               href={`/articles/${item.slug}`}
               className="w-20 h-20 rounded-xl overflow-hidden border border-[#D5BE94] shrink-0 bg-[#EFE2D1]"
             >
-              <img
+              <EditorialImage
                 src={item.coverImage}
                 alt={item.title}
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
               />
             </Link>
           </div>
@@ -141,10 +142,10 @@ export function ArticleCard({
           </span>
           <Link
             href={`/articles/${item.slug}`}
-            className="inline-flex items-center gap-1 font-bold text-[#76232C] group-hover:gap-1.5 transition-all"
+            className="inline-flex items-center gap-1 font-bold text-[#76232C]"
           >
             <span>اقرأ</span>
-            <ArrowLeft className="w-3.5 h-3.5" />
+            <ArrowLeft className="w-3.5 h-3.5 transition-transform duration-150 group-hover:-translate-x-0.5" />
           </Link>
         </div>
       </article>
@@ -155,7 +156,7 @@ export function ArticleCard({
 
   return (
     <article
-      className={`group rounded-2xl border bg-[#FFFDF9] hover:border-[#B89554] flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(40,36,33,0.08)] overflow-hidden ${
+      className={`group rounded-2xl border bg-[#FFFDF9] hover:border-[#B89554] flex flex-col justify-between transition-[transform,border-color,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(40,36,33,0.08)] overflow-hidden ${
         isTall
           ? "border-[#D5BE94]/80 border-t-4 border-t-[#244C3B] p-4 sm:p-5"
           : "border-[#E3D8C9] p-4"
@@ -168,16 +169,16 @@ export function ArticleCard({
             isTall ? "aspect-[16/11] lg:aspect-[4/3]" : "aspect-[16/10]"
           }`}
         >
-          <img
+          <EditorialImage
             src={item.coverImage}
             alt={item.title}
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
           />
         </Link>
 
         <div className="flex items-center justify-between gap-2 text-[11px]">
           <span
-            className={`px-2.5 py-0.5 rounded-full border font-bold transition-colors ${getCategoryBadgeStyle(
+            className={`px-2.5 py-0.5 rounded-full border font-bold ${getCategoryBadgeStyle(
               item.category
             )}`}
           >
@@ -221,16 +222,16 @@ export function ArticleCard({
         <span>{formatArabicDate(item.publishedAt)}</span>
         <Link
           href={`/articles/${item.slug}`}
-          className={`inline-flex items-center gap-1 font-bold transition-all ${
+          className={`inline-flex items-center gap-1 font-bold transition-colors duration-150 ${
             isTall
               ? "px-3.5 py-1.5 rounded-full bg-[#244C3B] text-[#FAF6EF] hover:bg-[#19362A]"
-              : "text-[#76232C] group-hover:gap-1.5"
+              : "text-[#76232C]"
           }`}
         >
           <span>اقرأ المادة</span>
-          <ArrowLeft className="w-3.5 h-3.5" />
+          <ArrowLeft className="w-3.5 h-3.5 transition-transform duration-150 group-hover:-translate-x-0.5" />
         </Link>
       </div>
     </article>
   );
-}
+});

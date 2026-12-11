@@ -32,21 +32,23 @@ export function ScrollReveal({
           observer.disconnect();
         }
       },
-      { threshold: 0.08, rootMargin: "0px 0px -30px 0px" }
+      { threshold: 0.02, rootMargin: "60px 0px" }
     );
 
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
+  const safeDelay = Math.min(delayMs, 30);
+
   return (
     <div
       ref={ref}
-      style={{ transitionDelay: `${delayMs}ms` }}
-      className={`transition-all duration-700 ease-out motion-reduce:transition-none ${
+      style={safeDelay > 0 ? { transitionDelay: `${safeDelay}ms` } : undefined}
+      className={`transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
         visible
           ? "opacity-100 translate-y-0"
-          : "opacity-0 translate-y-4 motion-reduce:opacity-100 motion-reduce:translate-y-0"
+          : "opacity-0 translate-y-2 motion-reduce:opacity-100 motion-reduce:translate-y-0"
       } ${className}`}
     >
       {children}

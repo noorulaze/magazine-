@@ -40,7 +40,6 @@ body {
   color: var(--text-primary);
   font-family: var(--font-sans-arabic), "Noto Sans Arabic", system-ui, sans-serif;
   font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
-  text-rendering: optimizeLegibility;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
@@ -70,7 +69,7 @@ body {
   background-position: 100% 100%;
   background-repeat: no-repeat;
   background-size: 0% 1.5px;
-  transition: background-size 0.32s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s ease;
+  transition: background-size 0.16s cubic-bezier(0.22, 1, 0.36, 1), color 0.14s ease;
 }
 
 .group:hover .animated-underline,
@@ -85,7 +84,7 @@ body {
 
 .book-volume {
   transform-style: preserve-3d;
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   box-shadow:
     -7px 14px 26px rgba(40, 36, 33, 0.2),
     -2px 3px 8px rgba(40, 36, 33, 0.12);
@@ -93,7 +92,8 @@ body {
 
 .group:hover .book-volume,
 .book-volume:hover {
-  transform: rotateY(12deg) translateY(-8px) scale(1.015);
+  will-change: transform;
+  transform: translate3d(0, -6px, 0) rotateY(10deg) scale(1.015);
   box-shadow:
     -16px 24px 38px rgba(40, 36, 33, 0.26),
     -3px 6px 12px rgba(40, 36, 33, 0.16);
@@ -116,35 +116,35 @@ body {
     0 8px 18px rgba(40, 36, 33, 0.14);
 }
 
-/* Keyframes */
+/* Keyframes — GPU transform & opacity only for 120-160 FPS smoothness */
 @keyframes fadeSlideUp {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translate3d(0, 8px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes dropdownReveal {
   from {
     opacity: 0;
-    transform: translateY(-6px) scale(0.99);
+    transform: translate3d(0, -4px, 0) scale(0.99);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 @keyframes floatGentle {
   0%, 100% {
-    transform: translateY(0px);
+    transform: translate3d(0, 0, 0);
   }
   50% {
-    transform: translateY(-6px);
+    transform: translate3d(0, -5px, 0);
   }
 }
 
@@ -158,19 +158,19 @@ body {
 }
 
 .animate-editorial {
-  animation: fadeSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fadeSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-dropdown {
-  animation: dropdownReveal 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: dropdownReveal 0.14s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-float-gentle {
-  animation: floatGentle 6s ease-in-out infinite;
+  animation: floatGentle 5s ease-in-out infinite;
 }
 
 .animate-soft-fade {
-  animation: softFadeIn 0.38s ease-out both;
+  animation: softFadeIn 0.18s ease-out both;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { PublicShell } from "@/components/PublicShell";
 import { ArchiveExplorer } from "@/components/ArchiveExplorer";
+import { EditorialImage } from "@/components/EditorialImage";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import { BotanicalCorner } from "@/components/EditorialDecor";
 import {
@@ -43,9 +44,10 @@ async function ArchiveContent() {
               </p>
             </div>
             <div className="hidden lg:block lg:col-span-5 relative h-52 xl:h-56 bg-[#EFE2D1]">
-              <img
+              <EditorialImage
                 src="/images/research-manuscripts.jpg"
                 alt="مخطوطات ودراسات الأرشيف"
+                priority
                 className="w-full h-full object-cover"
               />
               <span

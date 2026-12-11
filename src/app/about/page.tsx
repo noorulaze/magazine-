@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { ArrowLeft, BookOpen, Compass, Target } from "lucide-react";
 import { PublicShell } from "@/components/PublicShell";
 import { BotanicalCorner } from "@/components/EditorialDecor";
+import { EditorialImage } from "@/components/EditorialImage";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import { getScholarProfile } from "@/lib/queries";
 
@@ -40,9 +41,10 @@ async function AboutContent() {
               </p>
             </div>
             <div className="lg:col-span-5 relative h-56 lg:h-full min-h-[260px] bg-[#EFE2D1]">
-              <img
+              <EditorialImage
                 src="/images/cover-heritage.jpg"
                 alt="رواق المخطوطات والمعرفة"
+                priority
                 className="w-full h-full object-cover"
               />
               <span

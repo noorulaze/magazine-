@@ -12,16 +12,6 @@ const notoNaskhArabic = localFont({
       style: "normal",
     },
     {
-      path: "../../node_modules/@fontsource/noto-naskh-arabic/files/noto-naskh-arabic-arabic-500-normal.woff2",
-      weight: "500",
-      style: "normal",
-    },
-    {
-      path: "../../node_modules/@fontsource/noto-naskh-arabic/files/noto-naskh-arabic-arabic-600-normal.woff2",
-      weight: "600",
-      style: "normal",
-    },
-    {
       path: "../../node_modules/@fontsource/noto-naskh-arabic/files/noto-naskh-arabic-arabic-700-normal.woff2",
       weight: "700",
       style: "normal",
@@ -34,11 +24,6 @@ const notoSansArabic = localFont({
   display: "swap",
   src: [
     {
-      path: "../../node_modules/@fontsource/noto-sans-arabic/files/noto-sans-arabic-arabic-300-normal.woff2",
-      weight: "300",
-      style: "normal",
-    },
-    {
       path: "../../node_modules/@fontsource/noto-sans-arabic/files/noto-sans-arabic-arabic-400-normal.woff2",
       weight: "400",
       style: "normal",
@@ -46,11 +31,6 @@ const notoSansArabic = localFont({
     {
       path: "../../node_modules/@fontsource/noto-sans-arabic/files/noto-sans-arabic-arabic-500-normal.woff2",
       weight: "500",
-      style: "normal",
-    },
-    {
-      path: "../../node_modules/@fontsource/noto-sans-arabic/files/noto-sans-arabic-arabic-600-normal.woff2",
-      weight: "600",
       style: "normal",
     },
     {

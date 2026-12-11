@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useDeferredValue, useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { BookCard } from "@/components/BookCard";
 import { toArabicDigits } from "@/lib/format";
@@ -8,10 +8,11 @@ import type { Book } from "@/lib/types";
 
 export function BooksExplorer({ books }: { books: Book[] }) {
   const [query, setQuery] = useState("");
+  const deferredQuery = useDeferredValue(query);
   const [sort, setSort] = useState<"newest" | "oldest">("newest");
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = deferredQuery.trim().toLowerCase();
     const list = books.filter((b) => {
       if (!q) return true;
       return (
@@ -25,7 +26,7 @@ export function BooksExplorer({ books }: { books: Book[] }) {
         ? a.publishedAt.localeCompare(b.publishedAt)
         : b.publishedAt.localeCompare(a.publishedAt)
     );
-  }, [books, query, sort]);
+  }, [books, deferredQuery, sort]);
 
   return (
     <div className="space-y-6">
@@ -57,7 +58,7 @@ export function BooksExplorer({ books }: { books: Book[] }) {
           <button
             type="button"
             onClick={() => setSort("newest")}
-            className={`min-h-[38px] px-3.5 rounded-full border font-bold transition-colors ${
+            className={`min-h-[38px] px-3.5 rounded-full border font-bold transition-colors duration-150 ${
               sort === "newest"
                 ? "bg-[#244C3B] border-[#244C3B] text-[#FAF6EF]"
                 : "bg-[#FFFDF9] border-[#E3D8C9]"
@@ -68,7 +69,7 @@ export function BooksExplorer({ books }: { books: Book[] }) {
           <button
             type="button"
             onClick={() => setSort("oldest")}
-            className={`min-h-[38px] px-3.5 rounded-full border font-bold transition-colors ${
+            className={`min-h-[38px] px-3.5 rounded-full border font-bold transition-colors duration-150 ${
               sort === "oldest"
                 ? "bg-[#244C3B] border-[#244C3B] text-[#FAF6EF]"
                 : "bg-[#FFFDF9] border-[#E3D8C9]"

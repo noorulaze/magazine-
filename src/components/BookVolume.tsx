@@ -1,4 +1,5 @@
 import React from "react";
+import { EditorialImage } from "@/components/EditorialImage";
 import type { Book } from "@/lib/types";
 
 const BINDING_THEMES = [
@@ -37,11 +38,13 @@ export function BookVolume({
   index = 0,
   size = "md",
   showYear = true,
+  priority = false,
 }: {
   book: Book;
   index?: number;
   size?: "md" | "lg";
   showYear?: boolean;
+  priority?: boolean;
 }) {
   const theme = BINDING_THEMES[index % BINDING_THEMES.length];
 
@@ -77,7 +80,7 @@ export function BookVolume({
         {/* Specular folio shimmer on hover */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/0 to-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
+          className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/0 to-white/15 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"
         />
 
         {/* Gilded inner ornamental frame */}
@@ -107,10 +110,11 @@ export function BookVolume({
 
           {/* Framed archival illustration window */}
           <div className="relative flex-1 overflow-hidden rounded-sm border border-[#B89554]/55 bg-[#FAF6EF] shadow-inner">
-            <img
+            <EditorialImage
               src={book.coverImage}
               alt={book.title}
-              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+              priority={priority}
+              className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
             />
           </div>
 

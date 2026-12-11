@@ -6,6 +6,7 @@ import { PublicShell } from "@/components/PublicShell";
 import { ArticleCard } from "@/components/ArticleCard";
 import { FeaturedCarousel } from "@/components/FeaturedCarousel";
 import { BookVolume } from "@/components/BookVolume";
+import { EditorialImage } from "@/components/EditorialImage";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import {
   BotanicalCorner,
@@ -60,9 +61,10 @@ async function HomeContent() {
               aria-hidden="true"
               className="lg:absolute lg:inset-y-0 lg:left-0 lg:w-[60%] relative h-52 sm:h-64 lg:h-auto overflow-hidden bg-[#EFE2D1]"
             >
-              <img
+              <EditorialImage
                 src="/images/essay-qalam.jpg"
                 alt="القلم والمحبرة والمخطوط العربي"
+                priority
                 className="w-full h-full object-cover object-center"
               />
               {/* Soft directional fade into #FAF6EF parchment */}
@@ -108,10 +110,10 @@ async function HomeContent() {
                 <div className="pt-1 flex flex-wrap items-center gap-3.5">
                   <Link
                     href="/archive"
-                    className="group min-h-[48px] px-7 rounded-full bg-[#76232C] text-[#FAF6EF] text-sm sm:text-base font-bold hover:bg-[#5C1820] ring-2 ring-[#B89554]/50 shadow-[0_12px_26px_rgba(118,35,44,0.28)] transition-all duration-200 hover:-translate-y-0.5 inline-flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#76232C]"
+                    className="group min-h-[48px] px-7 rounded-full bg-[#76232C] text-[#FAF6EF] text-sm sm:text-base font-bold hover:bg-[#5C1820] ring-2 ring-[#B89554]/50 shadow-[0_12px_26px_rgba(118,35,44,0.28)] transition-[transform,background-color] duration-150 hover:-translate-y-0.5 inline-flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#76232C]"
                   >
                     <span>استكشف المحتوى</span>
-                    <ArrowLeft className="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-1" />
+                    <ArrowLeft className="w-4 h-4 transition-transform duration-150 group-hover:-translate-x-1" />
                   </Link>
 
                   <Link
