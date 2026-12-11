@@ -12,7 +12,7 @@ export const BookCard = memo(function BookCard({
   index?: number;
 }) {
   return (
-    <article className="group rounded-2xl border border-[#D5BE94]/70 bg-[#FFFDF9] hover:border-[#B89554] overflow-hidden transition-[transform,border-color,box-shadow] duration-200 ease-out hover:-translate-y-1.5 hover:shadow-[0_18px_36px_rgba(40,36,33,0.1)] flex flex-col justify-between">
+    <article className="group rounded-2xl border border-[#D5BE94]/70 bg-[#FFFDF9] hover:border-[#B89554] overflow-hidden transition-[transform,border-color] duration-200 ease-out hover:-translate-y-1.5 hover:shadow-[0_18px_36px_rgba(40,36,33,0.1)] flex flex-col justify-between">
       {/* Upper Library Alcove + Realistic Shelf Plinth */}
       <div className="relative bg-gradient-to-b from-[#EFE2D1]/75 via-[#F6EBDC] to-[#E6D4BA]/65 pt-6 pb-4 px-6 border-b border-[#D5BE94]/60">
         <Link href={`/books/${book.slug}`} prefetch={true} className="block max-w-[190px] sm:max-w-[205px] mx-auto relative z-10">

@@ -93,7 +93,7 @@ function BookContentCard({
 
   return (
     <article
-      className={`group rounded-2xl border border-[#D5BE94]/85 bg-[#FFFDF9] hover:border-[#B89554] overflow-hidden shadow-[0_8px_24px_rgba(40,36,33,0.05)] hover:-translate-y-1 hover:shadow-[0_18px_36px_rgba(40,36,33,0.1)] transition-[transform,box-shadow,border-color] duration-200 flex ${
+      className={`group rounded-2xl border border-[#D5BE94]/85 bg-[#FFFDF9] hover:border-[#B89554] overflow-hidden shadow-[0_8px_24px_rgba(40,36,33,0.05)] hover:-translate-y-1 hover:shadow-[0_18px_36px_rgba(40,36,33,0.1)] transition-[transform,border-color] duration-200 flex ${
         isSingle ? "flex-col md:flex-row" : "flex-col justify-between"
       }`}
     >

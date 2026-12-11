@@ -127,7 +127,7 @@ export function SiteHeader() {
     slug === "books" ? "/books" : `/archive?category=${slug}`;
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-[#E3D8C9] bg-[#FAF6EF]/95 backdrop-blur-md">
+    <header className="sticky top-0 z-50 w-full border-b border-[#E3D8C9] bg-[#FAF6EF]/[0.98] md:bg-[#FAF6EF]/95 md:backdrop-blur-md">
       <div className="h-[3px] w-full bg-gradient-to-l from-[#76232C] via-[#B89554] to-[#244C3B]" />
       <div className="max-w-[1380px] 2xl:max-w-[1580px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12 relative">
         <nav
@@ -180,6 +180,7 @@ export function SiteHeader() {
                 <Link
                   key={item.href}
                   href={item.href}
+                  prefetch={true}
                   className={`relative py-2 transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#76232C] rounded group ${
                     active
                       ? "text-[#76232C] font-bold"

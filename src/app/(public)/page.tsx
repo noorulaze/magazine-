@@ -129,7 +129,7 @@ export default async function HomePage() {
             </div>
 
             {/* Compact Heritage Discipline Discovery Strip at Base of Hero */}
-            <div className="relative z-10 border-t border-[#D5BE94]/70 bg-[#EFE2D1]/70 backdrop-blur-xs px-4 sm:px-8 py-3">
+            <div className="relative z-10 border-t border-[#D5BE94]/70 bg-[#EFE2D1]/85 md:bg-[#EFE2D1]/70 md:backdrop-blur-xs px-4 sm:px-8 py-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <span className="text-xs font-bold text-[#76523B] shrink-0">
                   مسارات الأرشيف:

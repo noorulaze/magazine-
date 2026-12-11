@@ -32,7 +32,7 @@ export const ArticleCard = memo(function ArticleCard({
 }) {
   if (variant === "horizontal") {
     return (
-      <article className="group rounded-2xl border border-[#D5BE94]/70 bg-[#FFFDF9] hover:border-[#B89554] overflow-hidden grid grid-cols-1 sm:grid-cols-12 transition-[transform,border-color,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(40,36,33,0.08)]">
+      <article className="group rounded-2xl border border-[#D5BE94]/70 bg-[#FFFDF9] hover:border-[#B89554] overflow-hidden grid grid-cols-1 sm:grid-cols-12 transition-[transform,border-color] duration-200 ease-out hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(40,36,33,0.08)]">
         <Link
           href={`/articles/${item.slug}`}
           prefetch={true}
@@ -99,7 +99,7 @@ export const ArticleCard = memo(function ArticleCard({
 
   if (variant === "typographic") {
     return (
-      <article className="group rounded-2xl border border-[#D5BE94] bg-gradient-to-br from-[#EFE2D1]/70 via-[#FFFDF9] to-[#FAF6EF] hover:border-[#76232C]/50 p-4 sm:p-5 flex flex-col justify-between gap-3.5 transition-[transform,border-color,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:shadow-[0_14px_28px_rgba(40,36,33,0.08)] border-r-4 border-r-[#B96848]">
+      <article className="group rounded-2xl border border-[#D5BE94] bg-gradient-to-br from-[#EFE2D1]/70 via-[#FFFDF9] to-[#FAF6EF] hover:border-[#76232C]/50 p-4 sm:p-5 flex flex-col justify-between gap-3.5 transition-[transform,border-color] duration-200 ease-out hover:-translate-y-1 hover:shadow-[0_14px_28px_rgba(40,36,33,0.08)] border-r-4 border-r-[#B96848]">
         <div className="space-y-3">
           <div className="flex items-start justify-between gap-3">
             <div className="space-y-2 flex-1">
@@ -157,7 +157,7 @@ export const ArticleCard = memo(function ArticleCard({
 
   return (
     <article
-      className={`group rounded-2xl border bg-[#FFFDF9] hover:border-[#B89554] flex flex-col justify-between transition-[transform,border-color,box-shadow] duration-200 ease-out hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(40,36,33,0.08)] overflow-hidden ${
+      className={`group rounded-2xl border bg-[#FFFDF9] hover:border-[#B89554] flex flex-col justify-between transition-[transform,border-color] duration-200 ease-out hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(40,36,33,0.08)] overflow-hidden ${
         isTall
           ? "border-[#D5BE94]/80 border-t-4 border-t-[#244C3B] p-4 sm:p-5"
           : "border-[#E3D8C9] p-4"

@@ -17,10 +17,29 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
 
   useEffect(() => {
     if (total <= 1 || paused) return;
-    const timer = setInterval(() => {
-      setActiveIdx((prev) => (prev + 1) % total);
-    }, 6500);
-    return () => clearInterval(timer);
+    let timer: ReturnType<typeof setInterval> | null = null;
+    const startTimer = () => {
+      if (timer || document.hidden) return;
+      timer = setInterval(() => {
+        setActiveIdx((prev) => (prev + 1) % total);
+      }, 6500);
+    };
+    const stopTimer = () => {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    };
+    const onVisibility = () => {
+      if (document.hidden) stopTimer();
+      else startTimer();
+    };
+    startTimer();
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      stopTimer();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, [total, paused]);
 
   if (total === 0) return null;
@@ -164,7 +183,7 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
         {companions.map(({ item, i }, idx) => (
           <div
             key={item.id}
-            className={`group flex-1 rounded-2xl border p-4 flex gap-4 items-center transition-[transform,border-color,box-shadow] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md ${
+            className={`group flex-1 rounded-2xl border p-4 flex gap-4 items-center transition-[transform,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md ${
               idx === 0
                 ? "border-[#D5BE94]/80 bg-gradient-to-bl from-[#EFE2D1]/65 to-[#FFFDF9] hover:border-[#76232C]/50"
                 : "border-[#E3D8C9] bg-[#FFFDF9] hover:border-[#244C3B]/50"
@@ -172,6 +191,7 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
           >
             <Link
               href={`/articles/${item.slug}`}
+              prefetch={true}
               className="w-20 h-20 sm:w-28 sm:h-28 rounded-xl overflow-hidden border border-[#D5BE94]/70 shrink-0 bg-[#FAF6EF]"
             >
               <EditorialImage
