@@ -94,7 +94,7 @@ export function SubscribeForm() {
                 if (status) setStatus(null);
               }}
               placeholder="name@example.com"
-              className="w-full bg-transparent px-3.5 py-3.5 text-sm sm:text-base text-left text-[#282421] placeholder:text-[#77716A]/65 focus:outline-none"
+              className="w-full bg-transparent px-3.5 py-3.5 text-base text-left text-[#282421] placeholder:text-[#77716A]/65 focus:outline-none"
             />
           </div>
         </div>

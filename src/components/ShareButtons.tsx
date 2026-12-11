@@ -52,7 +52,7 @@ export function ShareButtons({ title }: { title: string }) {
       <button
         type="button"
         onClick={handleNativeShare}
-        className="w-full min-h-[40px] inline-flex items-center justify-center gap-2 px-4 rounded-lg border border-[#E3D8C9] bg-[#FAF6EF] text-xs font-bold text-[#282421] hover:border-[#76232C] hover:text-[#76232C] transition-colors"
+        className="w-full min-h-[44px] lg:min-h-[40px] inline-flex items-center justify-center gap-2 px-4 rounded-lg border border-[#E3D8C9] bg-[#FAF6EF] text-xs font-bold text-[#282421] hover:border-[#76232C] hover:text-[#76232C] transition-colors"
       >
         <Share2 className="w-3.5 h-3.5" />
         <span>مشاركة المادة</span>
@@ -62,7 +62,7 @@ export function ShareButtons({ title }: { title: string }) {
         <button
           type="button"
           onClick={handleCopy}
-          className="min-h-[36px] px-2 rounded-md border border-[#E3D8C9] bg-[#FAF6EF] text-[11px] font-medium text-[#77716A] hover:border-[#76232C] hover:text-[#76232C] flex items-center justify-center gap-1 transition-colors"
+          className="min-h-[44px] lg:min-h-[36px] px-2 rounded-md border border-[#E3D8C9] bg-[#FAF6EF] text-[11px] font-medium text-[#77716A] hover:border-[#76232C] hover:text-[#76232C] flex items-center justify-center gap-1 transition-colors"
         >
           {copied ? <Check className="w-3 h-3 text-emerald-700" /> : <Copy className="w-3 h-3" />}
           <span>{copied ? "نُسخ" : "الرابط"}</span>
@@ -71,7 +71,7 @@ export function ShareButtons({ title }: { title: string }) {
         <button
           type="button"
           onClick={shareToWhatsApp}
-          className="min-h-[36px] px-2 rounded-md border border-[#E3D8C9] bg-[#FAF6EF] text-[11px] font-medium text-[#77716A] hover:border-[#76232C] hover:text-[#76232C] transition-colors"
+          className="min-h-[44px] lg:min-h-[36px] px-2 rounded-md border border-[#E3D8C9] bg-[#FAF6EF] text-[11px] font-medium text-[#77716A] hover:border-[#76232C] hover:text-[#76232C] transition-colors"
         >
           واتساب
         </button>
@@ -79,7 +79,7 @@ export function ShareButtons({ title }: { title: string }) {
         <button
           type="button"
           onClick={shareToX}
-          className="min-h-[36px] px-2 rounded-md border border-[#E3D8C9] bg-[#FAF6EF] text-[11px] font-medium text-[#77716A] hover:border-[#76232C] hover:text-[#76232C] transition-colors"
+          className="min-h-[44px] lg:min-h-[36px] px-2 rounded-md border border-[#E3D8C9] bg-[#FAF6EF] text-[11px] font-medium text-[#77716A] hover:border-[#76232C] hover:text-[#76232C] transition-colors"
         >
           إكس
         </button>

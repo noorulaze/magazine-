@@ -114,7 +114,7 @@ export function ArchiveExplorer({
       {/* Search + Category Pills inspired by the Design Board */}
       <section className="space-y-4">
         <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
-          <div className="flex-1 flex items-center gap-2.5 rounded-full border border-[#D5BE94] bg-[#FFFDF9] px-4 py-2.5 shadow-sm focus-within:border-[#76232C] focus-within:ring-2 focus-within:ring-[#76232C]/15">
+          <div className="flex-1 flex items-center gap-2.5 rounded-full border border-[#D5BE94] bg-[#FFFDF9] px-4 py-1 md:py-2.5 shadow-sm focus-within:border-[#76232C] focus-within:ring-2 focus-within:ring-[#76232C]/15">
             <Search className="w-4 h-4 text-[#76232C] shrink-0" />
             <input
               type="search"
@@ -124,7 +124,7 @@ export function ArchiveExplorer({
                 setPage(1);
               }}
               placeholder="ابحث في المنشورات، البحوث، أو الكلمات المفتاحية..."
-              className="w-full bg-transparent text-sm text-[#282421] placeholder:text-[#77716A] focus:outline-none"
+              className="w-full min-h-[42px] md:min-h-0 bg-transparent text-base md:text-sm text-[#282421] placeholder:text-[#77716A] focus:outline-none"
             />
             {search && (
               <button
@@ -133,7 +133,7 @@ export function ArchiveExplorer({
                   setSearch("");
                   setPage(1);
                 }}
-                className="text-xs font-bold text-[#77716A] hover:text-[#76232C]"
+                className="min-h-[44px] min-w-[44px] min-[1024px]:min-h-0 min-[1024px]:min-w-0 inline-flex items-center justify-center text-xs font-bold text-[#77716A] hover:text-[#76232C]"
               >
                 مسح
               </button>
@@ -152,7 +152,7 @@ export function ArchiveExplorer({
                 setSort("newest");
                 setPage(1);
               }}
-              className={`min-h-[38px] px-3.5 rounded-full border font-medium transition-colors ${
+              className={`min-h-[44px] min-[1024px]:min-h-[38px] px-3.5 rounded-full border font-medium transition-colors ${
                 sort === "newest"
                   ? "bg-[#244C3B] border-[#244C3B] text-[#FAF6EF]"
                   : "bg-[#FFFDF9] border-[#E3D8C9] text-[#282421] hover:border-[#244C3B]"
@@ -167,7 +167,7 @@ export function ArchiveExplorer({
                 setSort("oldest");
                 setPage(1);
               }}
-              className={`min-h-[38px] px-3.5 rounded-full border font-medium transition-colors ${
+              className={`min-h-[44px] min-[1024px]:min-h-[38px] px-3.5 rounded-full border font-medium transition-colors ${
                 sort === "oldest"
                   ? "bg-[#244C3B] border-[#244C3B] text-[#FAF6EF]"
                   : "bg-[#FFFDF9] border-[#E3D8C9] text-[#282421] hover:border-[#244C3B]"
@@ -183,7 +183,7 @@ export function ArchiveExplorer({
                   setFeaturedOnly((v) => !v);
                   setPage(1);
                 }}
-                className={`min-h-[38px] px-3.5 rounded-full border font-medium transition-colors ${
+                className={`min-h-[44px] min-[1024px]:min-h-[38px] px-3.5 rounded-full border font-medium transition-colors ${
                   featuredOnly
                     ? "bg-[#B89554] border-[#B89554] text-[#FAF6EF]"
                     : "bg-[#FFFDF9] border-[#E3D8C9] text-[#282421] hover:border-[#B89554]"
@@ -200,7 +200,7 @@ export function ArchiveExplorer({
           <button
             type="button"
             onClick={() => selectCategory("all")}
-            className={`min-h-[40px] px-4 rounded-full text-xs sm:text-sm font-bold border transition-colors duration-150 ${
+            className={`min-h-[44px] min-[1024px]:min-h-[40px] px-4 rounded-full text-xs sm:text-sm font-bold border transition-colors duration-150 ${
               category === "all"
                 ? "bg-[#76232C] border-[#76232C] text-[#FAF6EF] shadow-sm"
                 : "bg-[#FFFDF9] border-[#E3D8C9] text-[#282421] hover:border-[#244C3B] hover:text-[#244C3B]"
@@ -216,7 +216,7 @@ export function ArchiveExplorer({
                 key={cat.slug}
                 type="button"
                 onClick={() => selectCategory(cat.slug)}
-                className={`min-h-[40px] px-4 rounded-full text-xs sm:text-sm font-bold border transition-colors duration-150 ${
+                className={`min-h-[44px] min-[1024px]:min-h-[40px] px-4 rounded-full text-xs sm:text-sm font-bold border transition-colors duration-150 ${
                   active
                     ? "bg-[#76232C] border-[#76232C] text-[#FAF6EF] shadow-sm"
                     : "bg-[#FFFDF9] border-[#E3D8C9] text-[#282421] hover:border-[#244C3B] hover:text-[#244C3B]"
@@ -320,7 +320,7 @@ export function ArchiveExplorer({
                 type="button"
                 disabled={safePage <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="min-h-[40px] inline-flex items-center gap-1 px-3.5 rounded-full border border-[#E3D8C9] bg-[#FFFDF9] text-xs font-bold hover:border-[#76232C] disabled:opacity-40"
+                className="min-h-[44px] min-[1024px]:min-h-[40px] inline-flex items-center gap-1 px-3.5 rounded-full border border-[#E3D8C9] bg-[#FFFDF9] text-xs font-bold hover:border-[#76232C] disabled:opacity-40"
               >
                 <ArrowRight className="w-3.5 h-3.5" />
                 <span>السابق</span>
@@ -331,7 +331,7 @@ export function ArchiveExplorer({
                   key={p}
                   type="button"
                   onClick={() => setPage(p)}
-                  className={`w-10 h-10 rounded-full border flex items-center justify-center text-xs font-bold transition-colors ${
+                  className={`w-11 h-11 min-[1024px]:w-10 min-[1024px]:h-10 rounded-full border flex items-center justify-center text-xs font-bold transition-colors ${
                     p === safePage
                       ? "bg-[#76232C] border-[#76232C] text-[#FAF6EF] shadow-sm"
                       : "bg-[#FFFDF9] border-[#E3D8C9] text-[#282421] hover:border-[#76232C]"
@@ -345,7 +345,7 @@ export function ArchiveExplorer({
                 type="button"
                 disabled={safePage >= totalPages}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                className="min-h-[40px] inline-flex items-center gap-1 px-3.5 rounded-full border border-[#E3D8C9] bg-[#FFFDF9] text-xs font-bold hover:border-[#76232C] disabled:opacity-40"
+                className="min-h-[44px] min-[1024px]:min-h-[40px] inline-flex items-center gap-1 px-3.5 rounded-full border border-[#E3D8C9] bg-[#FFFDF9] text-xs font-bold hover:border-[#76232C] disabled:opacity-40"
               >
                 <span>التالي</span>
                 <ArrowLeft className="w-3.5 h-3.5" />

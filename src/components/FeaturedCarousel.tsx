@@ -44,7 +44,7 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
           className="grid grid-cols-1 md:grid-cols-12 flex-1 animate-soft-fade"
         >
           {/* Generous Blended Artwork Column */}
-          <div className="md:col-span-6 xl:col-span-7 relative min-h-[230px] sm:min-h-[280px] lg:min-h-[340px] bg-[#EFE2D1]">
+          <div className="md:col-span-6 xl:col-span-7 relative min-h-[220px] sm:min-h-[260px] lg:min-h-[340px] carousel-art-box bg-[#EFE2D1]">
             <Link
               href={`/articles/${active.slug}`}
               className="group block w-full h-full overflow-hidden"
@@ -101,7 +101,7 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
               </span>
               <Link
                 href={`/articles/${active.slug}`}
-                className="group min-h-[40px] inline-flex items-center gap-1.5 px-4 rounded-full bg-[#76232C] text-[#FAF6EF] text-xs font-bold hover:bg-[#5C1820] transition-colors duration-150 shadow-xs"
+                className="group min-h-[44px] min-[1024px]:min-h-[40px] inline-flex items-center gap-1.5 px-4 rounded-full bg-[#76232C] text-[#FAF6EF] text-xs font-bold hover:bg-[#5C1820] transition-colors duration-150 shadow-xs"
               >
                 <span>قراءة المادة</span>
                 <ArrowLeft className="w-3.5 h-3.5 transition-transform duration-150 group-hover:-translate-x-0.5" />
@@ -113,21 +113,25 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
         {/* Sleek Carousel Controls */}
         {total > 1 && (
           <div className="flex items-center justify-between gap-4 px-5 sm:px-6 py-3 bg-[#EFE2D1]/35 border-t border-[#E3D8C9]">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1 min-[1024px]:gap-2">
               {safeItems.map((it, i) => (
                 <button
                   key={it.id}
                   type="button"
                   aria-label={`عرض المادة المختارة ${toArabicDigits(i + 1)}`}
                   onClick={() => setActiveIdx(i)}
-                  className={`h-2 rounded-full transition-[width,background-color] duration-150 ease-out ${
-                    i === activeIdx
-                      ? "w-8 bg-[#76232C]"
-                      : "w-2 bg-[#D5BE94] hover:bg-[#B89554]"
-                  }`}
-                />
+                  className="min-w-[24px] min-h-[44px] min-[1024px]:min-w-0 min-[1024px]:min-h-0 inline-flex items-center justify-center"
+                >
+                  <span
+                    className={`block h-2 rounded-full transition-[width,background-color] duration-150 ease-out ${
+                      i === activeIdx
+                        ? "w-8 bg-[#76232C]"
+                        : "w-2 bg-[#D5BE94] hover:bg-[#B89554]"
+                    }`}
+                  />
+                </button>
               ))}
-              <span className="text-[11px] font-bold text-[#77716A] mr-2">
+              <span className="text-[11px] font-bold text-[#77716A] mr-1 sm:mr-2 whitespace-nowrap shrink-0">
                 {toArabicDigits(activeIdx + 1)} / {toArabicDigits(total)}
               </span>
             </div>
@@ -137,7 +141,7 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
                 type="button"
                 aria-label="المادة السابقة"
                 onClick={() => setActiveIdx((p) => (p - 1 + total) % total)}
-                className="w-8 h-8 rounded-full border border-[#D5BE94] bg-[#FFFDF9] text-[#282421] flex items-center justify-center hover:border-[#76232C] hover:text-[#76232C] active:scale-95 transition-[transform,border-color,color] duration-150"
+                className="w-11 h-11 min-[1024px]:w-8 min-[1024px]:h-8 rounded-full border border-[#D5BE94] bg-[#FFFDF9] text-[#282421] flex items-center justify-center hover:border-[#76232C] hover:text-[#76232C] active:scale-95 transition-[transform,border-color,color] duration-150"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -145,7 +149,7 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
                 type="button"
                 aria-label="المادة التالية"
                 onClick={() => setActiveIdx((p) => (p + 1) % total)}
-                className="w-8 h-8 rounded-full border border-[#D5BE94] bg-[#FFFDF9] text-[#282421] flex items-center justify-center hover:border-[#76232C] hover:text-[#76232C] active:scale-95 transition-[transform,border-color,color] duration-150"
+                className="w-11 h-11 min-[1024px]:w-8 min-[1024px]:h-8 rounded-full border border-[#D5BE94] bg-[#FFFDF9] text-[#282421] flex items-center justify-center hover:border-[#76232C] hover:text-[#76232C] active:scale-95 transition-[transform,border-color,color] duration-150"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -167,7 +171,7 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
           >
             <Link
               href={`/articles/${item.slug}`}
-              className="w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden border border-[#D5BE94]/70 shrink-0 bg-[#FAF6EF]"
+              className="w-20 h-20 sm:w-28 sm:h-28 rounded-xl overflow-hidden border border-[#D5BE94]/70 shrink-0 bg-[#FAF6EF]"
             >
               <EditorialImage
                 src={item.coverImage}
@@ -183,7 +187,7 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
                 <button
                   type="button"
                   onClick={() => setActiveIdx(i)}
-                  className="text-[11px] font-bold text-[#B89554] hover:text-[#76232C] transition-colors duration-150"
+                  className="min-h-[36px] min-[1024px]:min-h-0 px-1 text-[11px] font-bold text-[#B89554] hover:text-[#76232C] transition-colors duration-150"
                 >
                   معاينة هنا
                 </button>

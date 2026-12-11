@@ -17,26 +17,57 @@ export function ScrollReveal({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+
+    const revealNow = () => setVisible(true);
+
     if (
       typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      (window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+        window.innerWidth < 768)
     ) {
-      const raf = requestAnimationFrame(() => setVisible(true));
+      const raf = requestAnimationFrame(revealNow);
       return () => cancelAnimationFrame(raf);
     }
+
+    const checkPosition = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top <= window.innerHeight * 1.15) {
+        revealNow();
+        return true;
+      }
+      return false;
+    };
+
+    if (checkPosition()) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) {
-          setVisible(true);
+          revealNow();
           observer.disconnect();
         }
       },
-      { threshold: 0.02, rootMargin: "60px 0px" }
+      { threshold: 0.01, rootMargin: "240px 0px" }
     );
 
     observer.observe(el);
-    return () => observer.disconnect();
+
+    const onScrollOrHash = () => {
+      if (checkPosition()) {
+        observer.disconnect();
+      }
+    };
+    window.addEventListener("scroll", onScrollOrHash, { passive: true });
+    window.addEventListener("hashchange", revealNow);
+
+    const safetyTimer = setTimeout(revealNow, 900);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", onScrollOrHash);
+      window.removeEventListener("hashchange", revealNow);
+      clearTimeout(safetyTimer);
+    };
   }, []);
 
   const safeDelay = Math.min(delayMs, 30);

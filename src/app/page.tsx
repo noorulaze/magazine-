@@ -59,7 +59,7 @@ async function HomeContent() {
             {/* Background Artwork anchored to Left (end side in RTL) */}
             <div
               aria-hidden="true"
-              className="lg:absolute lg:inset-y-0 lg:left-0 lg:w-[60%] relative h-52 sm:h-64 lg:h-auto overflow-hidden bg-[#EFE2D1]"
+              className="lg:absolute lg:inset-y-0 lg:left-0 lg:w-[60%] relative h-48 sm:h-64 lg:h-auto overflow-hidden bg-[#EFE2D1]"
             >
               <EditorialImage
                 src="/images/essay-qalam.jpg"
@@ -80,7 +80,7 @@ async function HomeContent() {
             <BotanicalCorner className="hidden sm:block w-24 h-24 absolute -top-2 -right-2 opacity-80 animate-float-gentle" />
 
             {/* Editorial Copy Overlay Grid */}
-            <div className="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 items-center px-5 py-6 sm:px-9 sm:py-10 lg:px-12 xl:px-14">
+            <div className="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 items-center px-4 py-5 sm:px-9 sm:py-10 lg:px-12 xl:px-14">
               <div className="lg:col-span-7 xl:col-span-6 space-y-4 sm:space-y-5">
                 {/* Refined Compact Identity Lockup (not oversized) */}
                 <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-[#D5BE94] bg-[#FFFDF9]/95 shadow-xs">
@@ -153,7 +153,7 @@ async function HomeContent() {
                     <Link
                       key={cat.slug}
                       href={cat.slug === "books" ? "/books" : `/archive?category=${cat.slug}`}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#D5BE94]/80 bg-[#FFFDF9]/90 hover:border-[#76232C] hover:bg-[#76232C] hover:text-[#FAF6EF] text-xs font-bold text-[#282421] transition-colors"
+                      className="inline-flex items-center gap-1.5 min-h-[44px] min-[1024px]:min-h-0 px-3 py-1.5 min-[1024px]:py-1 rounded-full border border-[#D5BE94]/80 bg-[#FFFDF9]/90 hover:border-[#76232C] hover:bg-[#76232C] hover:text-[#FAF6EF] text-xs font-bold text-[#282421] transition-colors"
                     >
                       <span
                         aria-hidden="true"
@@ -179,7 +179,7 @@ async function HomeContent() {
               </div>
               <Link
                 href="/archive?featured=1"
-                className="shrink-0 inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#76232C] hover:underline"
+                className="shrink-0 inline-flex items-center gap-1.5 min-h-[44px] min-[1024px]:min-h-0 px-1 min-[1024px]:px-0 text-xs sm:text-sm font-bold text-[#76232C] hover:underline"
               >
                 <span>عرض الكل</span>
                 <ArrowLeft className="w-3.5 h-3.5" />
@@ -206,7 +206,7 @@ async function HomeContent() {
               </div>
               <Link
                 href="/archive"
-                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-[#D5BE94] bg-[#EFE2D1]/50 text-xs sm:text-sm font-bold text-[#76232C] hover:bg-[#76232C] hover:text-[#FAF6EF] hover:border-[#76232C] transition-colors"
+                className="inline-flex items-center gap-1.5 min-h-[44px] min-[1024px]:min-h-0 px-4 py-1.5 rounded-full border border-[#D5BE94] bg-[#EFE2D1]/50 text-xs sm:text-sm font-bold text-[#76232C] hover:bg-[#76232C] hover:text-[#FAF6EF] hover:border-[#76232C] transition-colors"
               >
                 <span>الأرشيف الكامل</span>
                 <ArrowLeft className="w-4 h-4" />

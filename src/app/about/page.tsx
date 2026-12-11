@@ -25,8 +25,8 @@ async function AboutContent() {
         {/* Split Arch & Manuscripts Header */}
         <section className="relative overflow-hidden rounded-2xl border border-[#D5BE94] bg-gradient-to-bl from-[#FAF6EF] via-[#EFE2D1]/60 to-[#FAF6EF] editorial-lattice">
           <BotanicalCorner className="hidden sm:block w-24 h-24 absolute -top-2 -right-2 opacity-70" />
-          <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
-            <div className="lg:col-span-7 p-6 sm:p-10 space-y-3.5">
+          <div className="grid grid-cols-1 md:grid-cols-12 items-center">
+            <div className="md:col-span-7 p-6 sm:p-10 space-y-3.5">
               <span className="text-xs font-bold text-[#244C3B]">
                 التعريف بالمنصة
               </span>
@@ -40,7 +40,7 @@ async function AboutContent() {
                 {profile.shortBio}
               </p>
             </div>
-            <div className="lg:col-span-5 relative h-56 lg:h-full min-h-[260px] bg-[#EFE2D1]">
+            <div className="md:col-span-5 relative h-56 md:h-full min-h-[240px] md:min-h-[260px] bg-[#EFE2D1]">
               <EditorialImage
                 src="/images/cover-heritage.jpg"
                 alt="رواق المخطوطات والمعرفة"
@@ -49,7 +49,7 @@ async function AboutContent() {
               />
               <span
                 aria-hidden="true"
-                className="hidden lg:block absolute inset-0 bg-gradient-to-l from-[#FAF6EF] via-[#FAF6EF]/35 to-transparent pointer-events-none"
+                className="hidden md:block absolute inset-0 bg-gradient-to-l from-[#FAF6EF] via-[#FAF6EF]/35 to-transparent pointer-events-none"
               />
             </div>
           </div>

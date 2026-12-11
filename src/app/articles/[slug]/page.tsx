@@ -170,7 +170,7 @@ async function ArticleContent({ slug }: { slug: string }) {
                       <Link
                         key={tag}
                         href={`/archive?q=${encodeURIComponent(tag)}`}
-                        className="px-2.5 py-1 rounded-full border border-[#E3D8C9] bg-[#EFE2D1]/45 text-[11px] text-[#282421] hover:border-[#76232C] hover:text-[#76232C] transition-colors"
+                        className="min-h-[40px] min-[1024px]:min-h-0 inline-flex items-center px-3 min-[1024px]:px-2.5 py-1.5 min-[1024px]:py-1 rounded-full border border-[#E3D8C9] bg-[#EFE2D1]/45 text-[11px] text-[#282421] hover:border-[#76232C] hover:text-[#76232C] transition-colors"
                       >
                         {tag}
                       </Link>
@@ -203,7 +203,7 @@ async function ArticleContent({ slug }: { slug: string }) {
 
               <Link
                 href="/archive"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#76232C] hover:underline"
+                className="inline-flex items-center gap-1.5 min-h-[44px] min-[1024px]:min-h-0 text-xs font-bold text-[#76232C] hover:underline"
               >
                 <ArrowRight className="w-3.5 h-3.5" />
                 <span>العودة إلى الأرشيف</span>
@@ -265,13 +265,13 @@ async function ArticleContent({ slug }: { slug: string }) {
                 </h2>
                 <Link
                   href="/archive"
-                  className="text-xs font-bold text-[#76232C] hover:underline inline-flex items-center gap-1"
+                  className="min-h-[44px] min-[1024px]:min-h-0 text-xs font-bold text-[#76232C] hover:underline inline-flex items-center gap-1"
                 >
                   <span>تصفح الأرشيف</span>
                   <ArrowLeft className="w-3.5 h-3.5" />
                 </Link>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
                 {related.map((item) => (
                   <ArticleCard key={item.id} item={item} compact />
                 ))}

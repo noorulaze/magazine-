@@ -151,7 +151,7 @@ function BookContentCard({
         >
           <Link
             href={`/articles/${item.slug}`}
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#76232C] transition-colors duration-150"
+            className="inline-flex items-center gap-1.5 min-h-[44px] min-[1024px]:min-h-0 px-2 min-[1024px]:px-0 text-xs sm:text-sm font-bold text-[#76232C] transition-colors duration-150"
           >
             <span>{getReadActionLabel(item.category)}</span>
             <ArrowLeft className="w-3.5 h-3.5 transition-transform duration-150 group-hover:-translate-x-1" />
@@ -372,11 +372,19 @@ async function BookContent({ slug }: { slug: string }) {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {topicalRelated.map((item, idx) => (
-                  <ArticleCard
+                  <div
                     key={item.id}
-                    item={item}
-                    variant={idx === 0 ? "featured-tall" : "default"}
-                  />
+                    className={
+                      idx === 0 ? "sm:col-span-2 lg:col-span-1 flex" : "flex"
+                    }
+                  >
+                    <div className="w-full">
+                      <ArticleCard
+                        item={item}
+                        variant={idx === 0 ? "featured-tall" : "default"}
+                      />
+                    </div>
+                  </div>
                 ))}
               </div>
             </section>
@@ -387,14 +395,14 @@ async function BookContent({ slug }: { slug: string }) {
         <div className="pt-2 flex items-center justify-between border-t border-[#E3D8C9] text-xs font-bold">
           <Link
             href="/books"
-            className="inline-flex items-center gap-1.5 text-[#76232C] hover:underline py-2"
+            className="inline-flex items-center gap-1.5 min-h-[44px] min-[1024px]:min-h-0 text-[#76232C] hover:underline py-2"
           >
             <ArrowRight className="w-3.5 h-3.5" />
             <span>العودة إلى المكتبة</span>
           </Link>
           <Link
             href="/archive"
-            className="inline-flex items-center gap-1.5 text-[#244C3B] hover:underline py-2"
+            className="inline-flex items-center gap-1.5 min-h-[44px] min-[1024px]:min-h-0 text-[#244C3B] hover:underline py-2"
           >
             <span>تصفح جميع المنشورات</span>
             <ArrowLeft className="w-3.5 h-3.5" />

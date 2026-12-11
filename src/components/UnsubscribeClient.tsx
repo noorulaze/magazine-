@@ -166,7 +166,7 @@ export function UnsubscribeClient() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="name@example.com"
-            className="w-full rounded-xl border border-[#D5BE94] bg-[#FAF6EF] px-4 py-3 text-sm text-left focus:outline-none focus:border-[#76232C]"
+            className="w-full rounded-xl border border-[#D5BE94] bg-[#FAF6EF] px-4 py-3 text-base md:text-sm text-left focus:outline-none focus:border-[#76232C]"
           />
           <button
             type="submit"

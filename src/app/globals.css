@@ -199,6 +199,29 @@ body {
   line-height: 2.05;
   color: var(--text-primary);
   text-align: right;
+  overflow-wrap: break-word;
+}
+
+@media (max-width: 767px) {
+  .animate-float-gentle {
+    animation: none;
+  }
+}
+
+@media (hover: none) {
+  .group:hover .book-volume,
+  .book-volume:hover {
+    transform: none;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .books-tablet-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .carousel-art-box {
+    min-height: 260px;
+  }
 }
 
 @media (min-width: 768px) {

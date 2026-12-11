@@ -31,34 +31,34 @@ export function BooksExplorer({ books }: { books: Book[] }) {
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        <div className="flex-1 flex items-center gap-2.5 rounded-full border border-[#D5BE94] bg-[#FFFDF9] px-4 py-2.5 shadow-sm focus-within:border-[#76232C]">
+        <div className="flex-1 flex items-center gap-2.5 rounded-full border border-[#D5BE94] bg-[#FFFDF9] px-4 py-1 md:py-2.5 shadow-sm focus-within:border-[#76232C]">
           <Search className="w-4 h-4 text-[#76232C] shrink-0" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="ابحث في الكتب أو الموضوعات..."
-            className="w-full bg-transparent text-sm text-[#282421] placeholder:text-[#77716A] focus:outline-none"
+            className="w-full min-h-[42px] md:min-h-0 bg-transparent text-base md:text-sm text-[#282421] placeholder:text-[#77716A] focus:outline-none"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery("")}
-              className="text-xs font-bold text-[#77716A] hover:text-[#76232C]"
+              className="min-h-[44px] min-w-[44px] min-[1024px]:min-h-0 min-[1024px]:min-w-0 inline-flex items-center justify-center text-xs font-bold text-[#77716A] hover:text-[#76232C]"
             >
               مسح
             </button>
           )}
         </div>
 
-        <div className="flex items-center gap-2 text-xs">
+        <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className="text-[#77716A]">
             عدد المؤلفات: {toArabicDigits(filtered.length)}
           </span>
           <button
             type="button"
             onClick={() => setSort("newest")}
-            className={`min-h-[38px] px-3.5 rounded-full border font-bold transition-colors duration-150 ${
+            className={`min-h-[44px] min-[1024px]:min-h-[38px] px-3.5 rounded-full border font-bold transition-colors duration-150 ${
               sort === "newest"
                 ? "bg-[#244C3B] border-[#244C3B] text-[#FAF6EF]"
                 : "bg-[#FFFDF9] border-[#E3D8C9]"
@@ -69,7 +69,7 @@ export function BooksExplorer({ books }: { books: Book[] }) {
           <button
             type="button"
             onClick={() => setSort("oldest")}
-            className={`min-h-[38px] px-3.5 rounded-full border font-bold transition-colors duration-150 ${
+            className={`min-h-[44px] min-[1024px]:min-h-[38px] px-3.5 rounded-full border font-bold transition-colors duration-150 ${
               sort === "oldest"
                 ? "bg-[#244C3B] border-[#244C3B] text-[#FAF6EF]"
                 : "bg-[#FFFDF9] border-[#E3D8C9]"
@@ -94,7 +94,7 @@ export function BooksExplorer({ books }: { books: Book[] }) {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 xl:gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 books-tablet-grid gap-6 xl:gap-8">
           {filtered.map((book, idx) => (
             <BookCard key={book.id} book={book} index={idx} />
           ))}

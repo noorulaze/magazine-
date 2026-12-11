@@ -50,9 +50,27 @@ export function SiteHeader() {
         setSearchOpen(false);
       }
     }
+    function onResize() {
+      if (window.innerWidth >= 768) {
+        setMenuOpen(false);
+      }
+    }
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener("resize", onResize, { passive: true });
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("resize", onResize);
+    };
   }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [menuOpen]);
 
   useEffect(() => {
     if (searchOpen) {
@@ -137,7 +155,7 @@ export function SiteHeader() {
                 setMenuOpen(false);
                 setSearchOpen(false);
               }}
-              className="group flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#76232C] rounded"
+              className="group min-h-[44px] md:min-h-0 flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#76232C] rounded"
             >
               <span
                 aria-hidden="true"
@@ -190,7 +208,7 @@ export function SiteHeader() {
             }}
             aria-label="بحث في الأرشيف والمكتبة"
             aria-expanded={searchOpen}
-            className={`min-h-[40px] px-3.5 md:px-4 rounded-full border flex items-center gap-2.5 text-xs sm:text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#76232C] ${
+            className={`min-h-[44px] md:min-h-[40px] px-3.5 md:px-4 rounded-full border flex items-center gap-2.5 text-xs sm:text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#76232C] ${
               searchOpen
                 ? "bg-[#76232C] border-[#76232C] text-[#FAF6EF] shadow-sm"
                 : "border-[#D5BE94] bg-[#EFE2D1]/70 text-[#282421] hover:border-[#76232C] hover:bg-[#FFFDF9]"
@@ -208,57 +226,64 @@ export function SiteHeader() {
           </button>
         </nav>
 
-        {/* Animated Mobile Navigation Drawer */}
+        {/* Mobile Backdrop & Animated Navigation Drawer */}
         {menuOpen && (
-          <div className="md:hidden border-t border-[#E3D8C9] py-4 space-y-4 animate-dropdown">
-            <div className="grid grid-cols-2 gap-2">
-              {navLinks.map((l) => {
-                const active =
-                  l.href === "/"
-                    ? pathname === "/"
-                    : pathname.startsWith(l.href);
-                return (
-                  <Link
-                    key={l.href}
-                    href={l.href}
-                    onClick={() => setMenuOpen(false)}
-                    className={`min-h-[44px] px-4 rounded-lg border flex items-center justify-between text-sm font-bold transition-colors duration-150 ${
-                      active
-                        ? "bg-[#76232C] border-[#76232C] text-[#FAF6EF]"
-                        : "bg-[#EFE2D1]/60 border-[#E3D8C9] text-[#282421] hover:border-[#76232C]"
-                    }`}
-                  >
-                    <span>{l.label}</span>
-                    <ArrowLeft className="w-3.5 h-3.5" />
-                  </Link>
-                );
-              })}
-            </div>
+          <>
+            <div
+              aria-hidden="true"
+              onClick={() => setMenuOpen(false)}
+              className="md:hidden fixed inset-0 top-[67px] bg-[#282421]/30 z-40"
+            />
+            <div className="md:hidden relative z-50 border-t border-[#E3D8C9] bg-[#FAF6EF] py-4 space-y-4 max-h-[calc(100dvh-68px)] overflow-y-auto overscroll-contain animate-dropdown">
+              <div className="grid grid-cols-2 gap-2">
+                {navLinks.map((l) => {
+                  const active =
+                    l.href === "/"
+                      ? pathname === "/"
+                      : pathname.startsWith(l.href);
+                  return (
+                    <Link
+                      key={l.href}
+                      href={l.href}
+                      onClick={() => setMenuOpen(false)}
+                      className={`min-h-[44px] px-4 rounded-lg border flex items-center justify-between text-sm font-bold transition-colors duration-150 ${
+                        active
+                          ? "bg-[#76232C] border-[#76232C] text-[#FAF6EF]"
+                          : "bg-[#EFE2D1]/60 border-[#E3D8C9] text-[#282421] hover:border-[#76232C]"
+                      }`}
+                    >
+                      <span>{l.label}</span>
+                      <ArrowLeft className="w-3.5 h-3.5" />
+                    </Link>
+                  );
+                })}
+              </div>
 
-            <div className="pt-3 border-t border-[#E3D8C9]">
-              <p className="text-xs text-[#77716A] mb-2 font-medium">
-                أقسام الأرشيف:
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {CATEGORIES.map((cat) => (
-                  <Link
-                    key={cat.slug}
-                    href={getCategoryTargetHref(cat.slug)}
-                    onClick={() => setMenuOpen(false)}
-                    className="px-3 py-1.5 rounded-full border border-[#E3D8C9] bg-[#FFFDF9] text-xs font-medium text-[#244C3B] hover:border-[#244C3B] transition-colors duration-150"
-                  >
-                    {cat.label}
-                  </Link>
-                ))}
+              <div className="pt-3 border-t border-[#E3D8C9]">
+                <p className="text-xs text-[#77716A] mb-2 font-medium">
+                  أقسام الأرشيف:
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {CATEGORIES.map((cat) => (
+                    <Link
+                      key={cat.slug}
+                      href={getCategoryTargetHref(cat.slug)}
+                      onClick={() => setMenuOpen(false)}
+                      className="min-h-[44px] inline-flex items-center px-3.5 py-2 rounded-full border border-[#E3D8C9] bg-[#FFFDF9] text-xs font-medium text-[#244C3B] hover:border-[#244C3B] transition-colors duration-150"
+                    >
+                      {cat.label}
+                    </Link>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
+          </>
         )}
 
         {/* Animated Search Modal / Dropdown */}
         {searchOpen && (
           <div className="border-t border-[#E3D8C9] py-4 sm:py-5 animate-dropdown">
-            <div className="flex items-center gap-3 border border-[#D5BE94] bg-[#FFFDF9] rounded-xl px-4 py-2.5 focus-within:border-[#76232C] focus-within:ring-2 focus-within:ring-[#76232C]/20">
+            <div className="flex items-center gap-2 sm:gap-3 border border-[#D5BE94] bg-[#FFFDF9] rounded-xl px-3.5 sm:px-4 py-1.5 sm:py-2.5 focus-within:border-[#76232C] focus-within:ring-2 focus-within:ring-[#76232C]/20">
               <Search className="w-4 h-4 text-[#76232C] shrink-0" />
               <input
                 ref={inputRef}
@@ -266,13 +291,13 @@ export function SiteHeader() {
                 value={searchQuery}
                 onChange={(e) => handleSearchChange(e.target.value)}
                 placeholder="ابحث في العناوين، الملخصات، الكلمات المفتاحية، أو الكتب..."
-                className="w-full bg-transparent text-sm sm:text-base text-[#282421] placeholder:text-[#77716A] focus:outline-none"
+                className="w-full min-h-[40px] md:min-h-0 bg-transparent text-base text-[#282421] placeholder:text-[#77716A] focus:outline-none"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => handleSearchChange("")}
-                  className="text-xs font-bold text-[#77716A] hover:text-[#76232C] px-2 py-1"
+                  className="min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 inline-flex items-center justify-center text-xs font-bold text-[#77716A] hover:text-[#76232C] px-2 py-1"
                 >
                   مسح
                 </button>
@@ -281,7 +306,7 @@ export function SiteHeader() {
                 type="button"
                 onClick={() => setSearchOpen(false)}
                 aria-label="إغلاق البحث"
-                className="text-[#77716A] hover:text-[#282421] p-1"
+                className="min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 inline-flex items-center justify-center text-[#77716A] hover:text-[#282421] p-1"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -296,7 +321,7 @@ export function SiteHeader() {
                       key={c.slug}
                       href={getCategoryTargetHref(c.slug)}
                       onClick={() => setSearchOpen(false)}
-                      className="px-3 py-1.5 rounded-full border border-[#E3D8C9] bg-[#EFE2D1]/55 text-[#282421] hover:border-[#76232C] hover:bg-[#76232C] hover:text-[#FAF6EF] transition-colors duration-150"
+                      className="min-h-[44px] md:min-h-0 inline-flex items-center px-3 py-1.5 rounded-full border border-[#E3D8C9] bg-[#EFE2D1]/55 text-[#282421] hover:border-[#76232C] hover:bg-[#76232C] hover:text-[#FAF6EF] transition-colors duration-150"
                     >
                       {c.label}
                     </Link>
@@ -317,7 +342,7 @@ export function SiteHeader() {
                   </p>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 max-h-[340px] overflow-y-auto pl-1">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 max-h-[55dvh] md:max-h-[340px] overflow-y-auto pl-1">
                   {activeResults.publications.map((pub) => (
                     <Link
                       key={`pub-${pub.id}`}

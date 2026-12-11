@@ -54,11 +54,11 @@ export const BookCard = memo(function BookCard({
           </p>
         </div>
 
-        <div className="pt-3 border-t border-[#E3D8C9] flex items-center justify-between gap-2 text-xs">
+        <div className="pt-3 border-t border-[#E3D8C9] flex flex-wrap items-center justify-between gap-2 text-xs">
           <span className="text-[#77716A] font-medium">{book.edition}</span>
           <Link
             href={`/books/${book.slug}`}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#76232C] text-[#FAF6EF] font-bold hover:bg-[#5C1820] transition-colors duration-150 shrink-0 shadow-xs"
+            className="inline-flex items-center gap-1.5 min-h-[44px] min-[1024px]:min-h-0 px-4 min-[1024px]:px-3.5 py-1.5 rounded-full bg-[#76232C] text-[#FAF6EF] font-bold hover:bg-[#5C1820] transition-colors duration-150 shrink-0 shadow-xs"
           >
             <span>عرض الكتاب</span>
             <ArrowLeft className="w-3.5 h-3.5 transition-transform duration-150 group-hover:-translate-x-0.5" />

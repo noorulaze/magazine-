@@ -37,7 +37,7 @@ async function BooksContent() {
                 كتب قيّمة ودراسات منهجية مع بطاقات التعريف وفهارس الأبواب والمقالات المرتبطة بكل إصدار.
               </p>
             </div>
-            <div className="md:col-span-5 relative h-44 md:h-56 bg-[#EFE2D1]">
+            <div className="md:col-span-5 relative h-48 sm:h-56 bg-[#EFE2D1]">
               <EditorialImage
                 src="/images/archive-library.jpg"
                 alt="مكتبة الإرشاد"

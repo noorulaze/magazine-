@@ -85,7 +85,7 @@ export const ArticleCard = memo(function ArticleCard({
             </span>
             <Link
               href={`/articles/${item.slug}`}
-              className="inline-flex items-center gap-1 font-bold text-[#76232C]"
+              className="inline-flex items-center gap-1 min-h-[44px] min-[1024px]:min-h-0 font-bold text-[#76232C]"
             >
               <span>قراءة المادة</span>
               <ArrowLeft className="w-3.5 h-3.5 transition-transform duration-150 group-hover:-translate-x-0.5" />
@@ -142,7 +142,7 @@ export const ArticleCard = memo(function ArticleCard({
           </span>
           <Link
             href={`/articles/${item.slug}`}
-            className="inline-flex items-center gap-1 font-bold text-[#76232C]"
+            className="inline-flex items-center gap-1 min-h-[44px] min-[1024px]:min-h-0 font-bold text-[#76232C]"
           >
             <span>اقرأ</span>
             <ArrowLeft className="w-3.5 h-3.5 transition-transform duration-150 group-hover:-translate-x-0.5" />
@@ -224,8 +224,8 @@ export const ArticleCard = memo(function ArticleCard({
           href={`/articles/${item.slug}`}
           className={`inline-flex items-center gap-1 font-bold transition-colors duration-150 ${
             isTall
-              ? "px-3.5 py-1.5 rounded-full bg-[#244C3B] text-[#FAF6EF] hover:bg-[#19362A]"
-              : "text-[#76232C]"
+              ? "min-h-[44px] min-[1024px]:min-h-0 px-4 min-[1024px]:px-3.5 py-2 min-[1024px]:py-1.5 rounded-full bg-[#244C3B] text-[#FAF6EF] hover:bg-[#19362A]"
+              : "min-h-[44px] min-[1024px]:min-h-0 text-[#76232C]"
           }`}
         >
           <span>اقرأ المادة</span>
