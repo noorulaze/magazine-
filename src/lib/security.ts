@@ -7,7 +7,20 @@ export function normalizeEmail(raw: unknown): string {
 
 export function isValidEmail(email: string): boolean {
   if (!email || email.length > 254) return false;
+  // Block leading spreadsheet-formula triggers or pipe delimiters while keeping valid +tags
+  if (/^[=+\-@|]/.test(email) || email.includes("|")) return false;
   return EMAIL_REGEX.test(email);
+}
+
+/**
+ * Verifies an HTML body has visible text (not just empty editor tags like `<p></p>`).
+ */
+export function hasMeaningfulHtmlContent(html: string): boolean {
+  const textOnly = String(html || "")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&nbsp;/gi, " ")
+    .trim();
+  return textOnly.length > 0;
 }
 
 export function isAdminShortcutInput(raw: unknown): boolean {

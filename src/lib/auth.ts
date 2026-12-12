@@ -163,15 +163,20 @@ export async function setSessionCookie(user: SessionUser): Promise<void> {
   const store = await cookies();
   const hdrs = await headers();
   const proto = hdrs.get("x-forwarded-proto") || "";
-  const isHttps =
+  const host = (hdrs.get("host") || "").toLowerCase();
+  const isLoopback =
+    host.startsWith("localhost") ||
+    host.startsWith("127.0.0.1") ||
+    host.startsWith("[::1]");
+  const useSecure =
     proto === "https" ||
     process.env.FORCE_SECURE_COOKIE === "true" ||
-    process.env.NODE_ENV === "production";
+    (process.env.NODE_ENV === "production" && !isLoopback);
   const token = await signSessionToken(user);
   store.set(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: isHttps && hdrs.get("host")?.startsWith("localhost") !== true,
+    secure: useSecure,
     path: "/",
     maxAge: 60 * 60 * 24 * 7,
   });

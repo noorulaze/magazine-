@@ -13,7 +13,11 @@ import { isValidCategory } from "@/lib/constants";
 import { notifyActiveSubscribersForItem } from "@/lib/email";
 import { estimateReadingMinutes, slugifyArabicOrLatin } from "@/lib/format";
 import { invalidatePublicArchiveCache } from "@/lib/public-cache";
-import { sanitizeEditorialHtml, verifySameOrigin } from "@/lib/security";
+import {
+  hasMeaningfulHtmlContent,
+  sanitizeEditorialHtml,
+  verifySameOrigin,
+} from "@/lib/security";
 
 async function makeUniqueSlug(base: string, excludeId: number): Promise<string> {
   let candidate = slugifyArabicOrLatin(base);
@@ -38,7 +42,11 @@ export async function GET(
     return NextResponse.json({ error: "غير مصرح" }, { status: 401 });
   }
   const { id } = await context.params;
-  const item = await getPublicationById(Number(id));
+  const numericId = Number(id);
+  if (!Number.isInteger(numericId) || numericId <= 0) {
+    return NextResponse.json({ error: "معرّف غير صالح." }, { status: 400 });
+  }
+  const item = await getPublicationById(numericId);
   if (!item) {
     return NextResponse.json({ error: "غير موجود" }, { status: 404 });
   }
@@ -60,6 +68,9 @@ export async function PATCH(
 
   const { id } = await context.params;
   const numericId = Number(id);
+  if (!Number.isInteger(numericId) || numericId <= 0) {
+    return NextResponse.json({ error: "معرّف غير صالح." }, { status: 400 });
+  }
   const existing = await getPublicationById(numericId);
   if (!existing) {
     return NextResponse.json({ error: "المنشور غير موجود." }, { status: 404 });
@@ -125,7 +136,7 @@ export async function PATCH(
               .filter(Boolean)
         : existing.tags;
 
-    if (!title || !excerpt || !contentHtml) {
+    if (!title || !excerpt || !hasMeaningfulHtmlContent(contentHtml)) {
       return NextResponse.json(
         { error: "العنوان والملخص والمحتوى حقول مطلوبة." },
         { status: 400 }
@@ -199,6 +210,10 @@ export async function PATCH(
     invalidatePublicArchiveCache();
     revalidatePath("/");
     revalidatePath("/archive");
+    revalidatePath("/articles");
+    revalidatePath("/poetry");
+    revalidatePath("/research");
+    revalidatePath("/books");
     revalidatePath(`/articles/${existing.slug}`);
     revalidatePath(`/articles/${slug}`);
 
@@ -228,14 +243,24 @@ export async function DELETE(
     await assertPersistentWritesReady();
     const { id } = await context.params;
     const numericId = Number(id);
+    if (!Number.isInteger(numericId) || numericId <= 0) {
+      return NextResponse.json({ error: "معرّف غير صالح." }, { status: 400 });
+    }
     const existing = await getPublicationById(numericId);
+    if (!existing) {
+      return NextResponse.json({ error: "المنشور غير موجود." }, { status: 404 });
+    }
     await ensureSeeded();
     await dbRun("DELETE FROM publications WHERE id = ?", [numericId]);
 
     invalidatePublicArchiveCache();
     revalidatePath("/");
     revalidatePath("/archive");
-    if (existing) revalidatePath(`/articles/${existing.slug}`);
+    revalidatePath("/articles");
+    revalidatePath("/poetry");
+    revalidatePath("/research");
+    revalidatePath("/books");
+    revalidatePath(`/articles/${existing.slug}`);
 
     return NextResponse.json({ ok: true });
   } catch (err) {

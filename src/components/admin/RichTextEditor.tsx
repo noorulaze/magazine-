@@ -23,6 +23,8 @@ import {
   Undo2,
   Redo2,
   Feather,
+  AlertCircle,
+  X,
 } from "lucide-react";
 
 interface RichTextEditorProps {
@@ -33,6 +35,7 @@ interface RichTextEditorProps {
 export function RichTextEditor({ value, onChange }: RichTextEditorProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -72,6 +75,7 @@ export function RichTextEditor({ value, onChange }: RichTextEditorProps) {
     const file = e.target.files?.[0];
     if (!file || !editor) return;
     setUploading(true);
+    setUploadError(null);
     try {
       const formData = new FormData();
       formData.append("file", file);
@@ -79,10 +83,16 @@ export function RichTextEditor({ value, onChange }: RichTextEditorProps) {
         method: "POST",
         body: formData,
       });
-      const data = await res.json();
-      if (res.ok && data.url) {
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data?.url) {
         editor.chain().focus().setImage({ src: data.url, alt: file.name }).run();
+      } else {
+        setUploadError(
+          data?.error || "تعذر رفع الصورة. تأكد من صيغة الصورة وحجمها."
+        );
       }
+    } catch {
+      setUploadError("تعذر الاتصال بالخادم أثناء رفع الصورة.");
     } finally {
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -91,11 +101,17 @@ export function RichTextEditor({ value, onChange }: RichTextEditorProps) {
 
   function handleSetLink() {
     if (!editor) return;
+    setUploadError(null);
     const prev = editor.getAttributes("link").href || "";
-    const url = window.prompt("أدخل الرابط:", prev);
-    if (url === null) return;
+    const rawUrl = window.prompt("أدخل الرابط:", prev);
+    if (rawUrl === null) return;
+    const url = rawUrl.trim();
     if (url === "") {
       editor.chain().focus().extendMarkRange("link").unsetLink().run();
+      return;
+    }
+    if (!/^(https?:\/\/|\/|mailto:)/i.test(url)) {
+      setUploadError("يرجى إدخال رابط يبدأ بـ https:// أو /.");
       return;
     }
     editor.chain().focus().extendMarkRange("link").setLink({ href: url }).run();
@@ -289,6 +305,27 @@ export function RichTextEditor({ value, onChange }: RichTextEditorProps) {
           </button>
         </div>
       </div>
+
+      {/* Editor Feedback Bar */}
+      {uploadError && (
+        <div
+          role="alert"
+          className="px-4 py-2 bg-[#76232C]/10 border-b border-[#76232C]/25 text-xs font-bold text-[#76232C] flex items-center justify-between gap-2"
+        >
+          <span className="inline-flex items-center gap-1.5">
+            <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+            <span>{uploadError}</span>
+          </span>
+          <button
+            type="button"
+            aria-label="إغلاق التنبيه"
+            onClick={() => setUploadError(null)}
+            className="p-0.5 rounded hover:bg-[#76232C]/15"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
 
       {/* Editor Surface */}
       <div className="p-4 sm:p-6 bg-[#F8EBDD]/45">

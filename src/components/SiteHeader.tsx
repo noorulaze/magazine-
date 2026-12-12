@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, Search, X, ArrowLeft, BookOpen, FileText } from "lucide-react";
@@ -15,8 +15,100 @@ interface SearchResultsPayload {
 
 const SEARCH_CACHE = new Map<string, SearchResultsPayload>();
 
+const NAV_LINKS = [
+  { href: "/", label: "الرئيسية" },
+  { href: "/archive", label: "الأرشيف" },
+  { href: "/books", label: "المكتبة" },
+  { href: "/about", label: "عن الإرشاد" },
+] as const;
+
+function isRouteActive(pathname: string, href: string) {
+  if (!pathname) return false;
+  return href === "/" ? pathname === "/" : pathname.startsWith(href);
+}
+
+function NavLinkItem({
+  href,
+  label,
+  active,
+}: {
+  href: string;
+  label: string;
+  active: boolean;
+}) {
+  return (
+    <Link
+      href={href}
+      prefetch={true}
+      className={`relative py-2 transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#76232C] rounded group ${
+        active
+          ? "text-[#76232C] font-bold"
+          : "text-[#282421] font-medium hover:text-[#76232C]"
+      }`}
+    >
+      <span>{label}</span>
+      <span
+        className={`absolute bottom-0 right-0 left-0 h-[2px] bg-[#76232C] origin-right transition-transform duration-150 ease-out ${
+          active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
+        }`}
+      />
+    </Link>
+  );
+}
+
+function DesktopNavLinksActive() {
+  const pathname = usePathname() || "";
+  return (
+    <>
+      {NAV_LINKS.map((item) => (
+        <NavLinkItem
+          key={item.href}
+          href={item.href}
+          label={item.label}
+          active={isRouteActive(pathname, item.href)}
+        />
+      ))}
+    </>
+  );
+}
+
+function MobileNavLinksView({
+  pathname,
+  onNavigate,
+}: {
+  pathname: string;
+  onNavigate: () => void;
+}) {
+  return (
+    <>
+      {NAV_LINKS.map((l) => {
+        const active = isRouteActive(pathname, l.href);
+        return (
+          <Link
+            key={l.href}
+            href={l.href}
+            onClick={onNavigate}
+            className={`min-h-[44px] px-4 rounded-lg border flex items-center justify-between text-sm font-bold transition-colors duration-150 ${
+              active
+                ? "bg-[#76232C] border-[#76232C] text-[#FAF6EF]"
+                : "bg-[#EFE2D1]/60 border-[#E3D8C9] text-[#282421] hover:border-[#76232C]"
+            }`}
+          >
+            <span>{l.label}</span>
+            <ArrowLeft className="w-3.5 h-3.5" />
+          </Link>
+        );
+      })}
+    </>
+  );
+}
+
+function MobileNavLinksActive({ onNavigate }: { onNavigate: () => void }) {
+  const pathname = usePathname() || "";
+  return <MobileNavLinksView pathname={pathname} onNavigate={onNavigate} />;
+}
+
 export function SiteHeader() {
-  const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -115,14 +207,7 @@ export function SiteHeader() {
     };
   }, [searchQuery]);
 
-  // 4 primary navigation destinations
-  const navLinks = [
-    { href: "/", label: "الرئيسية" },
-    { href: "/archive", label: "الأرشيف" },
-    { href: "/books", label: "المكتبة" },
-    { href: "/about", label: "عن الإرشاد" },
-  ];
-
+  // 4 primary navigation destinations use NAV_LINKS module constant
   const getCategoryTargetHref = (slug: string) =>
     slug === "books" ? "/books" : `/archive?category=${slug}`;
 
@@ -171,33 +256,18 @@ export function SiteHeader() {
 
           {/* Center: 4 Primary Navigation Links with Instant Underlines */}
           <div className="hidden md:flex items-center gap-7 lg:gap-10 text-sm lg:text-[15px]">
-            {navLinks.map((item) => {
-              const active =
-                item.href === "/"
-                  ? pathname === "/"
-                  : pathname.startsWith(item.href);
-              return (
-                <Link
+            <Suspense
+              fallback={NAV_LINKS.map((item) => (
+                <NavLinkItem
                   key={item.href}
                   href={item.href}
-                  prefetch={true}
-                  className={`relative py-2 transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#76232C] rounded group ${
-                    active
-                      ? "text-[#76232C] font-bold"
-                      : "text-[#282421] font-medium hover:text-[#76232C]"
-                  }`}
-                >
-                  <span>{item.label}</span>
-                  <span
-                    className={`absolute bottom-0 right-0 left-0 h-[2px] bg-[#76232C] origin-right transition-transform duration-150 ease-out ${
-                      active
-                        ? "scale-x-100"
-                        : "scale-x-0 group-hover:scale-x-100"
-                    }`}
-                  />
-                </Link>
-              );
-            })}
+                  label={item.label}
+                  active={false}
+                />
+              ))}
+            >
+              <DesktopNavLinksActive />
+            </Suspense>
           </div>
 
           {/* End side (Left in RTL): Accessible Editorial Search Pill */}
@@ -237,27 +307,16 @@ export function SiteHeader() {
             />
             <div className="md:hidden relative z-50 border-t border-[#E3D8C9] bg-[#FAF6EF] py-4 space-y-4 max-h-[calc(100dvh-68px)] overflow-y-auto overscroll-contain animate-dropdown">
               <div className="grid grid-cols-2 gap-2">
-                {navLinks.map((l) => {
-                  const active =
-                    l.href === "/"
-                      ? pathname === "/"
-                      : pathname.startsWith(l.href);
-                  return (
-                    <Link
-                      key={l.href}
-                      href={l.href}
-                      onClick={() => setMenuOpen(false)}
-                      className={`min-h-[44px] px-4 rounded-lg border flex items-center justify-between text-sm font-bold transition-colors duration-150 ${
-                        active
-                          ? "bg-[#76232C] border-[#76232C] text-[#FAF6EF]"
-                          : "bg-[#EFE2D1]/60 border-[#E3D8C9] text-[#282421] hover:border-[#76232C]"
-                      }`}
-                    >
-                      <span>{l.label}</span>
-                      <ArrowLeft className="w-3.5 h-3.5" />
-                    </Link>
-                  );
-                })}
+                <Suspense
+                  fallback={
+                    <MobileNavLinksView
+                      pathname=""
+                      onNavigate={() => setMenuOpen(false)}
+                    />
+                  }
+                >
+                  <MobileNavLinksActive onNavigate={() => setMenuOpen(false)} />
+                </Suspense>
               </div>
 
               <div className="pt-3 border-t border-[#E3D8C9]">

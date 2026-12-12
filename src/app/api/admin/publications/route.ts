@@ -13,7 +13,11 @@ import { isValidCategory } from "@/lib/constants";
 import { notifyActiveSubscribersForItem } from "@/lib/email";
 import { estimateReadingMinutes, slugifyArabicOrLatin } from "@/lib/format";
 import { invalidatePublicArchiveCache } from "@/lib/public-cache";
-import { sanitizeEditorialHtml, verifySameOrigin } from "@/lib/security";
+import {
+  hasMeaningfulHtmlContent,
+  sanitizeEditorialHtml,
+  verifySameOrigin,
+} from "@/lib/security";
 
 async function makeUniqueSlug(base: string, excludeId?: number): Promise<string> {
   let candidate = slugifyArabicOrLatin(base);
@@ -44,13 +48,15 @@ export async function GET(req: Request) {
   const status =
     statusParam === "published" || statusParam === "draft" ? statusParam : "all";
   const page = Number(searchParams.get("page") || "1") || 1;
+  const requestedSize = Number(searchParams.get("pageSize") || "50") || 50;
+  const pageSize = Math.min(100, Math.max(1, requestedSize));
 
   const data = await queryPublications({
     category,
     search,
     status,
     page,
-    pageSize: 50,
+    pageSize,
   });
 
   return NextResponse.json(data);
@@ -94,7 +100,7 @@ export async function POST(req: Request) {
           .map((t) => t.trim())
           .filter(Boolean);
 
-    if (!title || !excerpt || !contentHtml) {
+    if (!title || !excerpt || !hasMeaningfulHtmlContent(contentHtml)) {
       return NextResponse.json(
         { error: "العنوان والملخص ومحتوى المقال حقول مطلوبة." },
         { status: 400 }
@@ -159,6 +165,10 @@ export async function POST(req: Request) {
     invalidatePublicArchiveCache();
     revalidatePath("/");
     revalidatePath("/archive");
+    revalidatePath("/articles");
+    revalidatePath("/poetry");
+    revalidatePath("/research");
+    revalidatePath("/books");
     revalidatePath(`/articles/${slug}`);
 
     return NextResponse.json(

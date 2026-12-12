@@ -14,6 +14,26 @@ import { slugifyArabicOrLatin } from "@/lib/format";
 import { invalidatePublicArchiveCache } from "@/lib/public-cache";
 import { verifySameOrigin } from "@/lib/security";
 
+export async function GET(
+  _req: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  const admin = await requireAdmin();
+  if (!admin) {
+    return NextResponse.json({ error: "غير مصرح" }, { status: 401 });
+  }
+  const { id } = await context.params;
+  const numericId = Number(id);
+  if (!Number.isInteger(numericId) || numericId <= 0) {
+    return NextResponse.json({ error: "معرّف غير صالح." }, { status: 400 });
+  }
+  const item = await getBookById(numericId);
+  if (!item) {
+    return NextResponse.json({ error: "الكتاب غير موجود." }, { status: 404 });
+  }
+  return NextResponse.json({ item });
+}
+
 export async function PATCH(
   req: Request,
   context: { params: Promise<{ id: string }> }
@@ -29,6 +49,9 @@ export async function PATCH(
 
   const { id } = await context.params;
   const numericId = Number(id);
+  if (!Number.isInteger(numericId) || numericId <= 0) {
+    return NextResponse.json({ error: "معرّف غير صالح." }, { status: 400 });
+  }
   const existing = await getBookById(numericId);
   if (!existing) {
     return NextResponse.json({ error: "الكتاب غير موجود." }, { status: 404 });
@@ -203,14 +226,20 @@ export async function DELETE(
     await assertPersistentWritesReady();
     const { id } = await context.params;
     const numericId = Number(id);
+    if (!Number.isInteger(numericId) || numericId <= 0) {
+      return NextResponse.json({ error: "معرّف غير صالح." }, { status: 400 });
+    }
     const existing = await getBookById(numericId);
+    if (!existing) {
+      return NextResponse.json({ error: "الكتاب غير موجود." }, { status: 404 });
+    }
     await ensureSeeded();
     await dbRun("DELETE FROM books WHERE id = ?", [numericId]);
 
     invalidatePublicArchiveCache();
     revalidatePath("/");
     revalidatePath("/books");
-    if (existing) revalidatePath(`/books/${existing.slug}`);
+    revalidatePath(`/books/${existing.slug}`);
 
     return NextResponse.json({ ok: true });
   } catch (err) {
