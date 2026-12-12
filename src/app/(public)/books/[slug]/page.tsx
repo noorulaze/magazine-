@@ -99,7 +99,7 @@ function BookContentCard({
     >
       <Link
         href={`/articles/${item.slug}`}
-        prefetch={true}
+        prefetch={false}
         className={`relative block overflow-hidden bg-[#FAF6EF] shrink-0 ${
           isSingle
             ? "md:w-[46%] aspect-[16/10] md:aspect-auto md:min-h-[260px]"
@@ -130,6 +130,7 @@ function BookContentCard({
           <h3 className="text-lg sm:text-xl font-extrabold text-[#76232C] leading-snug font-reading line-clamp-2">
             <Link
               href={`/articles/${item.slug}`}
+              prefetch={false}
               className="animated-underline hover:text-[#5C1820]"
             >
               {item.title}
@@ -396,11 +397,11 @@ async function BookContent({ params }: { params: Promise<{ slug: string }> }) {
 
 function BookContentFallback() {
   return (
-    <div className="space-y-8" aria-hidden="true">
-      <div className="h-72 rounded-3xl border border-[#E3D8C9] bg-[#EFE2D1]/40 animate-pulse" />
+    <div className="space-y-12 min-h-[85vh]" aria-hidden="true">
+      <div className="h-[440px] lg:h-[470px] rounded-3xl border border-[#E3D8C9] bg-[#EFE2D1]/40 animate-pulse" />
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {[1, 2].map((i) => (
-          <div key={i} className="h-64 rounded-2xl border border-[#E3D8C9] bg-[#EFE2D1]/30 animate-pulse" />
+          <div key={i} className="h-80 rounded-2xl border border-[#E3D8C9] bg-[#EFE2D1]/30 animate-pulse" />
         ))}
       </div>
     </div>

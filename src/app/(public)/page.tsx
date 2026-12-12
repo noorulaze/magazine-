@@ -238,7 +238,6 @@ export default async function HomePage() {
                 <Link
                   key={book.id}
                   href={`/books/${book.slug}`}
-                  prefetch={true}
                   className="group block space-y-4 text-center"
                 >
                   <div className="px-1 sm:px-3">

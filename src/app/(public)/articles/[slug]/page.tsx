@@ -281,8 +281,9 @@ async function ArticleContent({
 
 function ArticleContentFallback() {
   return (
-    <div className="space-y-6 max-w-[1080px] mx-auto" aria-hidden="true">
-      <div className="h-64 rounded-2xl border border-[#E3D8C9] bg-[#EFE2D1]/40 animate-pulse" />
+    <div className="space-y-8 min-h-[85vh]" aria-hidden="true">
+      <div className="h-5 w-60 rounded bg-[#EFE2D1]/45 animate-pulse" />
+      <div className="h-[460px] sm:h-[580px] lg:h-[640px] rounded-2xl border border-[#E3D8C9] bg-[#EFE2D1]/40 max-w-[1080px] mx-auto animate-pulse" />
       <div className="space-y-3 max-w-[70ch] mx-auto">
         <div className="h-5 w-3/4 rounded bg-[#EFE2D1]/50 animate-pulse" />
         <div className="h-5 w-full rounded bg-[#EFE2D1]/40 animate-pulse" />

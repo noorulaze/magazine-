@@ -35,7 +35,7 @@ export const ArticleCard = memo(function ArticleCard({
       <article className="group rounded-2xl border border-[#D5BE94]/70 bg-[#FFFDF9] hover:border-[#B89554] overflow-hidden grid grid-cols-1 sm:grid-cols-12 transition-[transform,border-color] duration-200 ease-out hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(40,36,33,0.08)]">
         <Link
           href={`/articles/${item.slug}`}
-          prefetch={true}
+          prefetch={false}
           className="sm:col-span-5 relative overflow-hidden bg-[#FAF6EF] aspect-[16/10] sm:aspect-auto sm:min-h-[220px] sm:h-full block"
         >
           <div className="w-full h-full sm:absolute sm:inset-0">
@@ -71,6 +71,7 @@ export const ArticleCard = memo(function ArticleCard({
             <h3 className="text-lg xl:text-xl font-extrabold text-[#282421] leading-snug font-reading line-clamp-2">
               <Link
                 href={`/articles/${item.slug}`}
+                prefetch={false}
                 className="animated-underline hover:text-[#76232C]"
               >
                 {item.title}
@@ -116,6 +117,7 @@ export const ArticleCard = memo(function ArticleCard({
               <h3 className="text-base sm:text-lg font-extrabold text-[#282421] leading-snug font-reading line-clamp-2">
                 <Link
                   href={`/articles/${item.slug}`}
+                  prefetch={false}
                   className="animated-underline hover:text-[#76232C]"
                 >
                   {item.title}
@@ -124,6 +126,7 @@ export const ArticleCard = memo(function ArticleCard({
             </div>
             <Link
               href={`/articles/${item.slug}`}
+              prefetch={false}
               className="w-20 h-20 rounded-xl overflow-hidden border border-[#D5BE94] shrink-0 bg-[#FAF6EF]"
             >
               <EditorialImage
@@ -171,7 +174,7 @@ export const ArticleCard = memo(function ArticleCard({
       <div className="space-y-3.5">
         <Link
           href={`/articles/${item.slug}`}
-          prefetch={true}
+          prefetch={false}
           className={`block overflow-hidden rounded-xl border border-[#E3D8C9] bg-[#FAF6EF] ${
             isTall ? "aspect-[16/11] lg:aspect-[4/3]" : "aspect-[16/10]"
           }`}
@@ -209,6 +212,7 @@ export const ArticleCard = memo(function ArticleCard({
         >
           <Link
             href={`/articles/${item.slug}`}
+            prefetch={false}
             className="animated-underline hover:text-[#76232C]"
           >
             {item.title}

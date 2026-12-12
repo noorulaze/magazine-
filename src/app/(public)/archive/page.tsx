@@ -27,9 +27,12 @@ function ArchiveControlsPlaceholder() {
       </div>
       <div className="h-7 w-44 rounded bg-[#EFE2D1]/40 animate-pulse" />
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 xl:gap-7">
-        {[1, 2, 3].map((i) => (
-          <div key={i} className="h-80 rounded-2xl border border-[#E3D8C9] bg-[#EFE2D1]/35 animate-pulse" />
+        {[1, 2, 3, 4, 5, 6].map((i) => (
+          <div key={i} className="h-[360px] rounded-2xl border border-[#E3D8C9] bg-[#EFE2D1]/35 animate-pulse" />
         ))}
+      </div>
+      <div className="flex justify-center pt-2">
+        <div className="h-10 w-52 rounded-full bg-[#EFE2D1]/40 animate-pulse" />
       </div>
     </div>
   );

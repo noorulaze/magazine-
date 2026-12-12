@@ -66,7 +66,7 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
           <div className="md:col-span-6 xl:col-span-7 relative min-h-[220px] sm:min-h-[260px] lg:min-h-[340px] bg-[#FAF6EF]">
             <Link
               href={`/articles/${active.slug}`}
-              prefetch={true}
+              prefetch={false}
               className="group block w-full h-full overflow-hidden"
             >
               <EditorialImage
@@ -105,6 +105,7 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
               <h3 className="text-xl sm:text-2xl xl:text-[26px] font-extrabold text-[#282421] leading-[1.4] font-reading">
                 <Link
                   href={`/articles/${active.slug}`}
+                  prefetch={false}
                   className="animated-underline hover:text-[#76232C]"
                 >
                   {active.title}
@@ -192,7 +193,7 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
           >
             <Link
               href={`/articles/${item.slug}`}
-              prefetch={true}
+              prefetch={false}
               className="w-20 h-20 sm:w-28 sm:h-28 rounded-xl overflow-hidden border border-[#D5BE94]/70 shrink-0 bg-[#FAF6EF]"
             >
               <EditorialImage

@@ -52,20 +52,14 @@ export function ScrollReveal({
 
     observer.observe(el);
 
-    const onScrollOrHash = () => {
-      if (checkPosition()) {
-        observer.disconnect();
-      }
-    };
-    window.addEventListener("scroll", onScrollOrHash, { passive: true });
-    window.addEventListener("hashchange", revealNow);
+    const onHash = () => revealNow();
+    window.addEventListener("hashchange", onHash);
 
     const safetyTimer = setTimeout(revealNow, 900);
 
     return () => {
       observer.disconnect();
-      window.removeEventListener("scroll", onScrollOrHash);
-      window.removeEventListener("hashchange", revealNow);
+      window.removeEventListener("hashchange", onHash);
       clearTimeout(safetyTimer);
     };
   }, []);

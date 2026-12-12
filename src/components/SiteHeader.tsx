@@ -107,7 +107,7 @@ export function SiteHeader() {
           setFetched({ query: key, data: { publications: [], books: [] } });
         }
       }
-    }, 100);
+    }, 80);
 
     return () => {
       clearTimeout(timer);

@@ -23,9 +23,19 @@ export function escapeHtml(input: string): string {
     .replace(/'/g, "&#39;");
 }
 
+const EDITORIAL_IMAGE_DIMENSIONS: Record<string, { w: number; h: number }> = {
+  "archive-library": { w: 1200, h: 670 },
+  "essay-qalam": { w: 1280, h: 720 },
+  "research-manuscripts": { w: 1200, h: 675 },
+  "cover-heritage": { w: 720, h: 960 },
+  "cover-philosophy": { w: 720, h: 960 },
+  "cover-poetry": { w: 720, h: 964 },
+};
+
 /**
  * Sanitizes rich editorial HTML produced by TipTap before persistence or display.
  * Strips active script/embed elements, inline event handlers, and javascript: URIs.
+ * Also upgrades known local /images/*.jpg embeds to .webp with intrinsic dimensions.
  */
 export function sanitizeEditorialHtml(raw: string): string {
   if (!raw) return "";
@@ -33,7 +43,22 @@ export function sanitizeEditorialHtml(raw: string): string {
     .replace(/<\s*(script|iframe|object|embed|style|meta|link|base|form)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
     .replace(/<\s*(script|iframe|object|embed|style|meta|link|base|input|textarea|button)[^>]*\/?>/gi, "")
     .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
-    .replace(/\s+(href|src)\s*=\s*(?:"\s*(?:javascript|vbscript|data:text\/html)[^"]*"|'\s*(?:javascript|vbscript|data:text\/html)[^']*')/gi, ' $1="#"');
+    .replace(/\s+(href|src)\s*=\s*(?:"\s*(?:javascript|vbscript|data:text\/html)[^"]*"|'\s*(?:javascript|vbscript|data:text\/html)[^']*')/gi, ' $1="#"')
+    .replace(
+      /<img\b([^>]*?)\bsrc\s*=\s*(["'])\/images\/([a-z0-9-]+)\.jpg\2([^>]*?)>/gi,
+      (_match, before: string, quote: string, name: string, after: string) => {
+        const dims = EDITORIAL_IMAGE_DIMENSIONS[name];
+        const attrs = `${before}${after}`;
+        const dimAttrs =
+          dims && !/\bwidth\s*=/i.test(attrs) && !/\bheight\s*=/i.test(attrs)
+            ? ` width="${dims.w}" height="${dims.h}"`
+            : "";
+        const perfAttrs =
+          `${/\bloading\s*=/i.test(attrs) ? "" : ' loading="lazy"'}` +
+          `${/\bdecoding\s*=/i.test(attrs) ? "" : ' decoding="async"'}`;
+        return `<img${before}src=${quote}/images/${name}.webp${quote}${dimAttrs}${perfAttrs}${after}>`;
+      }
+    );
 }
 
 /**

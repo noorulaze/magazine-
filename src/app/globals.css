@@ -135,8 +135,8 @@ body {
 /* Keyframes — GPU transform & opacity only for 120-160 FPS smoothness */
 @keyframes fadeSlideUp {
   from {
-    opacity: 0;
-    transform: translate3d(0, 8px, 0);
+    opacity: 0.94;
+    transform: translate3d(0, 6px, 0);
   }
   to {
     opacity: 1;
