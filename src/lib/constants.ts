@@ -1,11 +1,11 @@
 export type CategorySlug =
-  | "articles"
-  | "essays"
-  | "research"
-  | "poetry"
   | "reviews"
-  | "publications"
-  | "books";
+  | "articles"
+  | "poetry"
+  | "stories"
+  | "opinions";
+
+export type LegacyCategorySlug = "essays" | "research" | "publications";
 
 export interface CategoryMeta {
   slug: CategorySlug;
@@ -15,52 +15,66 @@ export interface CategoryMeta {
 
 export const CATEGORIES: CategoryMeta[] = [
   {
+    slug: "reviews",
+    label: "مراجعات",
+    description: "قراءات نقدية وعروض تحليلية للكتب والإصدارات الفكرية والأدبية.",
+  },
+  {
     slug: "articles",
-    label: "المقالات",
-    description: "مقالات ثقافية وفكرية تتناول قضايا الأدب والفكر والمعرفة.",
-  },
-  {
-    slug: "essays",
-    label: "المقالات الفكرية",
-    description: "تأملات ومطولات فكرية في الحضارة والتراث والوعي الإنساني.",
-  },
-  {
-    slug: "research",
-    label: "البحوث والدراسات",
-    description: "دراسات أكاديمية وبحوث محكمة في اللغة والتراث والتاريخ.",
+    label: "مقالات",
+    description: "مقالات ودراسات فكرية وأدبية تتناول قضايا المعرفة والتراث والوعي.",
   },
   {
     slug: "poetry",
-    label: "الشعر",
+    label: "قصائد",
     description: "قصائد ومقطوعات شعرية موزونة ومشطورة في الوجدان والحكمة.",
   },
   {
-    slug: "reviews",
-    label: "المراجعات",
-    description: "قراءات نقدية ومراجعات تحليلية للكتب والإصدارات الفكرية.",
+    slug: "stories",
+    label: "قصص",
+    description: "قصص وسرديات أدبية هادفة تستلهم القيم والتجربة الإنسانية.",
   },
   {
-    slug: "publications",
-    label: "المنشورات",
-    description: "إصدارات دورية وملفات خاصة ومقدمات علمية ومختارات أرشيفية.",
-  },
-  {
-    slug: "books",
-    label: "المؤلفات",
-    description: "الكتب المطبوعة والمخطوطات المحققة في مكتبة الإرشاد.",
+    slug: "opinions",
+    label: "آراء",
+    description: "آراء وتأملات ثقافية وفكرية حول قضايا الواقع والمعرفة.",
   },
 ];
 
-export const ARCHIVE_CATEGORIES = CATEGORIES.filter((c) => c.slug !== "books");
+export const ARCHIVE_CATEGORIES = CATEGORIES;
+
+export const LEGACY_CATEGORY_LABELS: Record<string, string> = {
+  essays: "المقالات الفكرية",
+  research: "البحوث والدراسات",
+  publications: "المنشورات",
+  books: "المؤلفات",
+};
 
 export const CATEGORY_MAP: Record<CategorySlug, CategoryMeta> = Object.fromEntries(
   CATEGORIES.map((c) => [c.slug, c])
 ) as Record<CategorySlug, CategoryMeta>;
 
-export function getCategoryLabel(slug: string): string {
-  return CATEGORY_MAP[slug as CategorySlug]?.label ?? "المقالات";
-}
-
 export function isValidCategory(slug: string): slug is CategorySlug {
   return slug in CATEGORY_MAP;
+}
+
+export function isLegacyArchiveCategory(slug: string): boolean {
+  return slug === "essays" || slug === "research" || slug === "publications";
+}
+
+/**
+ * Resolves any stored slug (including legacy unmapped categories) into one
+ * of the five active public categories so public badges and filters agree.
+ */
+export function resolvePublicCategorySlug(slug: string): CategorySlug {
+  if (isValidCategory(slug)) return slug;
+  return "articles";
+}
+
+export function getCategoryLabel(slug: string): string {
+  return CATEGORY_MAP[resolvePublicCategorySlug(slug)].label;
+}
+
+export function getLegacyCategoryAdminLabel(slug: string): string {
+  return LEGACY_CATEGORY_LABELS[slug] ?? getCategoryLabel(slug);
 }

@@ -1,10 +1,10 @@
-import type { CategorySlug } from "./constants";
+import type { CategorySlug, LegacyCategorySlug } from "./constants";
 
 export interface Publication {
   id: number;
   title: string;
   slug: string;
-  category: CategorySlug;
+  category: CategorySlug | LegacyCategorySlug;
   excerpt: string;
   contentHtml: string;
   coverImage: string;

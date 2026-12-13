@@ -208,8 +208,7 @@ export function SiteHeader() {
   }, [searchQuery]);
 
   // 4 primary navigation destinations use NAV_LINKS module constant
-  const getCategoryTargetHref = (slug: string) =>
-    slug === "books" ? "/books" : `/archive?category=${slug}`;
+  const getCategoryTargetHref = (slug: string) => `/archive?category=${slug}`;
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-[#E3D8C9] bg-[#FAF6EF]/[0.98] md:bg-[#FAF6EF]/95 md:backdrop-blur-md">

@@ -143,7 +143,8 @@ export async function PATCH(
       );
     }
 
-    if (!isValidCategory(category) || category === "books") {
+    const categoryInputProvided = body?.category !== undefined;
+    if (categoryInputProvided && !isValidCategory(category)) {
       return NextResponse.json({ error: "التصنيف غير صالح." }, { status: 400 });
     }
 

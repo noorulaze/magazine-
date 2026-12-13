@@ -49,7 +49,7 @@ export async function generateMetadata({
 }
 
 function getContentBadgeClass(category: string): string {
-  if (category === "research" || category === "essays") {
+  if (category === "reviews" || category === "opinions") {
     return "bg-[#244C3B] text-[#FAF6EF]";
   }
   return "bg-[#76232C] text-[#FAF6EF]";
@@ -57,12 +57,14 @@ function getContentBadgeClass(category: string): string {
 
 function getReadActionLabel(category: string): string {
   switch (category) {
-    case "research":
-      return "قراءة البحث";
     case "poetry":
       return "قراءة القصيدة";
     case "reviews":
       return "قراءة المراجعة";
+    case "stories":
+      return "قراءة القصة";
+    case "opinions":
+      return "قراءة الرأي";
     default:
       return "قراءة المقالة";
   }

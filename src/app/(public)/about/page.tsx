@@ -95,7 +95,7 @@ export default async function AboutPage() {
             <ul className="space-y-1.5 text-sm sm:text-base text-[#FAF6EF]/90 leading-relaxed font-reading list-disc pr-5">
               <li>صون النصوص الأدبية والفكرية والبحوث العلمية في بيئة منظمة.</li>
               <li>تقديم المحتوى العربي بإخراج طباعي يحترم جمالية الخط العربي.</li>
-              <li>تيسير البحث والتصنيف عبر المقالات والدراسات والشعر والمراجعات والمؤلفات.</li>
+              <li>تيسير البحث والتصنيف عبر المراجعات والمقالات والقصائد والقصص والآراء والمؤلفات.</li>
             </ul>
           </div>
 

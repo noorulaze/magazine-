@@ -14,13 +14,11 @@ import { CATEGORIES } from "@/lib/constants";
 import { getCachedHomeData } from "@/lib/public-cache";
 
 const CATEGORY_DOT_COLORS: Record<string, string> = {
+  reviews: "bg-[#244C3B]",
   articles: "bg-[#76232C]",
-  essays: "bg-[#244C3B]",
-  research: "bg-[#244C3B]",
   poetry: "bg-[#B96848]",
-  reviews: "bg-[#B96848]",
-  publications: "bg-[#B89554]",
-  books: "bg-[#76523B]",
+  stories: "bg-[#B89554]",
+  opinions: "bg-[#76523B]",
 };
 
 export default async function HomePage() {
@@ -123,7 +121,7 @@ export default async function HomePage() {
                   {CATEGORIES.map((cat) => (
                     <Link
                       key={cat.slug}
-                      href={cat.slug === "books" ? "/books" : `/archive?category=${cat.slug}`}
+                      href={`/archive?category=${cat.slug}`}
                       className="inline-flex items-center gap-1.5 min-h-[44px] min-[1024px]:min-h-0 px-3 py-1.5 min-[1024px]:py-1 rounded-full border border-[#D5BE94]/80 bg-[#FFFDF9]/90 hover:border-[#76232C] hover:bg-[#76232C] hover:text-[#FAF6EF] text-xs font-bold text-[#282421] transition-colors"
                     >
                       <span

@@ -5,7 +5,13 @@ import { useSearchParams } from "next/navigation";
 import { Search, SlidersHorizontal, ArrowLeft, ArrowRight } from "lucide-react";
 import { ArticleCard } from "@/components/ArticleCard";
 import { BookCard } from "@/components/BookCard";
-import { CATEGORIES, getCategoryLabel } from "@/lib/constants";
+import {
+  CATEGORIES,
+  getCategoryLabel,
+  isLegacyArchiveCategory,
+  isValidCategory,
+  resolvePublicCategorySlug,
+} from "@/lib/constants";
 import { toArabicDigits } from "@/lib/format";
 import type { Book, Publication } from "@/lib/types";
 
@@ -49,10 +55,7 @@ export function ArchiveExplorer({
     setPage(1);
   }
 
-  const archiveTabs = useMemo(
-    () => CATEGORIES.filter((c) => c.slug !== "books"),
-    []
-  );
+  const archiveTabs = CATEGORIES;
 
   const deferredSearch = useDeferredValue(search);
   const isBooksCategory = category === "books";
@@ -79,7 +82,15 @@ export function ArchiveExplorer({
     if (isBooksCategory) return [];
     const q = deferredSearch.trim().toLowerCase();
     const list = publications.filter((p) => {
-      if (category !== "all" && p.category !== category) return false;
+      if (category !== "all") {
+        if (isValidCategory(category)) {
+          if (resolvePublicCategorySlug(p.category) !== category) return false;
+        } else if (isLegacyArchiveCategory(category)) {
+          if (p.category !== category) return false;
+        } else {
+          return false;
+        }
+      }
       if (featuredOnly && !p.featured) return false;
       if (!q) return true;
       return (
@@ -123,7 +134,7 @@ export function ArchiveExplorer({
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              placeholder="ابحث في المنشورات، البحوث، أو الكلمات المفتاحية..."
+              placeholder="ابحث في المراجعات، المقالات، القصائد، القصص، والآراء..."
               className="w-full min-h-[42px] md:min-h-0 bg-transparent text-base md:text-sm text-[#282421] placeholder:text-[#77716A] focus:outline-none"
             />
             {search && (

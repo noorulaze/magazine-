@@ -2,19 +2,18 @@ import React, { memo } from "react";
 import Link from "next/link";
 import { ArrowLeft, Calendar, Clock } from "lucide-react";
 import { EditorialImage } from "@/components/EditorialImage";
-import { getCategoryLabel } from "@/lib/constants";
+import { getCategoryLabel, resolvePublicCategorySlug } from "@/lib/constants";
 import { formatArabicDate, toArabicDigits } from "@/lib/format";
 import type { Publication } from "@/lib/types";
 
 function getCategoryBadgeStyle(category: string): string {
-  switch (category) {
-    case "research":
-    case "essays":
+  switch (resolvePublicCategorySlug(category)) {
+    case "reviews":
+    case "opinions":
       return "bg-[#244C3B]/10 text-[#244C3B] border-[#244C3B]/25";
     case "poetry":
-    case "reviews":
       return "bg-[#B96848]/15 text-[#8A4428] border-[#B96848]/35";
-    case "publications":
+    case "stories":
       return "bg-[#B89554]/18 text-[#76523B] border-[#B89554]/40";
     default:
       return "bg-[#76232C]/10 text-[#76232C] border-[#76232C]/25";

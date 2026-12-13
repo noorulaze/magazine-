@@ -107,7 +107,7 @@ export async function POST(req: Request) {
       );
     }
 
-    if (!isValidCategory(category) || category === "books") {
+    if (!isValidCategory(category)) {
       return NextResponse.json({ error: "التصنيف غير صالح." }, { status: 400 });
     }
 

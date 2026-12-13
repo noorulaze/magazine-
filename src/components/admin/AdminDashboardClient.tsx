@@ -29,7 +29,13 @@ import {
   Search,
 } from "lucide-react";
 import { RichTextEditor } from "./RichTextEditor";
-import { CATEGORIES, getCategoryLabel } from "@/lib/constants";
+import {
+  CATEGORIES,
+  getCategoryLabel,
+  getLegacyCategoryAdminLabel,
+  isLegacyArchiveCategory,
+  isValidCategory,
+} from "@/lib/constants";
 import { formatArabicDate, toArabicDigits } from "@/lib/format";
 import type {
   AdminStats,
@@ -297,6 +303,10 @@ export function AdminDashboardClient({
       notify("error", "يرجى تعبئة العنوان والملخص ومحتوى المادة قبل الحفظ.");
       return;
     }
+    if (!isValidCategory(pubCategory)) {
+      notify("error", "يرجى اختيار أحد التصنيفات الخمسة المعتمدة.");
+      return;
+    }
     setSavingPub(true);
     try {
       const payload = {
@@ -556,7 +566,11 @@ export function AdminDashboardClient({
   }
 
   const filteredPublications = publications.filter((p) => {
-    if (filterCat !== "all" && p.category !== filterCat) return false;
+    if (filterCat === "needs_review") {
+      if (!isLegacyArchiveCategory(p.category)) return false;
+    } else if (filterCat !== "all" && p.category !== filterCat) {
+      return false;
+    }
     if (filterStatus !== "all" && p.status !== filterStatus) return false;
     if (filterSearch.trim()) {
       const q = filterSearch.trim().toLowerCase();
@@ -862,7 +876,13 @@ export function AdminDashboardClient({
                     {toArabicDigits(stats.publishedPubs)}
                   </p>
                   <span className="text-[11px] text-[#77716A] block">
-                    منها {toArabicDigits(stats.totalResearch)} في البحوث والدراسات
+                    {publications.some((p) => isLegacyArchiveCategory(p.category))
+                      ? `منها ${toArabicDigits(
+                          publications.filter((p) =>
+                            isLegacyArchiveCategory(p.category)
+                          ).length
+                        )} بانتظار مراجعة التصنيف`
+                      : "موزعة على الأقسام الخمسة المعتمدة"}
                   </span>
                 </div>
 
@@ -1078,11 +1098,16 @@ export function AdminDashboardClient({
                   className="rounded-xl border border-[#D5BE94] bg-[#FAF6EF] px-3.5 py-2.5 text-xs sm:text-sm focus:outline-none focus:border-[#76232C]"
                 >
                   <option value="all">كل التصنيفات</option>
-                  {CATEGORIES.filter((c) => c.slug !== "books").map((c) => (
+                  {CATEGORIES.map((c) => (
                     <option key={c.slug} value={c.slug}>
                       {c.label}
                     </option>
                   ))}
+                  {publications.some((p) => isLegacyArchiveCategory(p.category)) && (
+                    <option value="needs_review">
+                      بانتظار مراجعة التصنيف
+                    </option>
+                  )}
                 </select>
                 <select
                   value={filterStatus}
@@ -1117,6 +1142,11 @@ export function AdminDashboardClient({
                             <span className="px-2 py-0.5 rounded border border-[#D5BE94] bg-[#FFFDF9] font-bold">
                               {getCategoryLabel(item.category)}
                             </span>
+                            {isLegacyArchiveCategory(item.category) && (
+                              <span className="px-2 py-0.5 rounded bg-amber-100 border border-amber-300 text-amber-900 font-bold">
+                                يحتاج مراجعة (سابقاً: {getLegacyCategoryAdminLabel(item.category)})
+                              </span>
+                            )}
                             <span
                               className={`px-2 py-0.5 rounded font-bold ${
                                 item.status === "published"
@@ -1330,17 +1360,21 @@ export function AdminDashboardClient({
                     <div className="space-y-1">
                       <label className="text-xs font-bold">التصنيف</label>
                       <select
-                        value={pubCategory}
+                        value={isValidCategory(pubCategory) ? pubCategory : ""}
                         onChange={(e) => setPubCategory(e.target.value)}
+                        required
                         className="w-full rounded-lg border border-[#D5BE94] bg-[#FFFDF9] px-3 py-2 text-xs font-medium"
                       >
-                        {CATEGORIES.filter((c) => c.slug !== "books").map(
-                          (c) => (
-                            <option key={c.slug} value={c.slug}>
-                              {c.label}
-                            </option>
-                          )
+                        {!isValidCategory(pubCategory) && (
+                          <option value="" disabled>
+                            اختر التصنيف الجديد (السابق: {getLegacyCategoryAdminLabel(pubCategory)})
+                          </option>
                         )}
+                        {CATEGORIES.map((c) => (
+                          <option key={c.slug} value={c.slug}>
+                            {c.label}
+                          </option>
+                        ))}
                       </select>
                     </div>
 

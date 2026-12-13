@@ -36,7 +36,7 @@ export default function SubscribePage() {
               <ul className="space-y-2.5 pt-2 text-xs sm:text-sm text-[#5E5750]">
                 <li className="flex items-center gap-2.5">
                   <ScrollText className="w-4 h-4 text-[#76232C] shrink-0" />
-                  <span>إشعار فوري عند نشر المقالات والبحوث المحكمة</span>
+                  <span>إشعار فوري عند نشر المراجعات والمقالات والآراء</span>
                 </li>
                 <li className="flex items-center gap-2.5">
                   <BookOpen className="w-4 h-4 text-[#244C3B] shrink-0" />
@@ -44,7 +44,7 @@ export default function SubscribePage() {
                 </li>
                 <li className="flex items-center gap-2.5">
                   <Feather className="w-4 h-4 text-[#B89554] shrink-0" />
-                  <span>مختارات الشعر والأدب دون رسائل مزعجة</span>
+                  <span>مختارات القصائد والقصص دون رسائل مزعجة</span>
                 </li>
               </ul>
 

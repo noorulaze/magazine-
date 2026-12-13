@@ -8,7 +8,7 @@ import { getCachedArchiveData } from "@/lib/public-cache";
 export const metadata: Metadata = {
   title: "الأرشيف",
   description:
-    "تصفح المقالات والمقالات الفكرية والبحوث والدراسات والشعر والمراجعات والمنشورات في أرشيف الإرشاد.",
+    "تصفح المراجعات والمقالات والقصائد والقصص والآراء في أرشيف الإرشاد.",
 };
 
 function ArchiveControlsPlaceholder() {
@@ -54,7 +54,7 @@ export default async function ArchivePage() {
                 الأرشيف
               </h1>
               <p className="text-sm sm:text-base text-[#5E5750] max-w-2xl mx-auto lg:mx-0 leading-relaxed font-reading">
-                تصفح المقالات، والمقالات الفكرية، والبحوث والدراسات، والشعر، والمراجعات، والمنشورات في مكان واحد.
+                تصفح المراجعات والمقالات والقصائد والقصص والآراء في مكان واحد.
               </p>
             </div>
             <div className="hidden lg:block lg:col-span-5 relative h-52 xl:h-56 bg-[#EFE2D1]">

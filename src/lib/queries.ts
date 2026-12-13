@@ -6,7 +6,7 @@ import {
 } from "./db";
 import { ensureSeeded } from "./seed";
 import { MOCK_BOOKS, MOCK_PROFILE, MOCK_PUBLICATIONS } from "./mock-data";
-import type { CategorySlug } from "./constants";
+import { resolvePublicCategorySlug, type CategorySlug, type LegacyCategorySlug } from "./constants";
 import type {
   AdminStats,
   Book,
@@ -126,7 +126,7 @@ function mapPublication(row: RawPublication): Publication {
     id: Number(row.id),
     title: row.title,
     slug: row.slug,
-    category: row.category as CategorySlug,
+    category: row.category as CategorySlug | LegacyCategorySlug,
     excerpt: row.excerpt,
     contentHtml: row.content_html,
     coverImage: row.cover_image,
@@ -329,7 +329,13 @@ export async function queryPublications(
   if (isVercelWithoutPersistentDb()) {
     let list = MOCK_PUBLICATIONS.filter((p) => {
       if (status !== "all" && p.status !== status) return false;
-      if (category && category !== "all" && p.category !== category) return false;
+      if (category && category !== "all") {
+        if (category === "articles") {
+          if (resolvePublicCategorySlug(p.category) !== "articles") return false;
+        } else if (p.category !== category) {
+          return false;
+        }
+      }
       if (featuredOnly && !p.featured) return false;
       if (search && search.trim()) {
         const q = search.trim().toLowerCase();
@@ -370,8 +376,12 @@ export async function queryPublications(
     params.push(status);
   }
   if (category && category !== "all") {
-    where.push("category = ?");
-    params.push(category);
+    if (category === "articles") {
+      where.push("category IN ('articles', 'research', 'essays', 'publications')");
+    } else {
+      where.push("category = ?");
+      params.push(category);
+    }
   }
   if (featuredOnly) {
     where.push("featured = 1");
@@ -635,8 +645,12 @@ export async function getAdminStats(): Promise<AdminStats> {
       featuredPubs: MOCK_PUBLICATIONS.filter((p) => p.featured).length,
       totalBooks: MOCK_BOOKS.length,
       publishedBooks: MOCK_BOOKS.filter((b) => b.status === "published").length,
-      totalResearch: MOCK_PUBLICATIONS.filter((p) => p.category === "research")
-        .length,
+      totalResearch: MOCK_PUBLICATIONS.filter(
+        (p) =>
+          p.category === "research" ||
+          p.category === "essays" ||
+          p.category === "publications"
+      ).length,
       subscribers: 0,
       subscribersActive: 0,
       subscribersUnsubscribed: 0,
@@ -656,7 +670,7 @@ export async function getAdminStats(): Promise<AdminStats> {
       COALESCE(SUM(CASE WHEN status = 'published' THEN 1 ELSE 0 END), 0) as published,
       COALESCE(SUM(CASE WHEN status = 'draft' THEN 1 ELSE 0 END), 0) as drafts,
       COALESCE(SUM(CASE WHEN featured = 1 THEN 1 ELSE 0 END), 0) as featured,
-      COALESCE(SUM(CASE WHEN category = 'research' THEN 1 ELSE 0 END), 0) as research
+      COALESCE(SUM(CASE WHEN category IN ('research', 'essays', 'publications') THEN 1 ELSE 0 END), 0) as research
      FROM publications`
   );
 

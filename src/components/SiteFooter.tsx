@@ -17,12 +17,11 @@ const NAV_LINKS = [
 ] as const;
 
 const ARCHIVE_LINKS = [
-  { href: "/archive?category=articles", label: "المقالات" },
-  { href: "/archive?category=essays", label: "المقالات الفكرية" },
-  { href: "/archive?category=research", label: "البحوث والدراسات" },
-  { href: "/archive?category=poetry", label: "الشعر" },
-  { href: "/archive?category=reviews", label: "المراجعات" },
-  { href: "/books", label: "المؤلفات" },
+  { href: "/archive?category=reviews", label: "مراجعات" },
+  { href: "/archive?category=articles", label: "مقالات" },
+  { href: "/archive?category=poetry", label: "قصائد" },
+  { href: "/archive?category=stories", label: "قصص" },
+  { href: "/archive?category=opinions", label: "آراء" },
 ] as const;
 
 const LEGAL_LINKS = [
