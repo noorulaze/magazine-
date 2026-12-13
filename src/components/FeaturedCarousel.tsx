@@ -8,6 +8,73 @@ import { getCategoryLabel } from "@/lib/constants";
 import { formatArabicDate, toArabicDigits } from "@/lib/format";
 import type { Publication } from "@/lib/types";
 
+const KNOWN_EDITORIAL_RE =
+  /^\/images\/(archive-library|essay-qalam|research-manuscripts|cover-heritage|cover-philosophy|cover-poetry)\.jpg$/i;
+
+function AdaptiveCarouselMedia({
+  src,
+  alt,
+  priority = false,
+  variant,
+}: {
+  src: string;
+  alt: string;
+  priority?: boolean;
+  variant: "main" | "thumb";
+}) {
+  const isKnownLocal = KNOWN_EDITORIAL_RE.test(src);
+  const [detected, setDetected] = useState<{
+    src: string;
+    fit: "cover" | "contain";
+  } | null>(null);
+
+  if (isKnownLocal) {
+    const isPortraitCover = /\/images\/cover-/i.test(src);
+    return (
+      <EditorialImage
+        src={src}
+        alt={alt}
+        mode={isPortraitCover ? "contain" : "editorial"}
+        priority={priority}
+        useThumbPosition={variant === "thumb" && !isPortraitCover}
+        className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-105"
+      />
+    );
+  }
+
+  const activeFit =
+    detected?.src === src ? detected.fit : "contain";
+
+  return (
+    /* eslint-disable-next-line @next/next/no-img-element */
+    <img
+      src={src}
+      alt={alt}
+      loading={priority ? "eager" : "lazy"}
+      decoding={priority ? "sync" : "async"}
+      fetchPriority={priority ? "high" : "auto"}
+      onLoad={(e) => {
+        const { naturalWidth, naturalHeight } = e.currentTarget;
+        if (!naturalWidth || !naturalHeight) return;
+        const ratio = naturalWidth / naturalHeight;
+        // Keep portrait and square images uncropped via contain; fill widescreen images neatly.
+        const fit =
+          variant === "main"
+            ? ratio >= 1.35
+              ? "cover"
+              : "contain"
+            : ratio > 1.15
+              ? "cover"
+              : "contain";
+        setDetected({ src, fit });
+      }}
+      className={`w-full h-full object-center transition-transform duration-300 ease-out group-hover:scale-105 ${
+        activeFit === "cover" ? "object-cover" : "object-contain"
+      }`}
+    />
+  );
+}
+
 export function FeaturedCarousel({ items }: { items: Publication[] }) {
   const [activeIdx, setActiveIdx] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -56,25 +123,24 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
       onMouseLeave={() => setPaused(false)}
       className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch"
     >
-      {/* Primary Wide Editorial Feature Card */}
+      {/* Primary Wide Editorial Feature Card — strictly locked height across slides & image ratios */}
       <div className="lg:col-span-8 rounded-2xl border border-[#D5BE94]/80 bg-[#FFFDF9] overflow-hidden shadow-[0_12px_34px_rgba(40,36,33,0.06)] flex flex-col justify-between">
         <div
           key={active.id}
-          className="grid grid-cols-1 md:grid-cols-12 flex-1 animate-soft-fade"
+          className="grid grid-cols-1 md:grid-cols-12 md:h-[310px] lg:h-[340px] animate-soft-fade"
         >
-          {/* Generous Blended Artwork Column */}
-          <div className="md:col-span-6 xl:col-span-7 relative min-h-[220px] sm:min-h-[260px] lg:min-h-[340px] bg-[#FAF6EF]">
+          {/* Fixed-dimension Artwork Column (container controls image, never vice versa) */}
+          <div className="md:col-span-6 xl:col-span-7 relative h-[220px] sm:h-[250px] md:h-full overflow-hidden bg-[#FAF6EF]">
             <Link
               href={`/articles/${active.slug}`}
               prefetch={false}
-              className="group block w-full h-full overflow-hidden"
+              className="group block absolute inset-0 overflow-hidden bg-[#FAF6EF]"
             >
-              <EditorialImage
+              <AdaptiveCarouselMedia
                 src={active.coverImage}
                 alt={active.title}
-                mode="editorial"
                 priority={activeIdx === 0}
-                className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-105"
+                variant="main"
               />
             </Link>
             {/* Soft edge blend into card body on desktop */}
@@ -89,8 +155,8 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
           </div>
 
           {/* Editorial Content Column */}
-          <div className="md:col-span-6 xl:col-span-5 p-5 sm:p-6 xl:p-7 flex flex-col justify-between gap-4">
-            <div className="space-y-3">
+          <div className="md:col-span-6 xl:col-span-5 h-[282px] sm:h-[268px] md:h-full p-5 sm:p-6 xl:p-7 flex flex-col justify-between gap-3 sm:gap-4 overflow-hidden">
+            <div className="space-y-2.5 sm:space-y-3 min-w-0">
               <div className="flex flex-wrap items-center gap-3 text-xs text-[#77716A]">
                 <span className="inline-flex items-center gap-1">
                   <Calendar className="w-3.5 h-3.5 text-[#B89554]" />
@@ -102,7 +168,7 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
                 </span>
               </div>
 
-              <h3 className="text-xl sm:text-2xl xl:text-[26px] font-extrabold text-[#282421] leading-[1.4] font-reading">
+              <h3 className="text-xl sm:text-2xl xl:text-[26px] font-extrabold text-[#282421] leading-[1.38] line-clamp-3 font-reading">
                 <Link
                   href={`/articles/${active.slug}`}
                   prefetch={false}
@@ -112,18 +178,18 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
                 </Link>
               </h3>
 
-              <p className="text-xs sm:text-sm text-[#5E5750] leading-[1.9] line-clamp-3 font-reading">
+              <p className="text-xs sm:text-sm text-[#5E5750] leading-[1.85] line-clamp-2 xl:line-clamp-3 font-reading">
                 {active.excerpt}
               </p>
             </div>
 
-            <div className="pt-2 flex items-center justify-between gap-3">
-              <span className="text-xs font-bold text-[#76523B]">
+            <div className="pt-2 flex items-center justify-between gap-3 shrink-0">
+              <span className="text-xs font-bold text-[#76523B] truncate">
                 {active.authorName}
               </span>
               <Link
                 href={`/articles/${active.slug}`}
-                className="group min-h-[44px] min-[1024px]:min-h-[40px] inline-flex items-center gap-1.5 px-4 rounded-full bg-[#76232C] text-[#FAF6EF] text-xs font-bold hover:bg-[#5C1820] transition-colors duration-150 shadow-xs"
+                className="group min-h-[44px] min-[1024px]:min-h-[40px] shrink-0 inline-flex items-center gap-1.5 px-4 rounded-full bg-[#76232C] text-[#FAF6EF] text-xs font-bold hover:bg-[#5C1820] transition-colors duration-150 shadow-xs"
               >
                 <span>قراءة المادة</span>
                 <ArrowLeft className="w-3.5 h-3.5 transition-transform duration-150 group-hover:-translate-x-0.5" />
@@ -134,7 +200,7 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
 
         {/* Sleek Carousel Controls */}
         {total > 1 && (
-          <div className="flex items-center justify-between gap-4 px-5 sm:px-6 py-3 bg-[#EFE2D1]/35 border-t border-[#E3D8C9]">
+          <div className="h-[68px] lg:h-[58px] flex items-center justify-between gap-4 px-5 sm:px-6 bg-[#EFE2D1]/35 border-t border-[#E3D8C9] shrink-0">
             <div className="flex items-center gap-1 min-[1024px]:gap-2">
               {safeItems.map((it, i) => (
                 <button
@@ -180,12 +246,12 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
         )}
       </div>
 
-      {/* Companion Quick-Access Editorial Stack */}
-      <div className="lg:col-span-4 flex flex-col gap-4 justify-between">
+      {/* Companion Quick-Access Editorial Stack — fixed height independent of image or title length */}
+      <div className="lg:col-span-4 flex flex-col gap-4">
         {companions.map(({ item, i }, idx) => (
           <div
             key={item.id}
-            className={`group flex-1 rounded-2xl border p-4 flex gap-4 items-center transition-[transform,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md ${
+            className={`group h-[144px] sm:h-[150px] lg:h-[192px] rounded-2xl border p-4 flex gap-4 items-center overflow-hidden transition-[transform,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md ${
               idx === 0
                 ? "border-[#D5BE94]/80 bg-gradient-to-bl from-[#EFE2D1]/65 to-[#FFFDF9] hover:border-[#76232C]/50"
                 : "border-[#E3D8C9] bg-[#FFFDF9] hover:border-[#244C3B]/50"
@@ -194,25 +260,25 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
             <Link
               href={`/articles/${item.slug}`}
               prefetch={false}
-              className="w-20 h-20 sm:w-28 sm:h-28 rounded-xl overflow-hidden border border-[#D5BE94]/70 shrink-0 bg-[#FAF6EF]"
+              className="relative w-20 h-20 sm:w-28 sm:h-28 rounded-xl overflow-hidden border border-[#D5BE94]/70 shrink-0 bg-[#FAF6EF] block"
             >
-              <EditorialImage
-                src={item.coverImage}
-                alt={item.title}
-                mode="editorial"
-                useThumbPosition
-                className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-105"
-              />
+              <span className="absolute inset-0 block overflow-hidden">
+                <AdaptiveCarouselMedia
+                  src={item.coverImage}
+                  alt={item.title}
+                  variant="thumb"
+                />
+              </span>
             </Link>
             <div className="min-w-0 flex-1 space-y-1.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="px-2 py-0.5 rounded-full bg-[#244C3B]/10 text-[10px] font-bold text-[#244C3B]">
+                <span className="px-2 py-0.5 rounded-full bg-[#244C3B]/10 text-[10px] font-bold text-[#244C3B] whitespace-nowrap">
                   {getCategoryLabel(item.category)}
                 </span>
                 <button
                   type="button"
                   onClick={() => setActiveIdx(i)}
-                  className="min-h-[36px] min-[1024px]:min-h-0 px-1 text-[11px] font-bold text-[#B89554] hover:text-[#76232C] transition-colors duration-150"
+                  className="min-h-[36px] min-[1024px]:min-h-0 px-1 text-[11px] font-bold text-[#B89554] hover:text-[#76232C] transition-colors duration-150 whitespace-nowrap shrink-0"
                 >
                   معاينة هنا
                 </button>
@@ -225,11 +291,11 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
                   {item.title}
                 </Link>
               </h3>
-              <div className="flex items-center gap-2 text-[11px] text-[#77716A]">
-                <Clock className="w-3 h-3 text-[#B89554]" />
+              <div className="flex items-center gap-2 text-[11px] text-[#77716A] truncate">
+                <Clock className="w-3 h-3 text-[#B89554] shrink-0" />
                 <span>{toArabicDigits(item.readingMinutes)} د</span>
                 <span>•</span>
-                <span>{formatArabicDate(item.publishedAt)}</span>
+                <span className="truncate">{formatArabicDate(item.publishedAt)}</span>
               </div>
             </div>
           </div>
