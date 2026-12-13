@@ -3,7 +3,7 @@
 import React, { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, Search, X, ArrowLeft, BookOpen, FileText } from "lucide-react";
+import { Menu, Search, X, ArrowLeft, BookOpen, FileText, Mail } from "lucide-react";
 import { CATEGORIES, getCategoryLabel } from "@/lib/constants";
 import { formatArabicDate } from "@/lib/format";
 import type { Book, Publication } from "@/lib/types";
@@ -106,6 +106,78 @@ function MobileNavLinksView({
 function MobileNavLinksActive({ onNavigate }: { onNavigate: () => void }) {
   const pathname = usePathname() || "";
   return <MobileNavLinksView pathname={pathname} onNavigate={onNavigate} />;
+}
+
+function SubscribeHeaderPillView({
+  active,
+  onClick,
+}: {
+  active: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <Link
+      href="/subscribe"
+      onClick={onClick}
+      aria-label="اشترك في النشرة البريدية"
+      title="اشترك في النشرة البريدية"
+      className={`hidden md:inline-flex items-center gap-1.5 min-h-[44px] lg:min-h-[40px] px-3.5 rounded-full border text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#76232C] ${
+        active
+          ? "bg-[#76232C] border-[#76232C] text-[#FAF6EF] shadow-sm"
+          : "border-[#D5BE94] bg-[#FFFDF9] text-[#76232C] hover:border-[#76232C] hover:bg-[#76232C] hover:text-[#FAF6EF]"
+      }`}
+    >
+      <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
+      <span>اشترك</span>
+    </Link>
+  );
+}
+
+function SubscribeHeaderPillActive({ onClick }: { onClick: () => void }) {
+  const pathname = usePathname() || "";
+  return (
+    <SubscribeHeaderPillView
+      active={isRouteActive(pathname, "/subscribe")}
+      onClick={onClick}
+    />
+  );
+}
+
+function MobileSubscribeLinkView({
+  active,
+  onNavigate,
+}: {
+  active: boolean;
+  onNavigate: () => void;
+}) {
+  return (
+    <Link
+      href="/subscribe"
+      onClick={onNavigate}
+      aria-label="اشترك في النشرة البريدية"
+      className={`min-h-[44px] px-4 rounded-lg border flex items-center justify-between text-sm font-bold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#76232C] ${
+        active
+          ? "bg-[#76232C] border-[#76232C] text-[#FAF6EF]"
+          : "bg-[#FFFDF9] border-[#D5BE94] text-[#76232C] hover:border-[#76232C] hover:bg-[#76232C] hover:text-[#FAF6EF]"
+      }`}
+    >
+      <span className="inline-flex items-center gap-2">
+        <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
+        <span>اشترك</span>
+      </span>
+      <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+    </Link>
+  );
+}
+
+function MobileSubscribeLinkActive({ onNavigate }: { onNavigate: () => void }) {
+  const pathname = usePathname() || "";
+  return (
+    <MobileSubscribeLinkView
+      active={isRouteActive(pathname, "/subscribe")}
+      onNavigate={onNavigate}
+    />
+  );
 }
 
 export function SiteHeader() {
@@ -269,31 +341,52 @@ export function SiteHeader() {
             </Suspense>
           </div>
 
-          {/* End side (Left in RTL): Accessible Editorial Search Pill */}
-          <button
-            type="button"
-            onClick={() => {
-              setSearchOpen((v) => !v);
-              setMenuOpen(false);
-            }}
-            aria-label="بحث في الأرشيف والمكتبة"
-            aria-expanded={searchOpen}
-            className={`min-h-[44px] md:min-h-[40px] px-3.5 md:px-4 rounded-full border flex items-center gap-2.5 text-xs sm:text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#76232C] ${
-              searchOpen
-                ? "bg-[#76232C] border-[#76232C] text-[#FAF6EF] shadow-sm"
-                : "border-[#D5BE94] bg-[#EFE2D1]/70 text-[#282421] hover:border-[#76232C] hover:bg-[#FFFDF9]"
-            }`}
-          >
-            <Search
-              className={`w-4 h-4 shrink-0 transition-colors duration-150 ${
-                searchOpen ? "text-[#FAF6EF]" : "text-[#76232C]"
+          {/* End side (Left in RTL): Subscription Link + Editorial Search Pill */}
+          <div className="flex items-center gap-2 shrink-0">
+            <Suspense
+              fallback={
+                <SubscribeHeaderPillView
+                  active={false}
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setSearchOpen(false);
+                  }}
+                />
+              }
+            >
+              <SubscribeHeaderPillActive
+                onClick={() => {
+                  setMenuOpen(false);
+                  setSearchOpen(false);
+                }}
+              />
+            </Suspense>
+
+            <button
+              type="button"
+              onClick={() => {
+                setSearchOpen((v) => !v);
+                setMenuOpen(false);
+              }}
+              aria-label="بحث في الأرشيف والمكتبة"
+              aria-expanded={searchOpen}
+              className={`min-h-[44px] md:min-h-[40px] px-3.5 md:px-4 rounded-full border flex items-center gap-2.5 text-xs sm:text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#76232C] ${
+                searchOpen
+                  ? "bg-[#76232C] border-[#76232C] text-[#FAF6EF] shadow-sm"
+                  : "border-[#D5BE94] bg-[#EFE2D1]/70 text-[#282421] hover:border-[#76232C] hover:bg-[#FFFDF9]"
               }`}
-            />
-            <span className="md:hidden">بحث</span>
-            <span className="hidden md:inline text-[#77716A]">
-              {searchOpen ? "إغلاق البحث" : "ابحث في الأرشيف..."}
-            </span>
-          </button>
+            >
+              <Search
+                className={`w-4 h-4 shrink-0 transition-colors duration-150 ${
+                  searchOpen ? "text-[#FAF6EF]" : "text-[#76232C]"
+                }`}
+              />
+              <span className="md:hidden">بحث</span>
+              <span className="hidden md:inline text-[#77716A]">
+                {searchOpen ? "إغلاق البحث" : "ابحث في الأرشيف..."}
+              </span>
+            </button>
+          </div>
         </nav>
 
         {/* Mobile Backdrop & Animated Navigation Drawer */}
@@ -317,6 +410,19 @@ export function SiteHeader() {
                   <MobileNavLinksActive onNavigate={() => setMenuOpen(false)} />
                 </Suspense>
               </div>
+
+              <Suspense
+                fallback={
+                  <MobileSubscribeLinkView
+                    active={false}
+                    onNavigate={() => setMenuOpen(false)}
+                  />
+                }
+              >
+                <MobileSubscribeLinkActive
+                  onNavigate={() => setMenuOpen(false)}
+                />
+              </Suspense>
 
               <div className="pt-3 border-t border-[#E3D8C9]">
                 <p className="text-xs text-[#77716A] mb-2 font-medium">
