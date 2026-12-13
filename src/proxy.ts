@@ -6,12 +6,22 @@ export function proxy(request: NextRequest) {
 
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {
     if (pathname === "/admin/login") {
-      return NextResponse.next();
+      const loginRes = NextResponse.next();
+      loginRes.headers.set("Cache-Control", "no-store, private, must-revalidate");
+      return loginRes;
     }
     const session = request.cookies.get("al_irshad_session")?.value;
     if (!session) {
-      return NextResponse.redirect(new URL("/admin/login", request.url));
+      const redirectRes = NextResponse.redirect(
+        new URL("/admin/login", request.url)
+      );
+      redirectRes.headers.set("Cache-Control", "no-store, private, must-revalidate");
+      return redirectRes;
     }
+    const adminRes = NextResponse.next();
+    adminRes.headers.set("Cache-Control", "no-store, private, must-revalidate");
+    adminRes.headers.set("Pragma", "no-cache");
+    return adminRes;
   }
 
   return NextResponse.next();

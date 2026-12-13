@@ -16,6 +16,41 @@ const SECRET_FILE = path.join(process.cwd(), "data", ".session-secret");
 
 declare global {
   var __alIrshadRuntimeSecret: string | undefined;
+  var __alIrshadRevokedTokens: Map<string, number> | undefined;
+}
+
+const WEAK_ADMIN_PASSWORDS = new Set([
+  "admin",
+  "admin123",
+  "password",
+  "123456",
+  "12345678",
+  "irshad@2026",
+  "qwerty",
+]);
+
+function timingSafeCompareStrings(a: string, b: string): boolean {
+  const da = crypto.createHash("sha256").update(a, "utf8").digest();
+  const db = crypto.createHash("sha256").update(b, "utf8").digest();
+  return crypto.timingSafeEqual(da, db);
+}
+
+function tokenDigest(token: string): string {
+  return crypto.createHash("sha256").update(token, "utf8").digest("hex");
+}
+
+function getRevokedTokenMap(): Map<string, number> {
+  if (!global.__alIrshadRevokedTokens) {
+    global.__alIrshadRevokedTokens = new Map();
+  }
+  const map = global.__alIrshadRevokedTokens;
+  if (map.size > 500) {
+    const now = Date.now();
+    for (const [k, exp] of map.entries()) {
+      if (exp <= now) map.delete(k);
+    }
+  }
+  return map;
 }
 
 async function getSessionSecret(): Promise<string> {
@@ -142,6 +177,27 @@ export async function verifySessionToken(
     if (!decoded.userId || !decoded.email || decoded.role !== "admin") {
       return null;
     }
+
+    const digest = tokenDigest(token);
+    const revokedMap = getRevokedTokenMap();
+    if (revokedMap.has(digest)) {
+      return null;
+    }
+    if (!isVercelWithoutPersistentDb()) {
+      try {
+        const revRow = await dbGet<{ value: string }>(
+          "SELECT value FROM app_settings WHERE key = ? LIMIT 1",
+          [`revoked_tok:${digest.slice(0, 40)}`]
+        );
+        if (revRow) {
+          revokedMap.set(digest, decoded.exp);
+          return null;
+        }
+      } catch {
+        // Ignore transient lookup issues while checking DB revocation
+      }
+    }
+
     return {
       userId: Number(decoded.userId),
       email: String(decoded.email),
@@ -184,7 +240,124 @@ export async function setSessionCookie(user: SessionUser): Promise<void> {
 
 export async function clearSessionCookie(): Promise<void> {
   const store = await cookies();
+  const hdrs = await headers();
+  const proto = hdrs.get("x-forwarded-proto") || "";
+  const host = (hdrs.get("host") || "").toLowerCase();
+  const isLoopback =
+    host.startsWith("localhost") ||
+    host.startsWith("127.0.0.1") ||
+    host.startsWith("[::1]");
+  const useSecure =
+    proto === "https" ||
+    process.env.FORCE_SECURE_COOKIE === "true" ||
+    (process.env.NODE_ENV === "production" && !isLoopback);
+
+  store.set(SESSION_COOKIE, "", {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: useSecure,
+    path: "/",
+    maxAge: 0,
+  });
   store.delete(SESSION_COOKIE);
+}
+
+export async function revokeSessionToken(token: string | undefined): Promise<void> {
+  if (!token) return;
+  const digest = tokenDigest(token);
+  const expFallback = Date.now() + 1000 * 60 * 60 * 24 * 7;
+  getRevokedTokenMap().set(digest, expFallback);
+
+  if (!isVercelWithoutPersistentDb()) {
+    try {
+      await dbRun(
+        `INSERT INTO app_settings (key, value, updated_at)
+         VALUES (?, ?, ?)
+         ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
+        [`revoked_tok:${digest.slice(0, 40)}`, String(expFallback), new Date().toISOString()]
+      );
+    } catch {
+      // In-memory revocation still stays active cleanly
+    }
+  }
+}
+
+export async function getRawSessionCookieToken(): Promise<string | undefined> {
+  const store = await cookies();
+  return store.get(SESSION_COOKIE)?.value;
+}
+
+export function getConfiguredAdminUsername(): string {
+  return (process.env.ADMIN_USERNAME || "admin123").trim().toLowerCase();
+}
+
+export function getEnvAdminConfig(): {
+  configured: boolean;
+  username: string;
+  legacyEmail: string;
+  passwordHash: string;
+  plainPassword: string;
+  fingerprint: string;
+} {
+  const username = getConfiguredAdminUsername();
+  const legacyEmail = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+  const rawHash = (process.env.ADMIN_PASSWORD_HASH || "").trim();
+  const rawPlain = process.env.ADMIN_PASSWORD || "";
+
+  const validHash =
+    rawHash.includes(":") && rawHash.split(":").every((part) => part.length > 0)
+      ? rawHash
+      : "";
+
+  const plainOk =
+    Boolean(rawPlain) &&
+    rawPlain.trim().length >= 8 &&
+    !WEAK_ADMIN_PASSWORDS.has(rawPlain.trim().toLowerCase());
+
+  const configured = Boolean(validHash || plainOk);
+  const fingerprint = configured
+    ? crypto
+        .createHash("sha256")
+        .update(`${username}|${legacyEmail}|${validHash || rawPlain}`, "utf8")
+        .digest("hex")
+        .slice(0, 24)
+    : "";
+
+  return {
+    configured,
+    username,
+    legacyEmail,
+    passwordHash: validHash,
+    plainPassword: plainOk ? rawPlain : "",
+    fingerprint,
+  };
+}
+
+export function verifyEnvAdminCredentials(
+  identifierInput: string,
+  passwordInput: string
+): { configured: boolean; valid: boolean } {
+  const cfg = getEnvAdminConfig();
+  if (!cfg.configured) {
+    return { configured: false, valid: false };
+  }
+  const normalizedId = identifierInput.trim().toLowerCase();
+  const idMatches =
+    timingSafeCompareStrings(normalizedId, cfg.username) ||
+    (Boolean(cfg.legacyEmail) && timingSafeCompareStrings(normalizedId, cfg.legacyEmail));
+
+  if (!idMatches || !passwordInput) {
+    return { configured: true, valid: false };
+  }
+
+  let passMatches = false;
+  if (cfg.passwordHash) {
+    passMatches = verifyPassword(passwordInput, cfg.passwordHash);
+  } else if (cfg.plainPassword) {
+    passMatches = timingSafeCompareStrings(passwordInput, cfg.plainPassword);
+  }
+
+  return { configured: true, valid: passMatches };
 }
 
 export async function requireAdmin(): Promise<SessionUser | null> {

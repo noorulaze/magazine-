@@ -560,9 +560,12 @@ export function AdminDashboardClient({
   }
 
   async function handleLogout() {
-    await fetch("/api/auth/logout", { method: "POST" });
-    router.push("/admin/login");
-    router.refresh();
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } finally {
+      router.replace("/");
+      router.refresh();
+    }
   }
 
   const filteredPublications = publications.filter((p) => {

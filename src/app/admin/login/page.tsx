@@ -7,7 +7,7 @@ import { Lock, ArrowRight, BookOpen, AlertCircle } from "lucide-react";
 
 export default function AdminLoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -20,7 +20,7 @@ export default function AdminLoginPage() {
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ username, password }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -64,10 +64,10 @@ export default function AdminLoginPage() {
             </div>
             <div>
               <h1 className="text-lg font-extrabold text-[#282421]">
-                تسجيل دخول الإدارة
+                التحقق من صلاحية الإدارة
               </h1>
               <p className="text-xs text-[#77716A]">
-                أدخل بيانات حساب المشرف للوصول إلى لوحة التحكم
+                أدخل اسم المستخدم وكلمة المرور للوصول إلى لوحة التحكم
               </p>
             </div>
           </div>
@@ -75,21 +75,22 @@ export default function AdminLoginPage() {
           <div className="space-y-4">
             <div className="space-y-1.5">
               <label
-                htmlFor="email"
+                htmlFor="username"
                 className="block text-xs font-bold text-[#282421]"
               >
-                البريد الإلكتروني للإدارة
+                اسم المستخدم
               </label>
               <input
-                id="email"
-                type="email"
+                id="username"
+                name="username"
+                type="text"
                 required
                 dir="ltr"
                 autoComplete="username"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@alirshad.org"
-                className="w-full rounded-xl border border-[#D5BE94] bg-[#FAF6EF] px-4 py-2.5 text-sm text-left text-[#282421] focus:outline-none focus:border-[#76232C] focus:ring-2 focus:ring-[#76232C]/15"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="أدخل اسم المستخدم"
+                className="w-full min-h-[46px] rounded-xl border border-[#D5BE94] bg-[#FAF6EF] px-4 py-2.5 text-sm text-left text-[#282421] placeholder:text-right placeholder:text-[#77716A] focus:outline-none focus:border-[#76232C] focus:ring-2 focus:ring-[#76232C]/15"
               />
             </div>
 
@@ -102,6 +103,7 @@ export default function AdminLoginPage() {
               </label>
               <input
                 id="password"
+                name="password"
                 type="password"
                 required
                 dir="ltr"
@@ -109,7 +111,7 @@ export default function AdminLoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full rounded-xl border border-[#D5BE94] bg-[#FAF6EF] px-4 py-2.5 text-sm text-left text-[#282421] focus:outline-none focus:border-[#76232C] focus:ring-2 focus:ring-[#76232C]/15"
+                className="w-full min-h-[46px] rounded-xl border border-[#D5BE94] bg-[#FAF6EF] px-4 py-2.5 text-sm text-left text-[#282421] focus:outline-none focus:border-[#76232C] focus:ring-2 focus:ring-[#76232C]/15"
               />
             </div>
           </div>

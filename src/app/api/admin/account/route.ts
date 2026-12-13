@@ -1,5 +1,10 @@
 import { NextResponse } from "next/server";
-import { hashPassword, requireAdmin, verifyPassword } from "@/lib/auth";
+import {
+  getEnvAdminConfig,
+  hashPassword,
+  requireAdmin,
+  verifyPassword,
+} from "@/lib/auth";
 import {
   assertPersistentWritesReady,
   dbGet,
@@ -56,6 +61,23 @@ export async function POST(req: Request) {
       hashPassword(newPassword),
       admin.userId,
     ]);
+
+    const now = new Date().toISOString();
+    const envCfg = getEnvAdminConfig();
+    await dbRun(
+      `INSERT INTO app_settings (key, value, updated_at)
+       VALUES ('admin_password_overridden', '1', ?)
+       ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
+      [now]
+    );
+    if (envCfg.configured) {
+      await dbRun(
+        `INSERT INTO app_settings (key, value, updated_at)
+         VALUES ('admin_env_fingerprint', ?, ?)
+         ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
+        [envCfg.fingerprint, now]
+      );
+    }
 
     return NextResponse.json({
       ok: true,

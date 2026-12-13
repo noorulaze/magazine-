@@ -1,5 +1,5 @@
 import { dbAll, dbGet, dbInsert, dbRun, isVercelWithoutPersistentDb } from "./db";
-import { hashPassword } from "./auth";
+import { getEnvAdminConfig, hashPassword } from "./auth";
 import { MOCK_BOOKS, MOCK_PROFILE, MOCK_PUBLICATIONS } from "./mock-data";
 
 export async function ensureSeeded(): Promise<void> {
@@ -12,17 +12,22 @@ export async function ensureSeeded(): Promise<void> {
     "SELECT COUNT(*) as c FROM users"
   );
   if (Number(userCountRow?.c ?? 0) === 0) {
-    const adminEmail = (
-      process.env.ADMIN_EMAIL || "admin@alirshad.org"
-    )
-      .trim()
-      .toLowerCase();
-    const adminPass = process.env.ADMIN_PASSWORD || "Irshad@2026";
-    await dbInsert(
-      `INSERT INTO users (email, name, password_hash, role, created_at)
-       VALUES (?, ?, ?, 'admin', ?)`,
-      [adminEmail, "مدير الأرشيف", hashPassword(adminPass), now]
-    );
+    const envCfg = getEnvAdminConfig();
+    if (envCfg.configured) {
+      const storedHash =
+        envCfg.passwordHash || hashPassword(envCfg.plainPassword);
+      await dbInsert(
+        `INSERT INTO users (email, name, password_hash, role, created_at)
+         VALUES (?, ?, ?, 'admin', ?)`,
+        [envCfg.username, "مدير الأرشيف", storedHash, now]
+      );
+      await dbRun(
+        `INSERT INTO app_settings (key, value, updated_at)
+         VALUES ('admin_env_fingerprint', ?, ?)
+         ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
+        [envCfg.fingerprint, now]
+      );
+    }
   }
 
   const profileCountRow = await dbGet<{ c: number | string }>(

@@ -2,10 +2,18 @@ import { NextResponse } from "next/server";
 import {
   checkRateLimit,
   dbGet,
+  dbInsert,
+  dbRun,
   isVercelWithoutPersistentDb,
 } from "@/lib/db";
 import { ensureSeeded } from "@/lib/seed";
-import { setSessionCookie, verifyPassword } from "@/lib/auth";
+import {
+  getEnvAdminConfig,
+  hashPassword,
+  setSessionCookie,
+  verifyEnvAdminCredentials,
+  verifyPassword,
+} from "@/lib/auth";
 import { getClientIp, verifySameOrigin } from "@/lib/security";
 
 export async function POST(req: Request) {
@@ -21,33 +29,164 @@ export async function POST(req: Request) {
         error:
           "تم تجاوز الحد المسموح لمحاولات الدخول. يرجى الانتظار ١٥ دقيقة ثم المحاولة مجدداً.",
       },
-      { status: 429 }
+      {
+        status: 429,
+        headers: { "Retry-After": String(rate.retryAfterSeconds) },
+      }
     );
   }
 
-  if (isVercelWithoutPersistentDb()) {
+  let body: Record<string, unknown>;
+  try {
+    body = await req.json();
+  } catch {
     return NextResponse.json(
-      {
-        error:
-          "يلزم ربط قاعدة بيانات PostgreSQL دائمة (DATABASE_URL) في بيئة الإنتاج لتسجيل الدخول وإدارة المحتوى.",
-      },
-      { status: 503 }
+      { error: "صيغة الطلب غير صالحة." },
+      { status: 400 }
     );
   }
+
+  const identifier = String(body?.username ?? body?.email ?? "")
+    .trim()
+    .toLowerCase();
+  const password = String(body?.password ?? "");
+
+  if (!identifier || !password) {
+    return NextResponse.json(
+      { error: "يرجى إدخال اسم المستخدم وكلمة المرور." },
+      { status: 400 }
+    );
+  }
+
+  // Never allow special entry identifier as a password bypass
+  if (password.trim().toLowerCase() === "admin123") {
+    return NextResponse.json(
+      { error: "بيانات الدخول غير صحيحة." },
+      { status: 401 }
+    );
+  }
+
+  const envCfg = getEnvAdminConfig();
 
   try {
-    const body = await req.json();
-    const email = String(body?.email ?? "").trim().toLowerCase();
-    const password = String(body?.password ?? "");
+    if (isVercelWithoutPersistentDb()) {
+      if (!envCfg.configured) {
+        return NextResponse.json(
+          {
+            error:
+              "لم يتم إعداد كلمة مرور المشرف على الخادم بعد. يرجى ضبط ADMIN_PASSWORD_HASH في متغيرات البيئة.",
+          },
+          { status: 503 }
+        );
+      }
 
-    if (!email || !password) {
-      return NextResponse.json(
-        { error: "يرجى إدخال البريد الإلكتروني وكلمة المرور." },
-        { status: 400 }
-      );
+      const envAuth = verifyEnvAdminCredentials(identifier, password);
+      if (!envAuth.valid) {
+        return NextResponse.json(
+          { error: "بيانات الدخول غير صحيحة." },
+          { status: 401 }
+        );
+      }
+
+      const sessionUser = {
+        userId: 1,
+        email: envCfg.username,
+        name: "مدير الأرشيف",
+        role: "admin",
+      };
+      await setSessionCookie(sessionUser);
+      return NextResponse.json({ ok: true, user: sessionUser });
     }
 
     await ensureSeeded();
+
+    const [fpRow, overrideRow, adminCountRow] = await Promise.all([
+      dbGet<{ value: string }>(
+        "SELECT value FROM app_settings WHERE key = 'admin_env_fingerprint' LIMIT 1"
+      ),
+      dbGet<{ value: string }>(
+        "SELECT value FROM app_settings WHERE key = 'admin_password_overridden' LIMIT 1"
+      ),
+      dbGet<{ c: number | string }>(
+        "SELECT COUNT(*) as c FROM users WHERE role = 'admin'"
+      ),
+    ]);
+
+    const hasDbAdmins = Number(adminCountRow?.c ?? 0) > 0;
+    const envRotated =
+      envCfg.configured && fpRow?.value !== envCfg.fingerprint;
+    const useDbOverride = overrideRow?.value === "1" && !envRotated;
+
+    if (!envCfg.configured && !hasDbAdmins) {
+      return NextResponse.json(
+        {
+          error:
+            "لم يتم إعداد كلمة مرور المشرف على الخادم بعد. يرجى ضبط ADMIN_PASSWORD_HASH في متغيرات البيئة.",
+        },
+        { status: 503 }
+      );
+    }
+
+    if (envCfg.configured && !useDbOverride) {
+      const envAuth = verifyEnvAdminCredentials(identifier, password);
+      if (!envAuth.valid) {
+        return NextResponse.json(
+          { error: "بيانات الدخول غير صحيحة." },
+          { status: 401 }
+        );
+      }
+
+      const storedHash = envCfg.passwordHash || hashPassword(password);
+      const now = new Date().toISOString();
+      const existingAdmin = await dbGet<{
+        id: number | string;
+        name: string;
+      }>("SELECT id, name FROM users WHERE role = 'admin' ORDER BY id ASC LIMIT 1");
+
+      let userId: number;
+      let displayName = "مدير الأرشيف";
+
+      if (existingAdmin) {
+        userId = Number(existingAdmin.id);
+        displayName = existingAdmin.name || displayName;
+        await dbRun(
+          "UPDATE users SET email = ?, password_hash = ? WHERE id = ?",
+          [envCfg.username, storedHash, userId]
+        );
+      } else {
+        const inserted = await dbInsert(
+          `INSERT INTO users (email, name, password_hash, role, created_at)
+           VALUES (?, ?, ?, 'admin', ?)`,
+          [envCfg.username, displayName, storedHash, now]
+        );
+        userId = inserted.lastInsertId;
+      }
+
+      await dbRun(
+        `INSERT INTO app_settings (key, value, updated_at)
+         VALUES ('admin_env_fingerprint', ?, ?)
+         ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
+        [envCfg.fingerprint, now]
+      );
+      await dbRun("DELETE FROM app_settings WHERE key = 'admin_password_overridden'");
+
+      const sessionUser = {
+        userId,
+        email: envCfg.username,
+        name: displayName,
+        role: "admin",
+      };
+      await setSessionCookie(sessionUser);
+      return NextResponse.json({
+        ok: true,
+        user: {
+          id: sessionUser.userId,
+          email: sessionUser.email,
+          name: sessionUser.name,
+          role: sessionUser.role,
+        },
+      });
+    }
 
     const user = await dbGet<{
       id: number | string;
@@ -57,7 +196,7 @@ export async function POST(req: Request) {
       role: string;
     }>(
       "SELECT id, email, name, password_hash, role FROM users WHERE LOWER(email) = ? LIMIT 1",
-      [email]
+      [identifier]
     );
 
     if (

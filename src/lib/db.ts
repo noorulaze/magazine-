@@ -729,15 +729,51 @@ export async function assertPersistentWritesReady(): Promise<void> {
   }
 }
 
+declare global {
+  var __alIrshadMemoryRateLimits:
+    | Map<string, { count: number; resetAt: number }>
+    | undefined;
+}
+
 export async function checkRateLimit(
   key: string,
   maxRequests: number,
   windowMs: number
 ): Promise<{ allowed: boolean; remaining: number; retryAfterSeconds: number }> {
   const now = Date.now();
-  // On Vercel before Postgres is attached, fail open cleanly instead of crashing reads
+  // When Postgres is not yet connected on Vercel, enforce an in-memory per-instance rate limit
   if (isVercelWithoutPersistentDb()) {
-    return { allowed: true, remaining: maxRequests, retryAfterSeconds: 0 };
+    if (!global.__alIrshadMemoryRateLimits) {
+      global.__alIrshadMemoryRateLimits = new Map();
+    }
+    const store = global.__alIrshadMemoryRateLimits;
+    if (store.size > 500) {
+      for (const [k, entry] of store.entries()) {
+        if (entry.resetAt <= now) store.delete(k);
+      }
+    }
+    const existing = store.get(key);
+    if (!existing || existing.resetAt <= now) {
+      store.set(key, { count: 1, resetAt: now + windowMs });
+      return {
+        allowed: true,
+        remaining: Math.max(0, maxRequests - 1),
+        retryAfterSeconds: Math.ceil(windowMs / 1000),
+      };
+    }
+    if (existing.count >= maxRequests) {
+      return {
+        allowed: false,
+        remaining: 0,
+        retryAfterSeconds: Math.max(1, Math.ceil((existing.resetAt - now) / 1000)),
+      };
+    }
+    existing.count += 1;
+    return {
+      allowed: true,
+      remaining: Math.max(0, maxRequests - existing.count),
+      retryAfterSeconds: Math.max(1, Math.ceil((existing.resetAt - now) / 1000)),
+    };
   }
 
   const existing = await dbGet<{ count: number | string; reset_at: number | string }>(
