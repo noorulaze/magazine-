@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Calendar, ChevronLeft, ChevronRight, Clock, Sparkles } from "lucide-react";
 import { EditorialImage } from "@/components/EditorialImage";
@@ -10,6 +10,9 @@ import type { Publication } from "@/lib/types";
 
 const KNOWN_EDITORIAL_RE =
   /^\/images\/(archive-library|essay-qalam|research-manuscripts|cover-heritage|cover-philosophy|cover-poetry)\.jpg$/i;
+
+const AUTO_ROTATE_MS = 4000;
+const FADE_HALF_MS = 300; // 300ms fade-out + 300ms fade-in = 600ms calm sequential transition
 
 function AdaptiveCarouselMedia({
   src,
@@ -28,6 +31,11 @@ function AdaptiveCarouselMedia({
     fit: "cover" | "contain";
   } | null>(null);
 
+  const hoverScaleClass =
+    variant === "thumb"
+      ? "transition-transform duration-300 ease-out group-hover:scale-105"
+      : "";
+
   if (isKnownLocal) {
     const isPortraitCover = /\/images\/cover-/i.test(src);
     return (
@@ -37,7 +45,7 @@ function AdaptiveCarouselMedia({
         mode={isPortraitCover ? "contain" : "editorial"}
         priority={priority}
         useThumbPosition={variant === "thumb" && !isPortraitCover}
-        className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-105"
+        className={`w-full h-full ${hoverScaleClass}`.trim()}
       />
     );
   }
@@ -68,19 +76,89 @@ function AdaptiveCarouselMedia({
               : "contain";
         setDetected({ src, fit });
       }}
-      className={`w-full h-full object-center transition-transform duration-300 ease-out group-hover:scale-105 ${
+      className={`w-full h-full object-center ${hoverScaleClass} ${
         activeFit === "cover" ? "object-cover" : "object-contain"
-      }`}
+      }`.trim()}
     />
   );
 }
 
 export function FeaturedCarousel({ items }: { items: Publication[] }) {
-  const [activeIdx, setActiveIdx] = useState(0);
-  const [paused, setPaused] = useState(false);
-
   const safeItems = items.slice(0, 4);
   const total = safeItems.length;
+
+  const [displayIdx, setDisplayIdx] = useState(0);
+  const [targetIdx, setTargetIdx] = useState(0);
+  const [isFadingOut, setIsFadingOut] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [manualTick, setManualTick] = useState(0);
+
+  const displayIdxRef = useRef(0);
+  const targetIdxRef = useRef(0);
+  const fadingRef = useRef(false);
+  const fadeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const rafRef = useRef<number | null>(null);
+
+  const transitionToSlide = useCallback(
+    (nextIndex: number, isManual = false) => {
+      if (total <= 1) return;
+      const normalized = ((nextIndex % total) + total) % total;
+      if (
+        normalized === targetIdxRef.current &&
+        !fadingRef.current &&
+        normalized === displayIdxRef.current
+      ) {
+        return;
+      }
+
+      targetIdxRef.current = normalized;
+      setTargetIdx(normalized);
+      if (isManual) setManualTick((t) => t + 1);
+
+      if (fadeTimerRef.current) {
+        clearTimeout(fadeTimerRef.current);
+        fadeTimerRef.current = null;
+      }
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+
+      if (
+        typeof window !== "undefined" &&
+        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+      ) {
+        displayIdxRef.current = normalized;
+        fadingRef.current = false;
+        setDisplayIdx(normalized);
+        setIsFadingOut(false);
+        return;
+      }
+
+      fadingRef.current = true;
+      setIsFadingOut(true);
+
+      fadeTimerRef.current = setTimeout(() => {
+        fadeTimerRef.current = null;
+        const resolvedIdx = targetIdxRef.current;
+        displayIdxRef.current = resolvedIdx;
+        setDisplayIdx(resolvedIdx);
+        rafRef.current = requestAnimationFrame(() => {
+          rafRef.current = null;
+          fadingRef.current = false;
+          setIsFadingOut(false);
+        });
+      }, FADE_HALF_MS);
+    },
+    [total]
+  );
+
+  useEffect(() => {
+    return () => {
+      if (fadeTimerRef.current) clearTimeout(fadeTimerRef.current);
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (total <= 1 || paused) return;
@@ -88,8 +166,8 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
     const startTimer = () => {
       if (timer || document.hidden) return;
       timer = setInterval(() => {
-        setActiveIdx((prev) => (prev + 1) % total);
-      }, 6500);
+        transitionToSlide(targetIdxRef.current + 1, false);
+      }, AUTO_ROTATE_MS);
     };
     const stopTimer = () => {
       if (timer) {
@@ -107,11 +185,12 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
       stopTimer();
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [total, paused]);
+  }, [total, paused, manualTick, transitionToSlide]);
 
   if (total === 0) return null;
 
-  const active = safeItems[activeIdx % total];
+  const active = safeItems[displayIdx % total];
+  const activeIdx = targetIdx % total;
   const companions = safeItems
     .map((item, i) => ({ item, i }))
     .filter(({ i }) => i !== activeIdx)
@@ -126,8 +205,9 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
       {/* Primary Wide Editorial Feature Card — strictly locked height across slides & image ratios */}
       <div className="lg:col-span-8 rounded-2xl border border-[#D5BE94]/80 bg-[#FFFDF9] overflow-hidden shadow-[0_12px_34px_rgba(40,36,33,0.06)] flex flex-col justify-between">
         <div
-          key={active.id}
-          className="grid grid-cols-1 md:grid-cols-12 md:h-[310px] lg:h-[340px] animate-soft-fade"
+          className={`grid grid-cols-1 md:grid-cols-12 md:h-[310px] lg:h-[340px] transition-opacity duration-300 ease-in-out ${
+            isFadingOut ? "opacity-0" : "opacity-100"
+          }`}
         >
           {/* Fixed-dimension Artwork Column (container controls image, never vice versa) */}
           <div className="md:col-span-6 xl:col-span-7 relative h-[220px] sm:h-[250px] md:h-full overflow-hidden bg-[#FAF6EF]">
@@ -207,7 +287,7 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
                   key={it.id}
                   type="button"
                   aria-label={`عرض المادة المختارة ${toArabicDigits(i + 1)}`}
-                  onClick={() => setActiveIdx(i)}
+                  onClick={() => transitionToSlide(i, true)}
                   className="min-w-[24px] min-h-[44px] min-[1024px]:min-w-0 min-[1024px]:min-h-0 inline-flex items-center justify-center"
                 >
                   <span
@@ -228,7 +308,7 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
               <button
                 type="button"
                 aria-label="المادة السابقة"
-                onClick={() => setActiveIdx((p) => (p - 1 + total) % total)}
+                onClick={() => transitionToSlide(targetIdxRef.current - 1, true)}
                 className="w-11 h-11 min-[1024px]:w-8 min-[1024px]:h-8 rounded-full border border-[#D5BE94] bg-[#FFFDF9] text-[#282421] flex items-center justify-center hover:border-[#76232C] hover:text-[#76232C] active:scale-95 transition-[transform,border-color,color] duration-150"
               >
                 <ChevronRight className="w-4 h-4" />
@@ -236,7 +316,7 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
               <button
                 type="button"
                 aria-label="المادة التالية"
-                onClick={() => setActiveIdx((p) => (p + 1) % total)}
+                onClick={() => transitionToSlide(targetIdxRef.current + 1, true)}
                 className="w-11 h-11 min-[1024px]:w-8 min-[1024px]:h-8 rounded-full border border-[#D5BE94] bg-[#FFFDF9] text-[#282421] flex items-center justify-center hover:border-[#76232C] hover:text-[#76232C] active:scale-95 transition-[transform,border-color,color] duration-150"
               >
                 <ChevronLeft className="w-4 h-4" />
@@ -277,7 +357,7 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
                 </span>
                 <button
                   type="button"
-                  onClick={() => setActiveIdx(i)}
+                  onClick={() => transitionToSlide(i, true)}
                   className="min-h-[36px] min-[1024px]:min-h-0 px-1 text-[11px] font-bold text-[#B89554] hover:text-[#76232C] transition-colors duration-150 whitespace-nowrap shrink-0"
                 >
                   معاينة هنا
