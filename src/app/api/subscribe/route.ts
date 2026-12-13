@@ -112,7 +112,13 @@ export async function POST(req: Request) {
     );
   } catch (err) {
     if (err instanceof PersistenceUnavailableError) {
-      return NextResponse.json({ error: err.message }, { status: 503 });
+      return NextResponse.json(
+        {
+          error:
+            "خدمة الاشتراك غير متصلة بقاعدة البيانات حالياً، سيتم تفعيلها في المرحلة القادمة.",
+        },
+        { status: 503 }
+      );
     }
     return NextResponse.json(
       { error: "تعذر إتمام الاشتراك، يرجى المحاولة لاحقاً." },

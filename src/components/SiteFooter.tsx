@@ -13,7 +13,7 @@ const NAV_LINKS = [
   { href: "/archive", label: "الأرشيف" },
   { href: "/books", label: "المكتبة" },
   { href: "/about", label: "عن الإرشاد" },
-  { href: "/subscribe", label: "النشرة البريدية" },
+  { href: "/subscribe", label: "اشترك في الإرشاد" },
 ] as const;
 
 const ARCHIVE_LINKS = [
