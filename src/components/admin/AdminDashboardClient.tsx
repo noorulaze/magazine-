@@ -808,17 +808,23 @@ export function AdminDashboardClient({
               <div className="flex items-center justify-between">
                 <span>قاعدة البيانات:</span>
                 <span className="font-bold text-[#282421]">
-                  {infra.databaseEngine === "postgres"
-                    ? "PostgreSQL دائمة"
-                    : infra.databaseEngine === "sqlite"
-                      ? "SQLite محلية"
-                      : "غير مربوطة"}
+                  {infra.databaseProvider === "supabase"
+                    ? "Supabase PostgreSQL"
+                    : infra.databaseEngine === "postgres"
+                      ? "PostgreSQL دائمة"
+                      : infra.databaseEngine === "sqlite"
+                        ? "SQLite محلية"
+                        : "غير مربوطة"}
                 </span>
               </div>
               <div className="flex items-center justify-between">
                 <span>تخزين الصور:</span>
                 <span className="font-bold text-[#282421]">
-                  {infra.blobConfigured ? "Vercel Blob" : "تخزين محلي"}
+                  {infra.supabaseStorageConfigured
+                    ? "Supabase Storage"
+                    : infra.blobConfigured
+                      ? "Vercel Blob"
+                      : "تخزين محلي"}
                 </span>
               </div>
               <div className="flex items-center justify-between">

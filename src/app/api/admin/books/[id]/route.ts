@@ -6,13 +6,15 @@ import {
   dbGet,
   dbRun,
   PersistenceUnavailableError,
+  recordAuditLog,
+  sqlBool,
 } from "@/lib/db";
 import { ensureSeeded } from "@/lib/seed";
 import { getBookById } from "@/lib/queries";
 import { notifyActiveSubscribersForItem } from "@/lib/email";
 import { slugifyArabicOrLatin } from "@/lib/format";
 import { invalidatePublicArchiveCache } from "@/lib/public-cache";
-import { verifySameOrigin } from "@/lib/security";
+import { getClientIp, verifySameOrigin } from "@/lib/security";
 
 export async function GET(
   _req: Request,
@@ -102,14 +104,9 @@ export async function PATCH(
           ? "draft"
           : "published"
         : existing.status;
-    const featured =
-      body?.featured !== undefined
-        ? body.featured
-          ? 1
-          : 0
-        : existing.featured
-          ? 1
-          : 0;
+    const featured = sqlBool(
+      body?.featured !== undefined ? Boolean(body.featured) : existing.featured
+    );
     const publishedAt =
       body?.publishedAt !== undefined
         ? String(body.publishedAt).trim() || existing.publishedAt
@@ -176,6 +173,22 @@ export async function PATCH(
       status === "published" &&
       !existing.notificationSentAt;
 
+    await recordAuditLog({
+      actorUserId: admin.userId,
+      actorEmail: admin.email,
+      action:
+        existing.status !== status
+          ? status === "published"
+            ? "book.publish"
+            : "book.unpublish"
+          : "book.update",
+      targetType: "book",
+      targetId: numericId,
+      summary: `تحديث كتاب: ${title}`,
+      metadata: { slug, previousStatus: existing.status, status },
+      ipAddress: getClientIp(req),
+    });
+
     let notification = null;
     if (isInitialDraftPublish && sendNotification) {
       const requestOrigin = req.headers.get("origin") || undefined;
@@ -235,6 +248,17 @@ export async function DELETE(
     }
     await ensureSeeded();
     await dbRun("DELETE FROM books WHERE id = ?", [numericId]);
+
+    await recordAuditLog({
+      actorUserId: admin.userId,
+      actorEmail: admin.email,
+      action: "book.delete",
+      targetType: "book",
+      targetId: numericId,
+      summary: `حذف كتاب: ${existing.title}`,
+      metadata: { slug: existing.slug },
+      ipAddress: getClientIp(req),
+    });
 
     invalidatePublicArchiveCache();
     revalidatePath("/");

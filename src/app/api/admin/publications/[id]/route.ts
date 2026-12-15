@@ -6,6 +6,8 @@ import {
   dbGet,
   dbRun,
   PersistenceUnavailableError,
+  recordAuditLog,
+  sqlBool,
 } from "@/lib/db";
 import { ensureSeeded } from "@/lib/seed";
 import { getPublicationById } from "@/lib/queries";
@@ -14,6 +16,7 @@ import { notifyActiveSubscribersForItem } from "@/lib/email";
 import { estimateReadingMinutes, slugifyArabicOrLatin } from "@/lib/format";
 import { invalidatePublicArchiveCache } from "@/lib/public-cache";
 import {
+  getClientIp,
   hasMeaningfulHtmlContent,
   sanitizeEditorialHtml,
   verifySameOrigin,
@@ -104,16 +107,14 @@ export async function PATCH(
           ? "draft"
           : "published"
         : existing.status;
-    const featured =
-      body?.featured !== undefined ? (body.featured ? 1 : 0) : existing.featured ? 1 : 0;
-    const heroFeatured =
+    const featured = sqlBool(
+      body?.featured !== undefined ? Boolean(body.featured) : existing.featured
+    );
+    const heroFeatured = sqlBool(
       body?.heroFeatured !== undefined
-        ? body.heroFeatured
-          ? 1
-          : 0
+        ? Boolean(body.heroFeatured)
         : existing.heroFeatured
-          ? 1
-          : 0;
+    );
     const bookId =
       body?.bookId !== undefined
         ? body.bookId
@@ -184,11 +185,26 @@ export async function PATCH(
       ]
     );
 
-    // Notify ONLY when transitioning from draft -> published and never notified before
     const isInitialDraftPublish =
       existing.status === "draft" &&
       status === "published" &&
       !existing.notificationSentAt;
+
+    await recordAuditLog({
+      actorUserId: admin.userId,
+      actorEmail: admin.email,
+      action:
+        existing.status !== status
+          ? status === "published"
+            ? "publication.publish"
+            : "publication.unpublish"
+          : "publication.update",
+      targetType: "publication",
+      targetId: numericId,
+      summary: `تحديث منشور: ${title}`,
+      metadata: { slug, category, previousStatus: existing.status, status },
+      ipAddress: getClientIp(req),
+    });
 
     let notification = null;
     if (isInitialDraftPublish && sendNotification) {
@@ -253,6 +269,17 @@ export async function DELETE(
     }
     await ensureSeeded();
     await dbRun("DELETE FROM publications WHERE id = ?", [numericId]);
+
+    await recordAuditLog({
+      actorUserId: admin.userId,
+      actorEmail: admin.email,
+      action: "publication.delete",
+      targetType: "publication",
+      targetId: numericId,
+      summary: `حذف منشور: ${existing.title}`,
+      metadata: { slug: existing.slug },
+      ipAddress: getClientIp(req),
+    });
 
     invalidatePublicArchiveCache();
     revalidatePath("/");

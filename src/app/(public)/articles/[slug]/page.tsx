@@ -11,14 +11,22 @@ import { BotanicalCorner } from "@/components/EditorialDecor";
 import { getCategoryLabel } from "@/lib/constants";
 import { formatArabicDate, toArabicDigits } from "@/lib/format";
 import { sanitizeEditorialHtml } from "@/lib/security";
-import { MOCK_PUBLICATIONS } from "@/lib/mock-data";
 import {
+  getCachedArchiveData,
   getCachedArticleDetailData,
   getCachedPublicationBySlug,
 } from "@/lib/public-cache";
 
-export function generateStaticParams() {
-  return MOCK_PUBLICATIONS.map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  try {
+    const { publications } = await getCachedArchiveData();
+    if (publications.length > 0) {
+      return publications.map((p) => ({ slug: p.slug }));
+    }
+  } catch {
+    // Allow build-time fallback placeholder so runtime routes validate safely under Cache Components
+  }
+  return [{ slug: "__placeholder__" }];
 }
 
 export async function generateMetadata({
@@ -28,12 +36,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const decoded = decodeURIComponent(slug);
-  let article = null;
-  try {
-    article = await getCachedPublicationBySlug(decoded);
-  } catch {
-    article = MOCK_PUBLICATIONS.find((p) => p.slug === decoded) ?? null;
+  if (decoded === "__placeholder__") {
+    return { title: "مادة غير موجودة" };
   }
+  const article = await getCachedPublicationBySlug(decoded);
   if (!article) {
     return { title: "مادة غير موجودة" };
   }
@@ -98,10 +104,12 @@ async function ArticleContent({
               </Link>
 
               <div className="flex flex-wrap items-center gap-4 text-xs text-[#77716A]">
-                <span className="inline-flex items-center gap-1.5">
-                  <Calendar className="w-3.5 h-3.5 text-[#B89554]" />
-                  {formatArabicDate(article.publishedAt)}
-                </span>
+                {Boolean(article.publishedAt.trim()) && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <Calendar className="w-3.5 h-3.5 text-[#B89554]" />
+                    {formatArabicDate(article.publishedAt)}
+                  </span>
+                )}
                 <span className="inline-flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5 text-[#244C3B]" />
                   {toArabicDigits(article.readingMinutes)} دقائق للقراءة
@@ -113,42 +121,48 @@ async function ArticleContent({
               {article.title}
             </h1>
 
-            <p className="text-base sm:text-lg text-[#282421]/85 leading-[1.9] font-reading border-r-2 border-[#B89554] pr-4">
-              {article.excerpt}
-            </p>
+            {Boolean(article.excerpt.trim()) && (
+              <p className="text-base sm:text-lg text-[#282421]/85 leading-[1.9] font-reading border-r-2 border-[#B89554] pr-4">
+                {article.excerpt}
+              </p>
+            )}
 
-            <div className="overflow-hidden rounded-xl border border-[#E3D8C9] aspect-[16/9] bg-[#FAF6EF]">
-              <EditorialImage
-                src={article.coverImage}
-                alt={article.title}
-                mode="editorial"
-                priority
-                className="w-full h-full"
-              />
-            </div>
+            {Boolean(article.coverImage.trim()) && (
+              <div className="overflow-hidden rounded-xl border border-[#E3D8C9] aspect-[16/9] bg-[#FAF6EF]">
+                <EditorialImage
+                  src={article.coverImage}
+                  alt={article.title}
+                  mode="editorial"
+                  priority
+                  className="w-full h-full"
+                />
+              </div>
+            )}
           </header>
 
           {/* 2-Column Reading Spread: Sidebar + Reading Column */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start pt-2">
             <aside className="lg:col-span-3 space-y-5 lg:sticky lg:top-24 order-2 lg:order-1 pt-4 lg:pt-0 border-t lg:border-t-0 lg:border-l border-[#E3D8C9] lg:pl-6">
               <div className="space-y-3 pb-4 border-b border-[#E3D8C9]">
-                <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-lg overflow-hidden border border-[#D5BE94] bg-[#FAF6EF] shrink-0">
-                    <EditorialImage
-                      src="/images/essay-qalam.jpg"
-                      alt="الإرشاد"
-                      mode="editorial"
-                      useThumbPosition
-                      className="w-full h-full"
-                    />
+                {Boolean(article.authorName.trim()) && (
+                  <div className="flex items-center gap-3">
+                    <div className="w-11 h-11 rounded-lg overflow-hidden border border-[#D5BE94] bg-[#FAF6EF] shrink-0">
+                      <EditorialImage
+                        src="/images/essay-qalam.jpg"
+                        alt="الإرشاد"
+                        mode="editorial"
+                        useThumbPosition
+                        className="w-full h-full"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-[11px] text-[#77716A]">تحرير</span>
+                      <h2 className="text-sm font-bold text-[#282421]">
+                        {article.authorName}
+                      </h2>
+                    </div>
                   </div>
-                  <div className="min-w-0">
-                    <span className="text-[11px] text-[#77716A]">تحرير</span>
-                    <h2 className="text-sm font-bold text-[#282421]">
-                      {article.authorName}
-                    </h2>
-                  </div>
-                </div>
+                )}
 
                 <ShareButtons title={article.title} />
               </div>

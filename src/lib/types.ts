@@ -126,7 +126,9 @@ export interface AdminStats {
 
 export interface InfrastructureStatus {
   databaseEngine: "postgres" | "sqlite" | "ephemeral_fallback";
+  databaseProvider: "supabase" | "postgres" | "sqlite" | "none";
   databaseDurable: boolean;
+  supabaseStorageConfigured: boolean;
   blobConfigured: boolean;
   emailProviderConfigured: boolean;
   sessionSecretConfigured: boolean;

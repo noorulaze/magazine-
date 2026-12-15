@@ -5,6 +5,8 @@ import {
   dbInsert,
   dbRun,
   isVercelWithoutPersistentDb,
+  PersistenceUnavailableError,
+  recordAuditLog,
 } from "@/lib/db";
 import { ensureSeeded } from "@/lib/seed";
 import {
@@ -177,6 +179,15 @@ export async function POST(req: Request) {
         role: "admin",
       };
       await setSessionCookie(sessionUser);
+      await recordAuditLog({
+        actorUserId: userId,
+        actorEmail: sessionUser.email,
+        action: "auth.login",
+        targetType: "user",
+        targetId: userId,
+        summary: "تسجيل دخول المشرف بنجاح",
+        ipAddress: ip,
+      });
       return NextResponse.json({
         ok: true,
         user: {
@@ -217,6 +228,16 @@ export async function POST(req: Request) {
       role: user.role,
     });
 
+    await recordAuditLog({
+      actorUserId: Number(user.id),
+      actorEmail: user.email,
+      action: "auth.login",
+      targetType: "user",
+      targetId: Number(user.id),
+      summary: "تسجيل دخول المشرف بنجاح",
+      ipAddress: ip,
+    });
+
     return NextResponse.json({
       ok: true,
       user: {
@@ -226,7 +247,10 @@ export async function POST(req: Request) {
         role: user.role,
       },
     });
-  } catch {
+  } catch (err) {
+    if (err instanceof PersistenceUnavailableError) {
+      return NextResponse.json({ error: err.message }, { status: 503 });
+    }
     return NextResponse.json(
       { error: "حدث خطأ أثناء تسجيل الدخول." },
       { status: 500 }

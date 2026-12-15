@@ -6,6 +6,8 @@ import {
   dbGet,
   dbInsert,
   PersistenceUnavailableError,
+  recordAuditLog,
+  sqlBool,
 } from "@/lib/db";
 import { ensureSeeded } from "@/lib/seed";
 import { queryPublications } from "@/lib/queries";
@@ -14,6 +16,7 @@ import { notifyActiveSubscribersForItem } from "@/lib/email";
 import { estimateReadingMinutes, slugifyArabicOrLatin } from "@/lib/format";
 import { invalidatePublicArchiveCache } from "@/lib/public-cache";
 import {
+  getClientIp,
   hasMeaningfulHtmlContent,
   sanitizeEditorialHtml,
   verifySameOrigin,
@@ -85,8 +88,8 @@ export async function POST(req: Request) {
     ).trim();
     const authorName = String(body?.authorName ?? "قسم التحرير").trim();
     const status = body?.status === "draft" ? "draft" : "published";
-    const featured = body?.featured ? 1 : 0;
-    const heroFeatured = body?.heroFeatured ? 1 : 0;
+    const featured = sqlBool(Boolean(body?.featured));
+    const heroFeatured = sqlBool(Boolean(body?.heroFeatured));
     const bookId = body?.bookId ? Number(body.bookId) : null;
     const sendNotification = Boolean(body?.sendNotification);
     const publishedAt =
@@ -143,6 +146,17 @@ export async function POST(req: Request) {
     );
 
     const newId = Number(info.lastInsertId);
+
+    await recordAuditLog({
+      actorUserId: admin.userId,
+      actorEmail: admin.email,
+      action: status === "published" ? "publication.publish" : "publication.create_draft",
+      targetType: "publication",
+      targetId: newId,
+      summary: `إنشاء منشور (${status}): ${title}`,
+      metadata: { slug, category, status, featured: Boolean(body?.featured), heroFeatured: Boolean(body?.heroFeatured) },
+      ipAddress: getClientIp(req),
+    });
 
     let notification = null;
     if (status === "published" && sendNotification) {

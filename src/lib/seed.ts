@@ -1,4 +1,4 @@
-import { dbAll, dbGet, dbInsert, dbRun, isVercelWithoutPersistentDb } from "./db";
+import { dbAll, dbGet, dbInsert, dbRun, isVercelWithoutPersistentDb, sqlBool } from "./db";
 import { getEnvAdminConfig, hashPassword } from "./auth";
 import { MOCK_BOOKS, MOCK_PROFILE, MOCK_PUBLICATIONS } from "./mock-data";
 
@@ -86,7 +86,7 @@ export async function ensureSeeded(): Promise<void> {
           book.edition,
           book.isbn,
           JSON.stringify(book.toc),
-          book.featured ? 1 : 0,
+          sqlBool(book.featured),
           book.status,
           book.publishedAt,
           book.createdAt || now,
@@ -128,8 +128,8 @@ export async function ensureSeeded(): Promise<void> {
           pub.authorName,
           JSON.stringify(pub.tags),
           pub.status,
-          pub.featured ? 1 : 0,
-          pub.heroFeatured ? 1 : 0,
+          sqlBool(pub.featured),
+          sqlBool(pub.heroFeatured),
           pub.readingMinutes,
           mappedBookId,
           pub.publishedAt,
