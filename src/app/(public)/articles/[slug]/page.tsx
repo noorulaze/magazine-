@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, BookOpen, Clock, Calendar, ChevronLeft } from "lucide-react";
 import { ReadingProgress } from "@/components/ReadingProgress";
 import { ShareButtons } from "@/components/ShareButtons";
+import { PublicationReaderActions } from "@/components/PublicationReaderActions";
 import { ArticleCard } from "@/components/ArticleCard";
 import { EditorialImage } from "@/components/EditorialImage";
 import { BotanicalCorner } from "@/components/EditorialDecor";
@@ -116,6 +117,11 @@ async function ArticleContent({
             <p className="text-base sm:text-lg text-[#282421]/85 leading-[1.9] font-reading border-r-2 border-[#B89554] pr-4">
               {article.excerpt}
             </p>
+
+            <PublicationReaderActions
+              article={article}
+              safeContentHtml={safeContentHtml}
+            />
 
             <div className="overflow-hidden rounded-xl border border-[#E3D8C9] aspect-[16/9] bg-[#FAF6EF]">
               <EditorialImage

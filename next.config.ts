@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
-  serverExternalPackages: ["sql.js"],
+  serverExternalPackages: ["sql.js", "puppeteer-core", "@sparticuz/chromium-min"],
   turbopack: {
     rules: {
       "*.css": {
