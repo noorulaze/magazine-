@@ -3,88 +3,8 @@ import path from "node:path";
 import { getCategoryLabel } from "@/lib/constants";
 import { formatArabicDate, toArabicDigits } from "@/lib/format";
 import { escapeHtml, sanitizeEditorialHtml } from "@/lib/security";
+import pdfFonts from "@/lib/pdf-fonts.json";
 import type { Publication } from "@/lib/types";
-
-interface FontAsset {
-  family: string;
-  weight: string;
-  dataUri: string;
-}
-
-const FONT_SPECS = [
-  {
-    pkg: "@fontsource/noto-naskh-arabic",
-    file: "noto-naskh-arabic-arabic-400-normal.woff2",
-    family: "Noto Naskh Arabic",
-    weight: "400",
-  },
-  {
-    pkg: "@fontsource/noto-naskh-arabic",
-    file: "noto-naskh-arabic-latin-400-normal.woff2",
-    family: "Noto Naskh Arabic",
-    weight: "400",
-  },
-  {
-    pkg: "@fontsource/noto-naskh-arabic",
-    file: "noto-naskh-arabic-symbols-400-normal.woff2",
-    family: "Noto Naskh Arabic",
-    weight: "400",
-  },
-  {
-    pkg: "@fontsource/noto-naskh-arabic",
-    file: "noto-naskh-arabic-arabic-700-normal.woff2",
-    family: "Noto Naskh Arabic",
-    weight: "700",
-  },
-  {
-    pkg: "@fontsource/noto-naskh-arabic",
-    file: "noto-naskh-arabic-latin-700-normal.woff2",
-    family: "Noto Naskh Arabic",
-    weight: "700",
-  },
-  {
-    pkg: "@fontsource/noto-naskh-arabic",
-    file: "noto-naskh-arabic-symbols-700-normal.woff2",
-    family: "Noto Naskh Arabic",
-    weight: "700",
-  },
-  {
-    pkg: "@fontsource/noto-sans-arabic",
-    file: "noto-sans-arabic-arabic-400-normal.woff2",
-    family: "Noto Sans Arabic",
-    weight: "400",
-  },
-  {
-    pkg: "@fontsource/noto-sans-arabic",
-    file: "noto-sans-arabic-latin-400-normal.woff2",
-    family: "Noto Sans Arabic",
-    weight: "400",
-  },
-  {
-    pkg: "@fontsource/noto-sans-arabic",
-    file: "noto-sans-arabic-symbols-400-normal.woff2",
-    family: "Noto Sans Arabic",
-    weight: "400",
-  },
-  {
-    pkg: "@fontsource/noto-sans-arabic",
-    file: "noto-sans-arabic-arabic-700-normal.woff2",
-    family: "Noto Sans Arabic",
-    weight: "700",
-  },
-  {
-    pkg: "@fontsource/noto-sans-arabic",
-    file: "noto-sans-arabic-latin-700-normal.woff2",
-    family: "Noto Sans Arabic",
-    weight: "700",
-  },
-  {
-    pkg: "@fontsource/noto-sans-arabic",
-    file: "noto-sans-arabic-arabic-800-normal.woff2",
-    family: "Noto Sans Arabic",
-    weight: "800",
-  },
-];
 
 let cachedFontCss: string | null = null;
 let cachedUiFontRule: string | null = null;
@@ -97,33 +17,25 @@ function getEmbeddedFontCss(): { fullCss: string; uiCss: string } {
   const rules: string[] = [];
   const uiRules: string[] = [];
 
-  for (const spec of FONT_SPECS) {
-    const absPath = path.join(
-      process.cwd(),
-      "node_modules",
-      spec.pkg,
-      "files",
-      spec.file
-    );
-    if (!fs.existsSync(absPath)) continue;
-    const b64 = fs.readFileSync(absPath).toString("base64");
-    const dataUri = `data:font/woff2;base64,${b64}`;
-    const asset: FontAsset = {
-      family: spec.family,
-      weight: spec.weight,
-      dataUri,
-    };
+  for (const spec of pdfFonts) {
     const rule = `@font-face {
-      font-family: '${asset.family}';
+      font-family: '${spec.family}';
       font-style: normal;
-      font-weight: ${asset.weight};
+      font-weight: ${spec.weight};
       font-display: block;
-      src: url('${asset.dataUri}') format('woff2');
+      src: url('data:font/woff2;base64,${spec.b64}') format('woff2');
     }`;
     rules.push(rule);
-    if (spec.family === "Noto Sans Arabic" && spec.weight === "400") {
+    if (
+      spec.family === "Noto Sans Arabic" &&
+      (spec.weight === "400" || spec.weight === "700")
+    ) {
       uiRules.push(rule);
     }
+  }
+
+  if (rules.length === 0) {
+    throw new Error("Embedded Arabic fonts could not be initialized.");
   }
 
   cachedFontCss = rules.join("\n");
