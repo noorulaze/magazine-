@@ -70,13 +70,17 @@ type TabKey =
   | "profile"
   | "account";
 
-const STARTER_COVERS = [
-  "/images/archive-library.jpg",
-  "/images/essay-qalam.jpg",
-  "/images/research-manuscripts.jpg",
-  "/images/cover-poetry.jpg",
-  "/images/cover-philosophy.jpg",
-  "/images/cover-heritage.jpg",
+const STARTER_COVERS: Array<{ src: string; label: string }> = [
+  { src: "/images/archive-library.jpg", label: "خزانة المخطوطات التاريخية" },
+  { src: "/images/essay-qalam.jpg", label: "القلم والقرطاس والمحبرة" },
+  { src: "/images/research-manuscripts.jpg", label: "مخطوطات التحقيق والبحث" },
+  { src: "/images/editorial/asala-muasara-dialogue.jpg", label: "مقارنة التراث والفكر الحديث" },
+  { src: "/images/editorial/fajr-arches-poetry.jpg", label: "أروقة الفجر والشعر" },
+  { src: "/images/editorial/slow-reading-desk.jpg", label: "مائدة القراءة المتأنية" },
+  { src: "/images/editorial/ethical-reason-scales.jpg", label: "ميزان الفلسفة الأخلاقية" },
+  { src: "/images/editorial/archival-editorial-dossier.jpg", label: "أضابير الأرشيف الأدبي" },
+  { src: "/images/editorial/muhaddithat-manuscripts.jpg", label: "مخطوطات ومسانيد المحدثات" },
+  { src: "/images/editorial/indian-madrasa-heritage.jpg", label: "فناء المدرسة التراثية في الهند" },
 ];
 
 export function AdminDashboardClient({
@@ -140,7 +144,7 @@ export function AdminDashboardClient({
   const [pubCategory, setPubCategory] = useState<string>("articles");
   const [pubExcerpt, setPubExcerpt] = useState("");
   const [pubContent, setPubContent] = useState("<p></p>");
-  const [pubCover, setPubCover] = useState("/images/archive-library.jpg");
+  const [pubCover, setPubCover] = useState("");
   const [pubAuthor, setPubAuthor] = useState(initialProfile.name);
   const [pubTags, setPubTags] = useState("");
   const [pubDate, setPubDate] = useState(new Date().toISOString().slice(0, 10));
@@ -162,7 +166,7 @@ export function AdminDashboardClient({
   const [bookAuthor, setBookAuthor] = useState(initialProfile.name);
   const [bookShort, setBookShort] = useState("");
   const [bookFull, setBookFull] = useState("");
-  const [bookCover, setBookCover] = useState("/images/cover-poetry.jpg");
+  const [bookCover, setBookCover] = useState("");
   const [bookYear, setBookYear] = useState("١٤٤٧ هـ");
   const [bookPublisher, setBookPublisher] = useState("أرشيف الإرشاد");
   const [bookPages, setBookPages] = useState("");
@@ -256,7 +260,7 @@ export function AdminDashboardClient({
     setPubCategory(defaultCategory);
     setPubExcerpt("");
     setPubContent("<p></p>");
-    setPubCover("/images/archive-library.jpg");
+    setPubCover("");
     setPubAuthor(profile.name || "قسم التحرير");
     setPubTags("");
     setPubDate(new Date().toISOString().slice(0, 10));
@@ -399,7 +403,7 @@ export function AdminDashboardClient({
     setBookAuthor(profile.name || "هيئة تحرير الإرشاد");
     setBookShort("");
     setBookFull("");
-    setBookCover("/images/cover-poetry.jpg");
+    setBookCover("");
     setBookYear("١٤٤٧ هـ");
     setBookPublisher("أرشيف الإرشاد");
     setBookPages("");
@@ -1141,11 +1145,20 @@ export function AdminDashboardClient({
                       className="rounded-xl border border-[#E3D8C9] bg-[#FAF6EF]/65 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
                     >
                       <div className="flex items-start gap-3.5 min-w-0">
-                        <img
-                          src={item.coverImage}
-                          alt={item.title}
-                          className="w-16 h-14 rounded-lg object-cover border border-[#D5BE94] shrink-0"
-                        />
+                        {item.coverImage.trim() ? (
+                          <img
+                            src={item.coverImage}
+                            alt={item.title}
+                            className="w-16 h-14 rounded-lg object-cover border border-[#D5BE94] shrink-0"
+                          />
+                        ) : (
+                          <div
+                            aria-hidden="true"
+                            className="w-16 h-14 rounded-lg border border-[#D5BE94] bg-[#EFE2D1]/70 flex items-center justify-center text-[10px] font-bold text-[#76232C] shrink-0"
+                          >
+                            بلا غلاف
+                          </div>
+                        )}
                         <div className="min-w-0 space-y-1">
                           <div className="flex flex-wrap items-center gap-2 text-[11px]">
                             <span className="px-2 py-0.5 rounded border border-[#D5BE94] bg-[#FFFDF9] font-bold">
@@ -1313,13 +1326,30 @@ export function AdminDashboardClient({
                 <div className="lg:col-span-4 space-y-4">
                   {/* Cover Image Upload & Preview */}
                   <div className="rounded-xl border border-[#D5BE94] bg-[#FAF6EF]/70 p-4 space-y-3">
-                    <label className="text-xs font-bold block">صورة الغلاف</label>
-                    <div className="overflow-hidden rounded-lg border border-[#D5BE94] aspect-[16/10] bg-[#EFE2D1]">
-                      <img
-                        src={pubCover}
-                        alt="غلاف"
-                        className="w-full h-full object-cover"
-                      />
+                    <div className="flex items-center justify-between gap-2">
+                      <label className="text-xs font-bold block">صورة الغلاف</label>
+                      {pubCover && (
+                        <button
+                          type="button"
+                          onClick={() => setPubCover("")}
+                          className="text-[11px] font-bold text-[#76232C] hover:underline"
+                        >
+                          نشر بلا غلاف
+                        </button>
+                      )}
+                    </div>
+                    <div className="overflow-hidden rounded-lg border border-[#D5BE94] aspect-[16/9] bg-[#EFE2D1] flex items-center justify-center">
+                      {pubCover ? (
+                        <img
+                          src={pubCover}
+                          alt={pubTitle ? `غلاف ${pubTitle}` : "معاينة غلاف المنشور"}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <span className="text-xs text-[#77716A] font-medium">
+                          تنسيق طباعي بدون صورة غلاف
+                        </span>
+                      )}
                     </div>
                     <label className="w-full cursor-pointer inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-[#D5BE94] bg-[#FFFDF9] text-xs font-bold hover:border-[#76232C]">
                       <Upload className="w-3.5 h-3.5 text-[#76232C]" />
@@ -1345,18 +1375,20 @@ export function AdminDashboardClient({
                     <div className="grid grid-cols-3 gap-1.5 pt-1">
                       {STARTER_COVERS.map((img) => (
                         <button
-                          key={img}
+                          key={img.src}
                           type="button"
-                          onClick={() => setPubCover(img)}
-                          className={`rounded overflow-hidden border-2 aspect-[16/10] ${
-                            pubCover === img
+                          title={img.label}
+                          aria-label={img.label}
+                          onClick={() => setPubCover(img.src)}
+                          className={`rounded overflow-hidden border-2 aspect-[16/9] ${
+                            pubCover === img.src
                               ? "border-[#76232C]"
                               : "border-transparent opacity-75 hover:opacity-100"
                           }`}
                         >
                           <img
-                            src={img}
-                            alt=""
+                            src={img.src}
+                            alt={img.label}
                             className="w-full h-full object-cover"
                           />
                         </button>
@@ -1524,11 +1556,17 @@ export function AdminDashboardClient({
                 </div>
 
                 <div className="flex items-center gap-4">
-                  <img
-                    src={bookCover}
-                    alt="غلاف الكتاب"
-                    className="w-20 h-28 rounded-lg object-contain bg-[#FAF6EF] p-0.5 border border-[#D5BE94]"
-                  />
+                  {bookCover ? (
+                    <img
+                      src={bookCover}
+                      alt={bookTitle ? `غلاف كتاب ${bookTitle}` : "معاينة غلاف الكتاب"}
+                      className="w-20 h-28 rounded-lg object-contain bg-[#FAF6EF] p-0.5 border border-[#D5BE94]"
+                    />
+                  ) : (
+                    <div className="w-20 h-28 rounded-lg border border-[#D5BE94] bg-[#EFE2D1]/70 flex items-center justify-center text-[10px] font-bold text-[#76232C] text-center p-1">
+                      كتاب بلا صورة غلاف
+                    </div>
+                  )}
                   <label className="cursor-pointer inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#D5BE94] bg-[#FAF6EF] text-xs font-bold hover:border-[#76232C]">
                     <Upload className="w-3.5 h-3.5 text-[#76232C]" />
                     <span>
@@ -1686,11 +1724,20 @@ export function AdminDashboardClient({
                       className="rounded-xl border border-[#E3D8C9] bg-[#FAF6EF]/65 p-4 flex items-center justify-between gap-4"
                     >
                       <div className="flex items-center gap-3.5 min-w-0">
-                        <img
-                          src={book.coverImage}
-                          alt={book.title}
-                          className="w-14 h-20 rounded-lg object-contain bg-[#FAF6EF] p-0.5 border border-[#D5BE94] shrink-0"
-                        />
+                        {book.coverImage.trim() ? (
+                          <img
+                            src={book.coverImage}
+                            alt={book.title}
+                            className="w-14 h-20 rounded-lg object-contain bg-[#FAF6EF] p-0.5 border border-[#D5BE94] shrink-0"
+                          />
+                        ) : (
+                          <div
+                            aria-hidden="true"
+                            className="w-14 h-20 rounded-lg border border-[#D5BE94] bg-[#EFE2D1]/70 flex items-center justify-center text-[10px] font-bold text-[#76232C] text-center shrink-0"
+                          >
+                            بلا صورة
+                          </div>
+                        )}
                         <div className="min-w-0 space-y-1">
                           <div className="flex items-center gap-2 text-[11px]">
                             <span
@@ -1976,9 +2023,14 @@ export function AdminDashboardClient({
                 <div className="lg:col-span-4 space-y-4">
                   <div className="rounded-xl border border-[#D5BE94] bg-[#FAF6EF]/70 p-4 space-y-3 text-center">
                     <img
-                      src={profile.portraitUrl}
+                      src={
+                        !profile.portraitUrl ||
+                        profile.portraitUrl.includes("usthad-portrait")
+                          ? "/images/editorial/about-sanctuary.jpg"
+                          : profile.portraitUrl
+                      }
                       alt={profile.name}
-                      className="w-full aspect-[4/3] rounded-xl object-cover mx-auto border border-[#D5BE94]"
+                      className="w-full aspect-[16/9] rounded-xl object-cover mx-auto border border-[#D5BE94]"
                     />
                     <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[#D5BE94] bg-[#FFFDF9] text-xs font-bold hover:border-[#76232C]">
                       <Upload className="w-3.5 h-3.5 text-[#76232C]" />

@@ -59,10 +59,10 @@ export default async function ArchivePage() {
             </div>
             <div className="hidden lg:block lg:col-span-5 relative h-52 xl:h-56 bg-[#EFE2D1]">
               <EditorialImage
-                src="/images/research-manuscripts.jpg"
-                alt="مخطوطات ودراسات الأرشيف"
+                src="/images/editorial/banner-archive-shelves.jpg"
+                alt="خزائن مكتبة الإرشاد المصفوفة بالمجلدات ولفائف المخطوطات بجانب نافذة مضيئة"
                 mode="fill"
-                objectPosition="object-[center_56%]"
+                objectPosition="object-center"
                 priority
                 className="w-full h-full"
               />

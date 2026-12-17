@@ -83,9 +83,7 @@ export async function POST(req: Request) {
     const category = String(body?.category ?? "articles").trim();
     const excerpt = String(body?.excerpt ?? "").trim();
     const contentHtml = sanitizeEditorialHtml(String(body?.contentHtml ?? "").trim());
-    const coverImage = String(
-      body?.coverImage ?? "/images/archive-library.jpg"
-    ).trim();
+    const coverImage = String(body?.coverImage ?? "").trim();
     const authorName = String(body?.authorName ?? "قسم التحرير").trim();
     const status = body?.status === "draft" ? "draft" : "published";
     const featured = sqlBool(Boolean(body?.featured));
@@ -131,7 +129,7 @@ export async function POST(req: Request) {
         category,
         excerpt,
         contentHtml,
-        coverImage || "/images/archive-library.jpg",
+        coverImage,
         authorName,
         JSON.stringify(tags),
         status,
@@ -169,7 +167,7 @@ export async function POST(req: Request) {
           slug,
           category,
           description: excerpt,
-          coverImage: coverImage || "/images/archive-library.jpg",
+          coverImage: coverImage,
           authorName,
         },
         { triggeredBy: admin.userId, requestOrigin }

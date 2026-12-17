@@ -7,8 +7,17 @@ const EDITORIAL_IMAGE_DIMENSIONS: Record<string, { w: number; h: number; webp: b
   "cover-heritage": { w: 720, h: 960, webp: true },
   "cover-philosophy": { w: 720, h: 960, webp: true },
   "cover-poetry": { w: 720, h: 964, webp: true },
-  "editorial/indian-madrasa-heritage": { w: 1344, h: 756, webp: false },
-  "editorial/muhaddithat-manuscripts": { w: 1344, h: 756, webp: false },
+  "editorial/indian-madrasa-heritage": { w: 1280, h: 720, webp: true },
+  "editorial/muhaddithat-manuscripts": { w: 1280, h: 720, webp: true },
+  "editorial/hero-al-irshad-desk": { w: 1280, h: 720, webp: true },
+  "editorial/about-sanctuary": { w: 1280, h: 720, webp: true },
+  "editorial/banner-archive-shelves": { w: 1280, h: 720, webp: true },
+  "editorial/banner-books-bindery": { w: 1280, h: 720, webp: true },
+  "editorial/asala-muasara-dialogue": { w: 1280, h: 720, webp: true },
+  "editorial/fajr-arches-poetry": { w: 1280, h: 720, webp: true },
+  "editorial/slow-reading-desk": { w: 1280, h: 720, webp: true },
+  "editorial/ethical-reason-scales": { w: 1280, h: 720, webp: true },
+  "editorial/archival-editorial-dossier": { w: 1280, h: 720, webp: true },
 };
 
 function isSafeEditorialUrl(rawUrl: string, allowFragment: boolean): boolean {

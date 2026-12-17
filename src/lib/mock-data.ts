@@ -5,7 +5,7 @@ export const MOCK_PROFILE: ScholarProfile = {
   name: "الإرشاد",
   title: "أرشيف رقمي للمعرفة والأدب والبحوث والإسهامات الفكرية",
   tagline: "أرشيف رقمي يُعنى بحفظ المعرفة والأدب والبحوث والإسهامات الفكرية.",
-  portraitUrl: "/images/essay-qalam.jpg",
+  portraitUrl: "/images/editorial/about-sanctuary.jpg",
   shortBio:
     "مبادرة معرفية وأدبية تُعنى بجمع المقالات الفكرية، والبحوث والدراسات، والمختارات الشعرية، والمؤلفات، وتقديمها في إخراج طباعي عربي يجمع بين رصانة التراث ووضوح القراءة الرقمية.",
   education:
@@ -114,7 +114,7 @@ export const MOCK_BOOKS: Book[] = [
       "مختارات من الرسائل الفكرية والمقدمات التحقيقية حول صناعة الكتابة والذوق الأدبي.",
     fullDescription:
       "يجمع نصوصاً في آداب البحث والمناظرة، والذائقة الجمالية، وسبل بناء المكتبة الشخصية لطالب العلم. (بيانات عرض تحريرية للواجهة).",
-    coverImage: "/images/research-manuscripts.jpg",
+    coverImage: "",
     publicationYear: "١٤٤٤ هـ",
     publisher: "أرشيف الإرشاد",
     pagesCount: "١٩٦ صفحة",
@@ -199,7 +199,7 @@ export const MOCK_PUBLICATIONS: Publication[] = [
 <p>الأصالة الحقيقية ليست استنساخاً حرفياً لأشكال تاريخية مضت، بل هي استيعاب للسنن والغايات الكبرى التي أرشدت حركة الاجتهاد عبر العصور. وحين نفهم المقاصد ندرك أن التراث نفسه كان في زمانه استجابة حية لأسئلة واقعه.</p>
 <blockquote>«ليس التجديد هدمًا للذاكرة، بل هو تنشيط لعقل الأمة كي يجيب عن أسئلة يومه بعينٍ تبصر أصوله.»</blockquote>
 <p>إن التكوين المعرفي السليم يقتضي الجمع بين عمق النظر في أصول اللغة والشريعة، والاطلاع المنفتح على منجزات الفكر الإنساني، مع امتلاك ميزان نقدي يميز بين الصالح النافع والعابر الزائل.</p>`,
-    coverImage: "/images/research-manuscripts.jpg",
+    coverImage: "/images/editorial/asala-muasara-dialogue.jpg",
     authorName: "قسم التحرير",
     tags: ["الفكر الإسلامي", "المقاصد", "التجديد"],
     status: "published",
@@ -228,7 +228,7 @@ export const MOCK_PUBLICATIONS: Publication[] = [
 </div>
 <h3>إضاءة حول القصيدة</h3>
 <p>تعتمد القصيدة على البحر الطويل لما يمنحه من سعة نفسٍ ووقار إيقاعي يلائم مقام المناجاة والتأمل الحكمي.</p>`,
-    coverImage: "/images/cover-poetry.jpg",
+    coverImage: "/images/editorial/fajr-arches-poetry.jpg",
     authorName: "قسم التحرير",
     tags: ["شعر", "البحر الطويل", "حكمة"],
     status: "published",
@@ -252,7 +252,7 @@ export const MOCK_PUBLICATIONS: Publication[] = [
 <p>لا تتساوى النسخ في قيمتها؛ فنسخة المؤلف أو النسخة المقروءة عليه تتقدم على ما سواها، تليها النسخ المتصلة السند في الإجازات العلمية. وقد برع المحدثون واللغويون المسلمون في وضع قواعد دقيقة لتمييز الروايات.</p>
 <blockquote>«التحقيق ليس مجرد نسخٍ حديثٍ لمخطوطٍ قديم، بل هو عملية إحياء علمي تستلزم صبر الباحث وحسّ اللغوي.»</blockquote>
 <p>يستعرض هذا البحث نماذج تطبيقية من مقدمات المحققين الكبار، ويقترح إطاراً عملياً لتدريس فن التحقيق لطلبة الدراسات العليا.</p>`,
-    coverImage: "/images/cover-heritage.jpg",
+    coverImage: "/images/research-manuscripts.jpg",
     authorName: "قسم التحرير",
     tags: ["التحقيق", "مناهج البحث", "المخطوطات"],
     status: "published",
@@ -275,7 +275,7 @@ export const MOCK_PUBLICATIONS: Publication[] = [
 <h2>ما الذي تمنحه القراءة المتأنية؟</h2>
 <p>القراءة البطيئة تعيد بناء الصلة الحميمة بين القارئ والكتاب. إنها تدعونا إلى الوقوف عند المفردة، ومساءلة الحجة، ومراجعة هوامشنا الخاصة. في هذا البطء الواعي تتولد الأسئلة العميقة التي تصنع الباحث الحقيقي.</p>
 <blockquote>«لا تُقاس المعرفة بعدد الصفحات التي نطويها، بل بعمق الأثر الذي تتركه صفحةٌ واحدة في بصيرتنا.»</blockquote>`,
-    coverImage: "/images/essay-qalam.jpg",
+    coverImage: "/images/editorial/slow-reading-desk.jpg",
     authorName: "قسم التحرير",
     tags: ["القراءة", "الثقافة", "التربية الفكرية"],
     status: "published",
@@ -298,7 +298,7 @@ export const MOCK_PUBLICATIONS: Publication[] = [
 <h2>التوازن بين المعرفة والخلق</h2>
 <p>في كتابات الماوردي ومسكويه نجد تصوراً متكاملاً للإنسان بوصفه كائناً مدنياً لا يكتمل إلا في صحبة العدل والإحسان. ومن هنا اعتُبرت مكارم الأخلاق قوام الاستقرار الاجتماعي والثقافي.</p>
 <blockquote>«إذا خلا العلم من الأخلاق تحوّل إلى أداة غلبة، وإذا اقترن بالبصيرة صار رحمةً وعمارةً.»</blockquote>`,
-    coverImage: "/images/cover-philosophy.jpg",
+    coverImage: "/images/editorial/ethical-reason-scales.jpg",
     authorName: "قسم التحرير",
     tags: ["الأخلاق", "الفلسفة الإسلامية", "العمران"],
     status: "published",
@@ -325,7 +325,7 @@ export const MOCK_PUBLICATIONS: Publication[] = [
 </div>
 <h3>ملاحظة عروضية</h3>
 <p>تأتي القصيدة على تفعيلة البحر البسيط لما فيها من جرسٍ متدفق ووضوحٍ في المقاطع الختامية.</p>`,
-    coverImage: "/images/cover-poetry.jpg",
+    coverImage: "",
     authorName: "قسم التحرير",
     tags: ["شعر", "البحر البسيط", "تأملات"],
     status: "published",
@@ -347,7 +347,7 @@ export const MOCK_PUBLICATIONS: Publication[] = [
     contentHtml: `<p>ينطلق مشروع «الإرشاد» من قناعة راسخة بأن المحتوى العربي الجاد يستحق منصات رقمية تحترم عين القارئ وذوقه، وتوفر للخط العربي والفقرة العربية بيئة طباعية متقنة تحاكي أرقى المجلات الأدبية العالمية.</p>
 <h2>ركائز النشر في الإرشاد</h2>
 <p>نلتزم في هذا الأرشيف بتوثيق النصوص الكاملة مع تواريخها وتصنيفاتها الدقيقة، وربط المقالات بالمؤلفات والأبحاث ذات الصلة، لتكون المنصة مرجعاً دائماً للطلبة والباحثين والمهتمين بالشأن الفكري والأدبي.</p>`,
-    coverImage: "/images/archive-library.jpg",
+    coverImage: "/images/editorial/archival-editorial-dossier.jpg",
     authorName: "قسم التحرير",
     tags: ["الإرشاد", "النشر الرقمي", "بيان تأسيسي"],
     status: "published",
@@ -370,7 +370,7 @@ export const MOCK_PUBLICATIONS: Publication[] = [
 <h2>الإنصاف قبل الانتصار</h2>
 <p>لم يكن الهدف من المناظرة في التصور التراثي الرصين إفحام الخصم بأي وسيلة، بل كان تبيين وجه الحق وتقليص مساحة اللبس الاصطلاحي بين أهل العلم.</p>
 <blockquote>«لا يستقيم بحثٌ ما لم يتجرد صاحبه لطلب الصواب، ولو ظهر على لسان غيره.»</blockquote>`,
-    coverImage: "/images/research-manuscripts.jpg",
+    coverImage: "",
     authorName: "قسم التحرير",
     tags: ["آداب البحث", "المناظرة", "المنهج العلمي"],
     status: "published",
@@ -395,7 +395,7 @@ export const MOCK_PUBLICATIONS: Publication[] = [
 <p class="poetry-line"><span>أَسْعَى إِلَى مَجْلِسٍ تُتْلَى بِهِ سُوَرٌ</span><span>مِنَ البَيَانِ وَفِيهِ الفِكْرُ يَتَّسِقُ</span></p>
 <p class="poetry-line"><span>إِنَّ اغْتِرَابَ الفَتَى فِي طَلْبِ مَعْرِفَةٍ</span><span>غُرْسٌ يَطِيبُ وَإِنْ طَالَتْ بِهِ الطُّرُقُ</span></p>
 </div>`,
-    coverImage: "/images/cover-heritage.jpg",
+    coverImage: "",
     authorName: "قسم التحرير",
     tags: ["شعر", "طلب العلم", "وجدانيات"],
     status: "published",
@@ -417,7 +417,7 @@ export const MOCK_PUBLICATIONS: Publication[] = [
     contentHtml: `<p>تعيش المجتمعات تحت ضغط إيقاع إخباري متجدد كل ساعة، غير أن التحولات الحقيقية تتشكل في طبقة أعمق وأبطأ: طبقة الأفكار المؤصلة والنصوص التي تصمد أمام امتحان الزمن.</p>
 <h2>التأليف باعتباره جسراً زمنياً</h2>
 <p>حين يكتب المفكر بعينٍ ترى ما بعد اللحظة الراهنة، تتحول مقالته من تعليقٍ عابر على حدث يومي إلى شهادةٍ معرفية قابلة للقراءة والاستثمار بعد عقود.</p>`,
-    coverImage: "/images/cover-philosophy.jpg",
+    coverImage: "",
     authorName: "قسم التحرير",
     tags: ["الفكر", "الثقافة", "الزمن"],
     status: "published",
@@ -440,7 +440,7 @@ export const MOCK_PUBLICATIONS: Publication[] = [
 <h2>بنية الكتاب ومواضع القوة</h2>
 <p>يمتاز الكتاب بوضوح التقسيم وتدرّج الحجة، حيث ينتقل من تعريف المصطلحات المركزية إلى الأمثلة التطبيقية دون استطراد مُخلّ.</p>
 <blockquote>«المراجعة الجادة لا تكتفي بتلخيص الكتاب، بل تكشف عن سؤاله المركزي ومدى وفائه لمنهجه.»</blockquote>`,
-    coverImage: "/images/cover-philosophy.jpg",
+    coverImage: "",
     authorName: "قسم التحرير",
     tags: ["مراجعات", "التراث", "النقد"],
     status: "published",
@@ -462,7 +462,7 @@ export const MOCK_PUBLICATIONS: Publication[] = [
     contentHtml: `<p>يتتبع الكتاب سيرة الكتاب العربي بوصفه كائناً ثقافياً تنقّل بين بغداد وقرطبة والقاهرة، ويرصد الدور الحضاري الذي أدّته المكتبات الوقفية.</p>
 <h2>القيمة التوثيقية</h2>
 <p>تبرز أهمية هذا العمل في جمعه بين الدقة التاريخية والسرد الأدبي السلس، مما يجعله مدخلاً ميسراً للباحثين وطلبة التراث.</p>`,
-    coverImage: "/images/cover-heritage.jpg",
+    coverImage: "",
     authorName: "قسم التحرير",
     tags: ["مراجعات", "المخطوطات", "المكتبات"],
     status: "published",

@@ -171,7 +171,7 @@ export async function PATCH(
         category,
         excerpt,
         contentHtml,
-        coverImage || "/images/archive-library.jpg",
+        coverImage,
         authorName,
         JSON.stringify(tags),
         status,
@@ -217,7 +217,7 @@ export async function PATCH(
           slug,
           category,
           description: excerpt,
-          coverImage: coverImage || "/images/archive-library.jpg",
+          coverImage: coverImage,
           authorName,
         },
         { triggeredBy: admin.userId, requestOrigin }

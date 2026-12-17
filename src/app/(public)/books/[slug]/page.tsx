@@ -216,15 +216,8 @@ async function BookContent({ params }: { params: Promise<{ slug: string }> }) {
           />
           <div
             aria-hidden="true"
-            className="hidden lg:block absolute inset-y-0 left-0 w-[44%] pointer-events-none overflow-hidden"
+            className="hidden lg:block absolute inset-y-0 left-0 w-[44%] pointer-events-none overflow-hidden editorial-lattice opacity-40"
           >
-            <EditorialImage
-              src="/images/essay-qalam.jpg"
-              alt=""
-              mode="fill"
-              objectPosition="object-[62%_54%]"
-              className="w-full h-full opacity-20 mix-blend-multiply"
-            />
             <div className="absolute inset-0 bg-gradient-to-r from-[#FAF6EF]/35 via-[#FAF6EF]/75 to-[#FAF6EF]" />
           </div>
           <BotanicalCorner className="hidden sm:block w-24 h-24 absolute -top-2 -right-2 opacity-75 animate-float-gentle" />

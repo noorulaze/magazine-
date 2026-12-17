@@ -31,10 +31,10 @@ export default async function BooksPage() {
             </div>
             <div className="md:col-span-5 relative h-48 sm:h-56 bg-[#EFE2D1]">
               <EditorialImage
-                src="/images/archive-library.jpg"
-                alt="مكتبة الإرشاد"
+                src="/images/editorial/banner-books-bindery.jpg"
+                alt="خمسة مجلدات تراثية مجلدة بالجلد والقماش بجانب أدوات التجليد والوراقة"
                 mode="fill"
-                objectPosition="object-[center_58%]"
+                objectPosition="object-center"
                 priority
                 className="w-full h-full"
               />

@@ -37,10 +37,10 @@ export default async function AboutPage() {
             </div>
             <div className="md:col-span-5 relative h-56 md:h-full min-h-[240px] md:min-h-[260px] bg-[#EFE2D1]">
               <EditorialImage
-                src="/images/cover-heritage.jpg"
-                alt="رواق المخطوطات والمعرفة"
+                src="/images/editorial/about-sanctuary.jpg"
+                alt="رواق علمي بأقواس حجرية ومشربية يضم رحلاً خشبياً ومخطوطاً مفتوحاً"
                 mode="fill"
-                objectPosition="object-[center_42%]"
+                objectPosition="object-center"
                 priority
                 className="w-full h-full"
               />

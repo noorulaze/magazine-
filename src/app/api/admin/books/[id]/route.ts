@@ -153,7 +153,7 @@ export async function PATCH(
         author,
         shortDescription,
         fullDescription,
-        coverImage || "/images/cover-poetry.jpg",
+        coverImage,
         publicationYear,
         publisher,
         pagesCount,
@@ -200,7 +200,7 @@ export async function PATCH(
           slug,
           category: "books",
           description: shortDescription,
-          coverImage: coverImage || "/images/cover-poetry.jpg",
+          coverImage: coverImage,
           authorName: author,
         },
         { triggeredBy: admin.userId, requestOrigin }

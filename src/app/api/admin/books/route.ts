@@ -59,9 +59,7 @@ export async function POST(req: Request) {
     const fullDescription = String(
       body?.fullDescription ?? shortDescription
     ).trim();
-    const coverImage = String(
-      body?.coverImage ?? "/images/cover-poetry.jpg"
-    ).trim();
+    const coverImage = String(body?.coverImage ?? "").trim();
     const publicationYear = String(body?.publicationYear ?? "").trim();
     const publisher = String(body?.publisher ?? "").trim();
     const pagesCount = String(body?.pagesCount ?? "").trim();
@@ -106,7 +104,7 @@ export async function POST(req: Request) {
         author,
         shortDescription,
         fullDescription,
-        coverImage || "/images/cover-poetry.jpg",
+        coverImage,
         publicationYear,
         publisher,
         pagesCount,
@@ -145,7 +143,7 @@ export async function POST(req: Request) {
           slug,
           category: "books",
           description: shortDescription,
-          coverImage: coverImage || "/images/cover-poetry.jpg",
+          coverImage: coverImage,
           authorName: author,
         },
         { triggeredBy: admin.userId, requestOrigin }

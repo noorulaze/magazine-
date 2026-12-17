@@ -24,9 +24,15 @@ const CATEGORY_DOT_COLORS: Record<string, string> = {
 export default async function HomePage() {
   const { featuredItems, latestItems, booksList } = await getCachedHomeData();
 
-  const heroIds = new Set(featuredItems.map((p) => p.id));
-  const nonHeroPubs = latestItems.filter((p) => !heroIds.has(p.id));
-  const latestPool = nonHeroPubs.length >= 4 ? nonHeroPubs : latestItems;
+  const carouselIds = new Set(featuredItems.slice(0, 4).map((p) => p.id));
+  const nonCarouselPubs = latestItems.filter((p) => !carouselIds.has(p.id));
+  const latestPool =
+    nonCarouselPubs.length >= 4
+      ? nonCarouselPubs
+      : [...nonCarouselPubs, ...latestItems.filter((p) => carouselIds.has(p.id))].slice(
+          0,
+          4
+        );
   const latestLead = latestPool[0];
   const latestWide = latestPool[1];
   const latestPair = latestPool.slice(2, 4);
@@ -44,8 +50,8 @@ export default async function HomePage() {
               className="lg:absolute lg:inset-y-0 lg:left-0 lg:w-[60%] relative h-48 sm:h-64 lg:h-auto overflow-hidden bg-[#EFE2D1]"
             >
               <EditorialImage
-                src="/images/essay-qalam.jpg"
-                alt="القلم والمحبرة والمخطوط العربي"
+                src="/images/editorial/hero-al-irshad-desk.jpg"
+                alt="محبرة نحاسية وأقلام قصب ومجلدات علمية وتراثية فوق المكتب التحريري لمنصة الإرشاد"
                 mode="fill"
                 objectPosition="object-center"
                 priority

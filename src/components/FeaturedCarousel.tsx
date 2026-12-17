@@ -9,7 +9,7 @@ import { formatArabicDate, toArabicDigits } from "@/lib/format";
 import type { Publication } from "@/lib/types";
 
 const KNOWN_EDITORIAL_RE =
-  /^\/images\/(archive-library|essay-qalam|research-manuscripts|cover-heritage|cover-philosophy|cover-poetry)\.jpg$/i;
+  /^\/images\/(?:editorial\/)?(archive-library|essay-qalam|research-manuscripts|cover-heritage|cover-philosophy|cover-poetry|indian-madrasa-heritage|muhaddithat-manuscripts|hero-al-irshad-desk|about-sanctuary|banner-archive-shelves|banner-books-bindery|asala-muasara-dialogue|fajr-arches-poetry|slow-reading-desk|ethical-reason-scales|archival-editorial-dossier)\.jpg$/i;
 
 const AUTO_ROTATE_MS = 4000;
 const FADE_HALF_MS = 300; // 300ms fade-out + 300ms fade-in = 600ms calm sequential transition
