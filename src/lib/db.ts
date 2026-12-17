@@ -4,22 +4,35 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import type { InfrastructureStatus } from "./types";
+import {
+  getSupabaseUrl,
+  isSupabasePostgresUrl,
+  isSupabaseStorageConfigured,
+  validateServerEnvironment,
+} from "./supabase/config";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 export const UPLOADS_DIR = path.join(DATA_DIR, "uploads");
-const DB_PATH = path.join(DATA_DIR, "al-irshad.db");
+const DB_PATH = process.env.SQLITE_DB_PATH
+  ? path.resolve(process.env.SQLITE_DB_PATH)
+  : path.join(DATA_DIR, "al-irshad.db");
 
 export function getPostgresConnectionString(): string {
   return (
     process.env.DATABASE_URL_POOLED ||
     process.env.DATABASE_URL ||
     process.env.POSTGRES_URL ||
+    process.env.POSTGRES_PRISMA_URL ||
     ""
   ).trim();
 }
 
 export function isPostgresConfigured(): boolean {
   return Boolean(getPostgresConnectionString());
+}
+
+export function sqlBool(val: boolean): boolean | number {
+  return isPostgresConfigured() ? Boolean(val) : val ? 1 : 0;
 }
 
 export function isVercelRuntime(): boolean {
@@ -32,23 +45,42 @@ export function isVercelWithoutPersistentDb(): boolean {
 
 export class PersistenceUnavailableError extends Error {
   constructor(
-    message = "يلزم ربط قاعدة بيانات PostgreSQL دائمة (DATABASE_URL) في بيئة الإنتاج على فيرسل قبل إجراء عمليات الحفظ."
+    message = "قاعدة البيانات غير متصلة حالياً. يرجى ضبط DATABASE_URL وربط Supabase PostgreSQL في بيئة التشغيل."
   ) {
     super(message);
     this.name = "PersistenceUnavailableError";
   }
 }
 
+export function assertDatabaseReadable(): void {
+  if (isVercelWithoutPersistentDb()) {
+    throw new PersistenceUnavailableError(
+      "تعذر الاتصال بقاعدة بيانات الإرشاد في بيئة الإنتاج (DATABASE_URL غير مهيأ)."
+    );
+  }
+}
+
 export function getInfrastructureStatus(): InfrastructureStatus {
-  const pgConfigured = isPostgresConfigured();
+  const conn = getPostgresConnectionString();
+  const pgConfigured = Boolean(conn);
   const vercelNoDb = isVercelWithoutPersistentDb();
+  const databaseProvider: InfrastructureStatus["databaseProvider"] = pgConfigured
+    ? isSupabasePostgresUrl(conn) || Boolean(getSupabaseUrl())
+      ? "supabase"
+      : "postgres"
+    : vercelNoDb
+      ? "none"
+      : "sqlite";
+
   return {
     databaseEngine: pgConfigured
       ? "postgres"
       : vercelNoDb
         ? "ephemeral_fallback"
         : "sqlite",
+    databaseProvider,
     databaseDurable: pgConfigured || !isVercelRuntime(),
+    supabaseStorageConfigured: isSupabaseStorageConfigured(),
     blobConfigured: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
     emailProviderConfigured: Boolean(
       process.env.RESEND_API_KEY && process.env.EMAIL_FROM
@@ -56,7 +88,9 @@ export function getInfrastructureStatus(): InfrastructureStatus {
     sessionSecretConfigured: Boolean(
       process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 16
     ),
-    customAdminPasswordConfigured: Boolean(process.env.ADMIN_PASSWORD),
+    customAdminPasswordConfigured: Boolean(
+      process.env.ADMIN_PASSWORD_HASH || process.env.ADMIN_PASSWORD
+    ),
   };
 }
 
@@ -165,6 +199,33 @@ function sqliteColumnNames(db: CompatDatabase, table: string): Set<string> {
 }
 
 function initSqliteSchema(db: CompatDatabase) {
+  const existingTables = new Set(
+    (
+      db
+        .prepare(
+          "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
+        )
+        .all() as Array<{ name: string }>
+    ).map((r) => r.name)
+  );
+
+  // Skip mutating existing initialized SQLite DB on disk so original backup/checksum stays untouched
+  if (
+    existingTables.has("app_settings") &&
+    existingTables.has("rate_limits") &&
+    existingTables.has("users") &&
+    existingTables.has("scholar_profile") &&
+    existingTables.has("books") &&
+    existingTables.has("publications") &&
+    existingTables.has("subscribers") &&
+    existingTables.has("notification_campaigns") &&
+    existingTables.has("notification_deliveries") &&
+    (!process.env.SQLITE_DB_PATH ||
+      (existingTables.has("audit_logs") && existingTables.has("media_assets")))
+  ) {
+    return;
+  }
+
   db.exec(`
     PRAGMA foreign_keys = ON;
 
@@ -374,6 +435,34 @@ function initSqliteSchema(db: CompatDatabase) {
   }
 
   db.exec(`
+    CREATE TABLE IF NOT EXISTS media_assets (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      storage_provider TEXT NOT NULL,
+      bucket TEXT NOT NULL DEFAULT 'al-irshad-media',
+      object_path TEXT NOT NULL,
+      public_url TEXT UNIQUE NOT NULL,
+      original_filename TEXT NOT NULL DEFAULT '',
+      mime_type TEXT NOT NULL,
+      byte_size INTEGER NOT NULL DEFAULT 0,
+      sha256 TEXT NOT NULL DEFAULT '',
+      is_public INTEGER NOT NULL DEFAULT 1,
+      uploaded_by INTEGER NULL REFERENCES users(id) ON DELETE SET NULL,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS audit_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      actor_user_id INTEGER NULL REFERENCES users(id) ON DELETE SET NULL,
+      actor_email TEXT NOT NULL DEFAULT '',
+      action TEXT NOT NULL,
+      target_type TEXT NOT NULL,
+      target_id TEXT NOT NULL DEFAULT '',
+      summary TEXT NOT NULL DEFAULT '',
+      metadata TEXT NOT NULL DEFAULT '{}',
+      ip_address TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL
+    );
+
     CREATE UNIQUE INDEX IF NOT EXISTS idx_subscribers_unsubscribe_token
       ON subscribers(unsubscribe_token);
     CREATE INDEX IF NOT EXISTS idx_subscribers_status
@@ -438,11 +527,19 @@ async function getSqliteDb(): Promise<CompatDatabase> {
    ============================================================ */
 
 async function initPostgresSchema(pool: Pool): Promise<void> {
+  // Respect version-controlled Supabase migrations when schema is already provisioned
+  const { rows } = await pool.query<{ managed: string | null }>(
+    "SELECT to_regclass('public.categories') AS managed"
+  );
+  if (rows?.[0]?.managed) {
+    return;
+  }
+
   await pool.query(`
     CREATE TABLE IF NOT EXISTS app_settings (
       key TEXT PRIMARY KEY,
       value TEXT NOT NULL,
-      updated_at TEXT NOT NULL
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
     CREATE TABLE IF NOT EXISTS rate_limits (
@@ -452,12 +549,24 @@ async function initPostgresSchema(pool: Pool): Promise<void> {
     );
 
     CREATE TABLE IF NOT EXISTS users (
-      id SERIAL PRIMARY KEY,
+      id INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
       email TEXT UNIQUE NOT NULL,
       name TEXT NOT NULL,
       password_hash TEXT NOT NULL,
       role TEXT NOT NULL DEFAULT 'admin',
-      created_at TEXT NOT NULL
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+
+    CREATE TABLE IF NOT EXISTS categories (
+      slug TEXT PRIMARY KEY,
+      label_ar TEXT NOT NULL,
+      description_ar TEXT NOT NULL DEFAULT '',
+      is_active BOOLEAN NOT NULL DEFAULT TRUE,
+      canonical_slug TEXT NULL,
+      sort_order INTEGER NOT NULL DEFAULT 0,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
     CREATE TABLE IF NOT EXISTS scholar_profile (
@@ -470,40 +579,40 @@ async function initPostgresSchema(pool: Pool): Promise<void> {
       education TEXT NOT NULL,
       literary_contributions TEXT NOT NULL,
       intellectual_journey TEXT NOT NULL,
-      milestones_json TEXT NOT NULL,
+      milestones_json JSONB NOT NULL DEFAULT '[]'::jsonb,
       social_x TEXT NOT NULL DEFAULT '',
       social_instagram TEXT NOT NULL DEFAULT '',
       social_facebook TEXT NOT NULL DEFAULT '',
       social_telegram TEXT NOT NULL DEFAULT '',
       contact_email TEXT NOT NULL DEFAULT '',
-      updated_at TEXT NOT NULL
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
     CREATE TABLE IF NOT EXISTS books (
-      id SERIAL PRIMARY KEY,
+      id INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
       title TEXT NOT NULL,
       slug TEXT UNIQUE NOT NULL,
       author TEXT NOT NULL,
       short_description TEXT NOT NULL,
       full_description TEXT NOT NULL,
       cover_image TEXT NOT NULL,
-      publication_year TEXT NOT NULL,
-      publisher TEXT NOT NULL,
-      pages_count TEXT NOT NULL,
-      edition TEXT NOT NULL,
+      publication_year TEXT NOT NULL DEFAULT '',
+      publisher TEXT NOT NULL DEFAULT '',
+      pages_count TEXT NOT NULL DEFAULT '',
+      edition TEXT NOT NULL DEFAULT '',
       isbn TEXT NOT NULL DEFAULT '',
-      toc_json TEXT NOT NULL DEFAULT '[]',
-      featured INTEGER NOT NULL DEFAULT 1,
+      toc_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+      featured BOOLEAN NOT NULL DEFAULT TRUE,
       status TEXT NOT NULL DEFAULT 'published',
       published_at TEXT NOT NULL,
-      notification_sent_at TEXT NULL,
+      notification_sent_at TIMESTAMPTZ NULL,
       notification_count INTEGER NOT NULL DEFAULT 0,
-      created_at TEXT NOT NULL,
-      updated_at TEXT NOT NULL
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
     CREATE TABLE IF NOT EXISTS publications (
-      id SERIAL PRIMARY KEY,
+      id INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
       title TEXT NOT NULL,
       slug TEXT UNIQUE NOT NULL,
       category TEXT NOT NULL,
@@ -511,43 +620,33 @@ async function initPostgresSchema(pool: Pool): Promise<void> {
       content_html TEXT NOT NULL,
       cover_image TEXT NOT NULL,
       author_name TEXT NOT NULL,
-      tags_json TEXT NOT NULL DEFAULT '[]',
+      tags_json JSONB NOT NULL DEFAULT '[]'::jsonb,
       status TEXT NOT NULL DEFAULT 'published',
-      featured INTEGER NOT NULL DEFAULT 0,
-      hero_featured INTEGER NOT NULL DEFAULT 0,
+      featured BOOLEAN NOT NULL DEFAULT FALSE,
+      hero_featured BOOLEAN NOT NULL DEFAULT FALSE,
       reading_minutes INTEGER NOT NULL DEFAULT 5,
       book_id INTEGER NULL REFERENCES books(id) ON DELETE SET NULL,
       published_at TEXT NOT NULL,
-      notification_sent_at TEXT NULL,
+      notification_sent_at TIMESTAMPTZ NULL,
       notification_count INTEGER NOT NULL DEFAULT 0,
-      created_at TEXT NOT NULL,
-      updated_at TEXT NOT NULL
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
-    CREATE INDEX IF NOT EXISTS idx_publications_status_date
-      ON publications(status, published_at DESC);
-    CREATE INDEX IF NOT EXISTS idx_publications_category
-      ON publications(category);
-    CREATE INDEX IF NOT EXISTS idx_publications_slug
-      ON publications(slug);
-
     CREATE TABLE IF NOT EXISTS subscribers (
-      id SERIAL PRIMARY KEY,
+      id INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
       name TEXT NOT NULL DEFAULT '',
       email TEXT UNIQUE NOT NULL,
       status TEXT NOT NULL DEFAULT 'active',
       unsubscribe_token TEXT UNIQUE NOT NULL,
-      subscribed_at TEXT NOT NULL,
-      unsubscribed_at TEXT NULL,
-      created_at TEXT NOT NULL,
-      updated_at TEXT NOT NULL
+      subscribed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      unsubscribed_at TIMESTAMPTZ NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
-    CREATE INDEX IF NOT EXISTS idx_subscribers_status
-      ON subscribers(status);
-
     CREATE TABLE IF NOT EXISTS notification_campaigns (
-      id SERIAL PRIMARY KEY,
+      id INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
       item_type TEXT NOT NULL,
       item_id INTEGER NOT NULL,
       item_title TEXT NOT NULL,
@@ -560,11 +659,11 @@ async function initPostgresSchema(pool: Pool): Promise<void> {
       failed_count INTEGER NOT NULL DEFAULT 0,
       error_summary TEXT NOT NULL DEFAULT '',
       triggered_by INTEGER NULL,
-      created_at TEXT NOT NULL
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
     CREATE TABLE IF NOT EXISTS notification_deliveries (
-      id SERIAL PRIMARY KEY,
+      id INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
       campaign_id INTEGER NOT NULL REFERENCES notification_campaigns(id) ON DELETE CASCADE,
       subscriber_id INTEGER NULL REFERENCES subscribers(id) ON DELETE SET NULL,
       recipient_email TEXT NOT NULL,
@@ -573,7 +672,35 @@ async function initPostgresSchema(pool: Pool): Promise<void> {
       provider_message_id TEXT NULL,
       status TEXT NOT NULL,
       error_message TEXT NOT NULL DEFAULT '',
-      created_at TEXT NOT NULL
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+
+    CREATE TABLE IF NOT EXISTS media_assets (
+      id INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+      storage_provider TEXT NOT NULL,
+      bucket TEXT NOT NULL DEFAULT 'al-irshad-media',
+      object_path TEXT NOT NULL,
+      public_url TEXT UNIQUE NOT NULL,
+      original_filename TEXT NOT NULL DEFAULT '',
+      mime_type TEXT NOT NULL,
+      byte_size BIGINT NOT NULL DEFAULT 0,
+      sha256 TEXT NOT NULL DEFAULT '',
+      is_public BOOLEAN NOT NULL DEFAULT TRUE,
+      uploaded_by INTEGER NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+
+    CREATE TABLE IF NOT EXISTS audit_logs (
+      id INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+      actor_user_id INTEGER NULL,
+      actor_email TEXT NOT NULL DEFAULT '',
+      action TEXT NOT NULL,
+      target_type TEXT NOT NULL,
+      target_id TEXT NOT NULL DEFAULT '',
+      summary TEXT NOT NULL DEFAULT '',
+      metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
+      ip_address TEXT NOT NULL DEFAULT '',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
 
     CREATE UNIQUE INDEX IF NOT EXISTS idx_deliveries_unique_item_recipient
@@ -587,6 +714,7 @@ async function getPgPool(): Promise<Pool> {
   }
 
   global.__alIrshadPgReadyPromise = (async () => {
+    validateServerEnvironment();
     const conn = getPostgresConnectionString();
     const isLocal =
       conn.includes("localhost") ||
@@ -599,6 +727,8 @@ async function getPgPool(): Promise<Pool> {
         connectionString: conn,
         ssl: isLocal ? undefined : { rejectUnauthorized: false },
         max: 5,
+        idleTimeoutMillis: 10_000,
+        connectionTimeoutMillis: 10_000,
       });
 
     global.__alIrshadPgPool = pool;
@@ -606,7 +736,12 @@ async function getPgPool(): Promise<Pool> {
     return pool;
   })();
 
-  return global.__alIrshadPgReadyPromise;
+  try {
+    return await global.__alIrshadPgReadyPromise;
+  } catch (err) {
+    global.__alIrshadPgReadyPromise = undefined;
+    throw err;
+  }
 }
 
 /* ============================================================
@@ -643,7 +778,6 @@ function convertQuestionPlaceholdersToPg(sql: string): string {
 function normalizePgParams(params: unknown[]): unknown[] {
   return params.map((p) => {
     if (p === undefined) return null;
-    if (typeof p === "boolean") return p ? 1 : 0;
     return p;
   });
 }
@@ -812,4 +946,41 @@ export async function checkRateLimit(
     remaining: Math.max(0, maxRequests - (currentCount + 1)),
     retryAfterSeconds: Math.max(1, Math.ceil((resetAt - now) / 1000)),
   };
+}
+
+export async function recordAuditLog(entry: {
+  actorUserId?: number | null;
+  actorEmail?: string;
+  action: string;
+  targetType: string;
+  targetId?: string | number | null;
+  summary?: string;
+  metadata?: Record<string, unknown>;
+  ipAddress?: string;
+}): Promise<void> {
+  if (isVercelWithoutPersistentDb()) return;
+  try {
+    const now = new Date().toISOString();
+    await dbRun(
+      `INSERT INTO audit_logs (
+        actor_user_id, actor_email, action, target_type, target_id,
+        summary, metadata, ip_address, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        entry.actorUserId ?? null,
+        entry.actorEmail ?? "",
+        entry.action,
+        entry.targetType,
+        entry.targetId !== undefined && entry.targetId !== null
+          ? String(entry.targetId)
+          : "",
+        entry.summary ?? "",
+        JSON.stringify(entry.metadata ?? {}),
+        entry.ipAddress ?? "",
+        now,
+      ]
+    );
+  } catch {
+    // Non-blocking audit logging must never fail primary verified requests
+  }
 }

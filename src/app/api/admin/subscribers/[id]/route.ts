@@ -3,9 +3,10 @@ import { requireAdmin } from "@/lib/auth";
 import {
   assertPersistentWritesReady,
   PersistenceUnavailableError,
+  recordAuditLog,
 } from "@/lib/db";
 import { deleteSubscriberById } from "@/lib/queries";
-import { verifySameOrigin } from "@/lib/security";
+import { getClientIp, verifySameOrigin } from "@/lib/security";
 
 export async function DELETE(
   req: Request,
@@ -35,6 +36,16 @@ export async function DELETE(
         { status: 404 }
       );
     }
+
+    await recordAuditLog({
+      actorUserId: admin.userId,
+      actorEmail: admin.email,
+      action: "subscriber.delete",
+      targetType: "subscriber",
+      targetId: numericId,
+      summary: `حذف مشترك رقم ${numericId}`,
+      ipAddress: getClientIp(req),
+    });
 
     return NextResponse.json({ ok: true });
   } catch (err) {

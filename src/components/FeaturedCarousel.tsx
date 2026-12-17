@@ -25,11 +25,23 @@ function AdaptiveCarouselMedia({
   priority?: boolean;
   variant: "main" | "thumb";
 }) {
-  const isKnownLocal = KNOWN_EDITORIAL_RE.test(src);
+  const cleanSrc = src.trim();
+  const isKnownLocal = KNOWN_EDITORIAL_RE.test(cleanSrc);
   const [detected, setDetected] = useState<{
     src: string;
     fit: "cover" | "contain";
   } | null>(null);
+
+  if (!cleanSrc) {
+    return (
+      <div
+        aria-hidden="true"
+        className="w-full h-full flex items-center justify-center bg-[#EFE2D1]/55 text-[#76232C]/25 font-reading font-bold select-none text-2xl sm:text-3xl"
+      >
+        الإرشاد
+      </div>
+    );
+  }
 
   const hoverScaleClass =
     variant === "thumb"
@@ -56,7 +68,7 @@ function AdaptiveCarouselMedia({
   return (
     /* eslint-disable-next-line @next/next/no-img-element */
     <img
-      src={src}
+      src={cleanSrc}
       alt={alt}
       loading={priority ? "eager" : "lazy"}
       decoding={priority ? "sync" : "async"}

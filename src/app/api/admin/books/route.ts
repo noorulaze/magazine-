@@ -6,13 +6,15 @@ import {
   dbGet,
   dbInsert,
   PersistenceUnavailableError,
+  recordAuditLog,
+  sqlBool,
 } from "@/lib/db";
 import { ensureSeeded } from "@/lib/seed";
 import { getBooks } from "@/lib/queries";
 import { notifyActiveSubscribersForItem } from "@/lib/email";
 import { slugifyArabicOrLatin } from "@/lib/format";
 import { invalidatePublicArchiveCache } from "@/lib/public-cache";
-import { verifySameOrigin } from "@/lib/security";
+import { getClientIp, verifySameOrigin } from "@/lib/security";
 
 async function makeUniqueBookSlug(base: string): Promise<string> {
   let candidate = slugifyArabicOrLatin(base);
@@ -66,7 +68,9 @@ export async function POST(req: Request) {
     const edition = String(body?.edition ?? "").trim();
     const isbn = String(body?.isbn ?? "").trim();
     const status = body?.status === "draft" ? "draft" : "published";
-    const featured = body?.featured !== undefined ? (body.featured ? 1 : 0) : 1;
+    const featured = sqlBool(
+      body?.featured !== undefined ? Boolean(body.featured) : true
+    );
     const sendNotification = Boolean(body?.sendNotification);
     const publishedAt =
       String(body?.publishedAt ?? "").trim() ||
@@ -118,6 +122,17 @@ export async function POST(req: Request) {
     );
 
     const newId = Number(info.lastInsertId);
+
+    await recordAuditLog({
+      actorUserId: admin.userId,
+      actorEmail: admin.email,
+      action: status === "published" ? "book.publish" : "book.create_draft",
+      targetType: "book",
+      targetId: newId,
+      summary: `إضافة كتاب (${status}): ${title}`,
+      metadata: { slug, status },
+      ipAddress: getClientIp(req),
+    });
 
     let notification = null;
     if (status === "published" && sendNotification) {

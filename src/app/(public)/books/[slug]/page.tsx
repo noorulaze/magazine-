@@ -17,15 +17,23 @@ import {
   ScrollReveal,
 } from "@/components/EditorialDecor";
 import { getCategoryLabel } from "@/lib/constants";
-import { MOCK_BOOKS } from "@/lib/mock-data";
 import {
   getCachedBookBySlug,
   getCachedBookDetailData,
+  getCachedBooksList,
 } from "@/lib/public-cache";
 import type { Publication } from "@/lib/types";
 
-export function generateStaticParams() {
-  return MOCK_BOOKS.map((b) => ({ slug: b.slug }));
+export async function generateStaticParams() {
+  try {
+    const books = await getCachedBooksList(100);
+    if (books.length > 0) {
+      return books.map((b) => ({ slug: b.slug }));
+    }
+  } catch {
+    // Allow build-time fallback placeholder so runtime routes validate safely under Cache Components
+  }
+  return [{ slug: "__placeholder__" }];
 }
 
 export async function generateMetadata({
@@ -35,12 +43,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const decoded = decodeURIComponent(slug);
-  let book = null;
-  try {
-    book = await getCachedBookBySlug(decoded);
-  } catch {
-    book = MOCK_BOOKS.find((b) => b.slug === decoded) ?? null;
+  if (decoded === "__placeholder__") {
+    return { title: "كتاب غير موجود" };
   }
+  const book = await getCachedBookBySlug(decoded);
   if (!book) return { title: "كتاب غير موجود" };
   return {
     title: book.title,

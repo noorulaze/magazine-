@@ -2,6 +2,7 @@ import fs from "node:fs";
 import { NextResponse } from "next/server";
 import puppeteer from "puppeteer-core";
 import chromium from "@sparticuz/chromium-min";
+import { PersistenceUnavailableError } from "@/lib/db";
 import { getPublicationBySlug } from "@/lib/queries";
 import { buildPublicationPdfDocument } from "@/lib/pdf-template";
 
@@ -117,9 +118,24 @@ export async function GET(
       const url = req.url();
       if (url === "about:blank" || url.startsWith("data:")) {
         req.continue();
-      } else {
-        req.abort();
+        return;
       }
+      if (req.resourceType() === "image") {
+        try {
+          const parsed = new URL(url);
+          if (
+            parsed.protocol === "https:" &&
+            (parsed.hostname.endsWith(".supabase.co") ||
+              parsed.hostname.endsWith(".public.blob.vercel-storage.com"))
+          ) {
+            req.continue();
+            return;
+          }
+        } catch {
+          // block malformed URLs
+        }
+      }
+      req.abort();
     });
 
     await page.setContent(html, {
@@ -159,6 +175,9 @@ export async function GET(
       },
     });
   } catch (err) {
+    if (err instanceof PersistenceUnavailableError) {
+      return NextResponse.json({ error: err.message }, { status: 503 });
+    }
     console.error("PDF generation failed:", err);
     return NextResponse.json(
       { error: "تعذر إنشاء ملف PDF حاليًا، يرجى المحاولة مرة أخرى." },

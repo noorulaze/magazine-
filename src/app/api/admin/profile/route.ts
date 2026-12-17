@@ -5,11 +5,12 @@ import {
   assertPersistentWritesReady,
   dbRun,
   PersistenceUnavailableError,
+  recordAuditLog,
 } from "@/lib/db";
 import { ensureSeeded } from "@/lib/seed";
 import { getScholarProfile } from "@/lib/queries";
 import { invalidatePublicArchiveCache } from "@/lib/public-cache";
-import { verifySameOrigin } from "@/lib/security";
+import { getClientIp, verifySameOrigin } from "@/lib/security";
 
 export async function GET() {
   const admin = await requireAdmin();
@@ -72,6 +73,17 @@ export async function PUT(req: Request) {
     invalidatePublicArchiveCache();
     revalidatePath("/");
     revalidatePath("/about");
+
+    await recordAuditLog({
+      actorUserId: admin.userId,
+      actorEmail: admin.email,
+      action: "profile.update",
+      targetType: "scholar_profile",
+      targetId: 1,
+      summary: "تحديث السيرة التعريفية وبيانات المنصة",
+      ipAddress: getClientIp(req),
+    });
+
     return NextResponse.json({ ok: true });
   } catch (err) {
     if (err instanceof PersistenceUnavailableError) {

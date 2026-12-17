@@ -10,9 +10,10 @@ import {
   dbGet,
   dbRun,
   PersistenceUnavailableError,
+  recordAuditLog,
 } from "@/lib/db";
 import { ensureSeeded } from "@/lib/seed";
-import { verifySameOrigin } from "@/lib/security";
+import { getClientIp, verifySameOrigin } from "@/lib/security";
 
 export async function POST(req: Request) {
   if (!verifySameOrigin(req)) {
@@ -78,6 +79,16 @@ export async function POST(req: Request) {
         [envCfg.fingerprint, now]
       );
     }
+
+    await recordAuditLog({
+      actorUserId: admin.userId,
+      actorEmail: admin.email,
+      action: "admin.password_change",
+      targetType: "user",
+      targetId: admin.userId,
+      summary: "تغيير كلمة مرور المشرف",
+      ipAddress: getClientIp(req),
+    });
 
     return NextResponse.json({
       ok: true,

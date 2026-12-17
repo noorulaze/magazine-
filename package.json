@@ -6,12 +6,18 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:migrate": "node scripts/migrate-sqlite-to-supabase.mjs",
+    "db:verify": "node scripts/migrate-sqlite-to-supabase.mjs --verify-only",
+    "db:backup": "node scripts/backup-postgres.mjs",
+    "db:restore": "node scripts/restore-postgres.mjs"
   },
   "dependencies": {
     "@fontsource/noto-naskh-arabic": "^5.3.1",
     "@fontsource/noto-sans-arabic": "^5.3.1",
     "@sparticuz/chromium-min": "^147.0.0",
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.120.1",
     "@tiptap/extension-image": "^3.35.2",
     "@tiptap/extension-link": "^3.35.2",
     "@tiptap/extension-placeholder": "^3.35.2",
