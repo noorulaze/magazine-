@@ -96,7 +96,8 @@ function BookContentCard({
   index: number;
   total: number;
 }) {
-  const isSingle = total === 1;
+  const hasCover = Boolean(item.coverImage.trim());
+  const isSingle = total === 1 && hasCover;
   const imageAspect = getVariedImageAspect(index, total);
 
   return (
@@ -105,29 +106,41 @@ function BookContentCard({
         isSingle ? "flex-col md:flex-row" : "flex-col justify-between"
       }`}
     >
-      <Link
-        href={`/articles/${item.slug}`}
-        prefetch={false}
-        className={`relative block overflow-hidden bg-[#FAF6EF] shrink-0 ${
-          isSingle
-            ? "md:w-[46%] aspect-[16/10] md:aspect-auto md:min-h-[260px]"
-            : `m-3 mb-0 rounded-xl border border-[#E3D8C9] ${imageAspect}`
-        }`}
-      >
-        <EditorialImage
-          src={item.coverImage}
-          alt={item.title}
-          mode="editorial"
-          className="w-full h-full transition-transform duration-300 group-hover:scale-105"
-        />
-        <span
-          className={`absolute top-2.5 right-2.5 px-3 py-0.5 rounded-full text-[11px] font-bold shadow-xs ${getContentBadgeClass(
-            item.category
-          )}`}
+      {hasCover ? (
+        <Link
+          href={`/articles/${item.slug}`}
+          prefetch={false}
+          className={`relative block overflow-hidden bg-[#FAF6EF] shrink-0 ${
+            isSingle
+              ? "md:w-[46%] aspect-[16/10] md:aspect-auto md:min-h-[260px]"
+              : `m-3 mb-0 rounded-xl border border-[#E3D8C9] ${imageAspect}`
+          }`}
         >
-          {getCategoryLabel(item.category)}
-        </span>
-      </Link>
+          <EditorialImage
+            src={item.coverImage}
+            alt={item.title}
+            mode="editorial"
+            className="w-full h-full transition-transform duration-300 group-hover:scale-105"
+          />
+          <span
+            className={`absolute top-2.5 right-2.5 px-3 py-0.5 rounded-full text-[11px] font-bold shadow-xs ${getContentBadgeClass(
+              item.category
+            )}`}
+          >
+            {getCategoryLabel(item.category)}
+          </span>
+        </Link>
+      ) : (
+        <div className="px-5 pt-5 flex justify-center">
+          <span
+            className={`px-3 py-0.5 rounded-full text-[11px] font-bold shadow-xs ${getContentBadgeClass(
+              item.category
+            )}`}
+          >
+            {getCategoryLabel(item.category)}
+          </span>
+        </div>
+      )}
 
       <div
         className={`p-5 flex flex-col justify-between gap-4 flex-1 ${

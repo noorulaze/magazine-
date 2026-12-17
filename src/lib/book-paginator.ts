@@ -63,6 +63,22 @@ function buildTitleFolioHtml(article: Publication): string {
 function collectSemanticHtmlBlocks(html: string): string[] {
   const parserDiv = document.createElement("div");
   parserDiv.innerHTML = html;
+  parserDiv
+    .querySelectorAll("script, style, iframe, object, embed, svg, form, link, meta")
+    .forEach((node) => node.remove());
+  parserDiv.querySelectorAll("*").forEach((node) => {
+    for (const attr of Array.from(node.attributes)) {
+      const name = attr.name.toLowerCase();
+      const val = attr.value.trim().toLowerCase();
+      if (
+        name.startsWith("on") ||
+        ((name === "href" || name === "src") &&
+          (val.startsWith("javascript:") || val.startsWith("vbscript:") || val.startsWith("data:text")))
+      ) {
+        node.removeAttribute(attr.name);
+      }
+    }
+  });
 
   const blocks: string[] = [];
 

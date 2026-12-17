@@ -2,7 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { getCategoryLabel } from "@/lib/constants";
 import { formatArabicDate, toArabicDigits } from "@/lib/format";
-import { escapeHtml, sanitizeEditorialHtml } from "@/lib/security";
+import { sanitizeEditorialHtml } from "@/lib/html-sanitizer";
+import { escapeHtml } from "@/lib/security";
 import pdfFonts from "@/lib/pdf-fonts.json";
 import type { Publication } from "@/lib/types";
 

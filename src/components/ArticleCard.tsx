@@ -123,19 +123,21 @@ export const ArticleCard = memo(function ArticleCard({
                 </Link>
               </h3>
             </div>
-            <Link
-              href={`/articles/${item.slug}`}
-              prefetch={false}
-              className="w-20 h-20 rounded-xl overflow-hidden border border-[#D5BE94] shrink-0 bg-[#FAF6EF]"
-            >
-              <EditorialImage
-                src={item.coverImage}
-                alt={item.title}
-                mode="editorial"
-                useThumbPosition
-                className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-105"
-              />
-            </Link>
+            {Boolean(item.coverImage.trim()) && (
+              <Link
+                href={`/articles/${item.slug}`}
+                prefetch={false}
+                className="w-20 h-20 rounded-xl overflow-hidden border border-[#D5BE94] shrink-0 bg-[#FAF6EF]"
+              >
+                <EditorialImage
+                  src={item.coverImage}
+                  alt={item.title}
+                  mode="editorial"
+                  useThumbPosition
+                  className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-105"
+                />
+              </Link>
+            )}
           </div>
 
           <p className="text-xs text-[#282421]/75 line-clamp-2 leading-relaxed font-reading">

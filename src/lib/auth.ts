@@ -112,6 +112,12 @@ async function getSessionSecret(): Promise<string> {
     }
   }
 
+  if (isVercelWithoutPersistentDb()) {
+    throw new Error(
+      "SESSION_SECRET environment variable must be configured when persistent database storage is unavailable."
+    );
+  }
+
   const ephemeral = crypto.randomBytes(48).toString("hex");
   global.__alIrshadRuntimeSecret = ephemeral;
   return ephemeral;
@@ -194,7 +200,8 @@ export async function verifySessionToken(
           return null;
         }
       } catch {
-        // Ignore transient lookup issues while checking DB revocation
+        // Fail closed when persistent DB revocation state cannot be verified
+        return null;
       }
     }
 

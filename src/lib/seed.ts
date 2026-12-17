@@ -1,10 +1,21 @@
-import { dbAll, dbGet, dbInsert, dbRun, isVercelWithoutPersistentDb, sqlBool } from "./db";
+import {
+  dbAll,
+  dbGet,
+  dbInsert,
+  dbRun,
+  isPostgresConfigured,
+  isVercelRuntime,
+  isVercelWithoutPersistentDb,
+  sqlBool,
+} from "./db";
 import { getEnvAdminConfig, hashPassword } from "./auth";
 import { MOCK_BOOKS, MOCK_PROFILE, MOCK_PUBLICATIONS } from "./mock-data";
 
 export async function ensureSeeded(): Promise<void> {
   if (global.__alIrshadSeeded) return;
-  if (isVercelWithoutPersistentDb()) return;
+  if (isPostgresConfigured() || isVercelRuntime() || isVercelWithoutPersistentDb()) {
+    return;
+  }
 
   const now = new Date().toISOString();
 

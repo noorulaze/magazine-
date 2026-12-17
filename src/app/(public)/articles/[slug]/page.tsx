@@ -2,7 +2,7 @@ import React, { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, BookOpen, Clock, Calendar, ChevronLeft } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Clock, Calendar, ChevronLeft, Feather } from "lucide-react";
 import { ReadingProgress } from "@/components/ReadingProgress";
 import { ShareButtons } from "@/components/ShareButtons";
 import { PublicationReaderActions } from "@/components/PublicationReaderActions";
@@ -11,7 +11,7 @@ import { EditorialImage } from "@/components/EditorialImage";
 import { BotanicalCorner } from "@/components/EditorialDecor";
 import { getCategoryLabel } from "@/lib/constants";
 import { formatArabicDate, toArabicDigits } from "@/lib/format";
-import { sanitizeEditorialHtml } from "@/lib/security";
+import { sanitizeEditorialHtml } from "@/lib/html-sanitizer";
 import {
   getCachedArchiveData,
   getCachedArticleDetailData,
@@ -152,14 +152,11 @@ async function ArticleContent({
               <div className="space-y-3 pb-4 border-b border-[#E3D8C9]">
                 {Boolean(article.authorName.trim()) && (
                   <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-lg overflow-hidden border border-[#D5BE94] bg-[#FAF6EF] shrink-0">
-                      <EditorialImage
-                        src="/images/essay-qalam.jpg"
-                        alt="الإرشاد"
-                        mode="editorial"
-                        useThumbPosition
-                        className="w-full h-full"
-                      />
+                    <div
+                      aria-hidden="true"
+                      className="w-11 h-11 rounded-lg border border-[#D5BE94] bg-gradient-to-br from-[#FAF6EF] to-[#EFE2D1] flex items-center justify-center text-[#76232C] shrink-0"
+                    >
+                      <Feather className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
                       <span className="text-[11px] text-[#77716A]">تحرير</span>

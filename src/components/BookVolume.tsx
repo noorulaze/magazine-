@@ -111,14 +111,20 @@ export function BookVolume({
           </div>
 
           {/* Framed archival illustration window */}
-          <div className="relative flex-1 min-h-0 overflow-hidden rounded-sm border border-[#B89554]/55 bg-[#FAF6EF] shadow-inner">
-            <EditorialImage
-              src={book.coverImage}
-              alt={book.title}
-              mode="contain"
-              priority={priority}
-              className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-105"
-            />
+          <div className="relative flex-1 min-h-0 overflow-hidden rounded-sm border border-[#B89554]/55 bg-[#FAF6EF] shadow-inner flex items-center justify-center">
+            {book.coverImage.trim() ? (
+              <EditorialImage
+                src={book.coverImage}
+                alt={book.title}
+                mode="contain"
+                priority={priority}
+                className="w-full h-full transition-transform duration-300 ease-out group-hover:scale-105"
+              />
+            ) : (
+              <span className="font-reading text-xs sm:text-sm font-bold text-[#76232C]/65 px-2 text-center">
+                {book.author || "الإرشاد"}
+              </span>
+            )}
           </div>
 
           {showYear && (

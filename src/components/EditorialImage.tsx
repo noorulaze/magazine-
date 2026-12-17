@@ -4,6 +4,7 @@ interface LocalImageMeta {
   width: number;
   height: number;
   portrait?: boolean;
+  hasWebp?: boolean;
   fillPosition: string;
   thumbPosition?: string;
 }
@@ -12,18 +13,21 @@ const IMAGE_META: Record<string, LocalImageMeta> = {
   "archive-library": {
     width: 1200,
     height: 670,
+    hasWebp: true,
     fillPosition: "object-[center_58%]",
     thumbPosition: "object-[46%_55%]",
   },
   "essay-qalam": {
     width: 1280,
     height: 720,
+    hasWebp: true,
     fillPosition: "object-center",
     thumbPosition: "object-[60%_56%]",
   },
   "research-manuscripts": {
     width: 1200,
     height: 675,
+    hasWebp: true,
     fillPosition: "object-[center_56%]",
     thumbPosition: "object-[48%_56%]",
   },
@@ -31,19 +35,36 @@ const IMAGE_META: Record<string, LocalImageMeta> = {
     width: 720,
     height: 960,
     portrait: true,
+    hasWebp: true,
     fillPosition: "object-[center_42%]",
   },
   "cover-philosophy": {
     width: 720,
     height: 960,
     portrait: true,
+    hasWebp: true,
     fillPosition: "object-center",
   },
   "cover-poetry": {
     width: 720,
     height: 964,
     portrait: true,
+    hasWebp: true,
     fillPosition: "object-center",
+  },
+  "editorial/indian-madrasa-heritage": {
+    width: 1344,
+    height: 756,
+    hasWebp: false,
+    fillPosition: "object-center",
+    thumbPosition: "object-center",
+  },
+  "editorial/muhaddithat-manuscripts": {
+    width: 1344,
+    height: 756,
+    hasWebp: false,
+    fillPosition: "object-center",
+    thumbPosition: "object-center",
   },
 };
 
@@ -95,7 +116,19 @@ export function EditorialImage({
   objectPosition,
   useThumbPosition = false,
 }: EditorialImageProps) {
-  const localMatch = /^\/images\/([a-z0-9-]+)\.jpg$/i.exec(src);
+  const cleanSrc = src.trim();
+  if (!cleanSrc) {
+    return (
+      <div
+        aria-hidden="true"
+        className={`flex items-center justify-center bg-[#EFE2D1]/55 text-[#76232C]/25 font-reading font-bold select-none ${className}`.trim()}
+      >
+        الإرشاد
+      </div>
+    );
+  }
+
+  const localMatch = /^\/images\/([a-z0-9_/-]+)\.jpg$/i.exec(cleanSrc);
   const baseName = localMatch?.[1];
   const meta = baseName ? IMAGE_META[baseName] : undefined;
 
@@ -111,28 +144,45 @@ export function EditorialImage({
   const imgClassName = `${fitAndPosition} ${className}`.trim();
 
   if (baseName && meta) {
+    if (meta.hasWebp) {
+      return (
+        <picture className="block w-full h-full">
+          <source srcSet={`/images/${baseName}.webp`} type="image/webp" />
+          <img
+            src={cleanSrc}
+            alt={alt}
+            width={meta.width}
+            height={meta.height}
+            sizes={sizes}
+            loading={loading}
+            decoding={decoding}
+            fetchPriority={fetchPriority}
+            className={imgClassName}
+          />
+        </picture>
+      );
+    }
+
     return (
-      <picture className="block w-full h-full">
-        <source srcSet={`/images/${baseName}.webp`} type="image/webp" />
-        <img
-          src={src}
-          alt={alt}
-          width={meta.width}
-          height={meta.height}
-          sizes={sizes}
-          loading={loading}
-          decoding={decoding}
-          fetchPriority={fetchPriority}
-          className={imgClassName}
-        />
-      </picture>
+      /* eslint-disable-next-line @next/next/no-img-element */
+      <img
+        src={cleanSrc}
+        alt={alt}
+        width={meta.width}
+        height={meta.height}
+        sizes={sizes}
+        loading={loading}
+        decoding={decoding}
+        fetchPriority={fetchPriority}
+        className={imgClassName}
+      />
     );
   }
 
   return (
     /* eslint-disable-next-line @next/next/no-img-element */
     <img
-      src={src}
+      src={cleanSrc}
       alt={alt}
       sizes={sizes}
       loading={loading}

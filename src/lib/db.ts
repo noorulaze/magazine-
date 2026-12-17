@@ -910,6 +910,40 @@ export async function checkRateLimit(
     };
   }
 
+  if (isPostgresConfigured()) {
+    const pool = await getPgPool();
+    const nextResetAt = now + windowMs;
+    const res = await pool.query<{ count: number | string; reset_at: number | string }>(
+      `INSERT INTO rate_limits (key, count, reset_at)
+       VALUES ($1, 1, $2)
+       ON CONFLICT(key) DO UPDATE SET
+         count = CASE
+           WHEN rate_limits.reset_at <= $3 THEN 1
+           ELSE rate_limits.count + 1
+         END,
+         reset_at = CASE
+           WHEN rate_limits.reset_at <= $4 THEN $5
+           ELSE rate_limits.reset_at
+         END
+       RETURNING count, reset_at`,
+      [key, nextResetAt, now, now, nextResetAt]
+    );
+    const currentCount = Number(res.rows[0]?.count ?? 1);
+    const resetAt = Number(res.rows[0]?.reset_at ?? nextResetAt);
+    if (currentCount > maxRequests) {
+      return {
+        allowed: false,
+        remaining: 0,
+        retryAfterSeconds: Math.max(1, Math.ceil((resetAt - now) / 1000)),
+      };
+    }
+    return {
+      allowed: true,
+      remaining: Math.max(0, maxRequests - currentCount),
+      retryAfterSeconds: Math.max(1, Math.ceil((resetAt - now) / 1000)),
+    };
+  }
+
   const existing = await dbGet<{ count: number | string; reset_at: number | string }>(
     "SELECT count, reset_at FROM rate_limits WHERE key = ? LIMIT 1",
     [key]

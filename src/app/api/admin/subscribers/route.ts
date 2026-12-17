@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
+import { PersistenceUnavailableError } from "@/lib/db";
 import { querySubscribers } from "@/lib/queries";
 
 export async function GET(req: Request) {
@@ -14,6 +15,16 @@ export async function GET(req: Request) {
   const status =
     rawStatus === "active" || rawStatus === "unsubscribed" ? rawStatus : "all";
 
-  const result = await querySubscribers({ search: q, status });
-  return NextResponse.json(result);
+  try {
+    const result = await querySubscribers({ search: q, status });
+    return NextResponse.json(result);
+  } catch (err) {
+    if (err instanceof PersistenceUnavailableError) {
+      return NextResponse.json({ error: err.message }, { status: 503 });
+    }
+    return NextResponse.json(
+      { error: "تعذر تحميل قائمة المشتركين." },
+      { status: 500 }
+    );
+  }
 }

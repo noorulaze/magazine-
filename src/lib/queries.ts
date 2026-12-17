@@ -5,7 +5,6 @@ import {
   dbRun,
   PersistenceUnavailableError,
 } from "./db";
-import { ensureSeeded } from "./seed";
 import type { CategorySlug, LegacyCategorySlug } from "./constants";
 import type {
   AdminStats,
@@ -22,7 +21,6 @@ const PUBLICATION_SUMMARY_COLS = `id, title, slug, category, excerpt, '' AS cont
 
 async function dbReady() {
   assertDatabaseReadable();
-  await ensureSeeded();
 }
 
 function parseJsonArray<T = string>(raw: unknown): T[] {

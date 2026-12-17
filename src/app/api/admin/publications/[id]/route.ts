@@ -15,10 +15,10 @@ import { isValidCategory } from "@/lib/constants";
 import { notifyActiveSubscribersForItem } from "@/lib/email";
 import { estimateReadingMinutes, slugifyArabicOrLatin } from "@/lib/format";
 import { invalidatePublicArchiveCache } from "@/lib/public-cache";
+import { sanitizeEditorialHtml } from "@/lib/html-sanitizer";
 import {
   getClientIp,
   hasMeaningfulHtmlContent,
-  sanitizeEditorialHtml,
   verifySameOrigin,
 } from "@/lib/security";
 
