@@ -4,6 +4,7 @@ import {
   dbGet,
   dbInsert,
   dbRun,
+  isPreviewReadOnlyDemoMode,
   isVercelWithoutPersistentDb,
   PersistenceUnavailableError,
   recordAuditLog,
@@ -73,6 +74,15 @@ export async function POST(req: Request) {
 
   try {
     if (isVercelWithoutPersistentDb()) {
+      if (isPreviewReadOnlyDemoMode()) {
+        return NextResponse.json(
+          {
+            error: "لوحة الإدارة غير متاحة مؤقتاً في بيئة المعاينة الحالية.",
+          },
+          { status: 503 }
+        );
+      }
+
       if (!envCfg.configured) {
         return NextResponse.json(
           {
