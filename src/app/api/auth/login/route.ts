@@ -12,6 +12,7 @@ import { ensureSeeded } from "@/lib/seed";
 import {
   getEnvAdminConfig,
   hashPassword,
+  resolveAdminDisplayEmail,
   setSessionCookie,
   verifyEnvAdminCredentials,
   verifyPassword,
@@ -92,7 +93,7 @@ export async function POST(req: Request) {
 
       const sessionUser = {
         userId: 1,
-        email: envCfg.username,
+        email: envCfg.primaryEmail,
         name: "مدير الأرشيف",
         role: "admin",
       };
@@ -142,24 +143,34 @@ export async function POST(req: Request) {
       const now = new Date().toISOString();
       const existingAdmin = await dbGet<{
         id: number | string;
+        email: string;
         name: string;
-      }>("SELECT id, name FROM users WHERE role = 'admin' ORDER BY id ASC LIMIT 1");
+      }>(
+        "SELECT id, email, name FROM users WHERE role = 'admin' ORDER BY id ASC LIMIT 1"
+      );
 
       let userId: number;
       let displayName = "مدير الأرشيف";
+      let displayEmail = envCfg.primaryEmail;
 
       if (existingAdmin) {
         userId = Number(existingAdmin.id);
         displayName = existingAdmin.name || displayName;
-        await dbRun(
-          "UPDATE users SET email = ?, password_hash = ? WHERE id = ?",
-          [envCfg.username, storedHash, userId]
+        displayEmail = resolveAdminDisplayEmail(
+          existingAdmin.email,
+          envCfg.primaryEmail,
+          envCfg.username
         );
+        // Preserve existing administrator email without overwriting it with transition username admin123
+        await dbRun("UPDATE users SET password_hash = ? WHERE id = ?", [
+          storedHash,
+          userId,
+        ]);
       } else {
         const inserted = await dbInsert(
           `INSERT INTO users (email, name, password_hash, role, created_at)
            VALUES (?, ?, ?, 'admin', ?)`,
-          [envCfg.username, displayName, storedHash, now]
+          [envCfg.primaryEmail, displayName, storedHash, now]
         );
         userId = inserted.lastInsertId;
       }
@@ -174,7 +185,7 @@ export async function POST(req: Request) {
 
       const sessionUser = {
         userId,
-        email: envCfg.username,
+        email: displayEmail,
         name: displayName,
         role: "admin",
       };
@@ -199,7 +210,7 @@ export async function POST(req: Request) {
       });
     }
 
-    const user = await dbGet<{
+    let user = await dbGet<{
       id: number | string;
       email: string;
       name: string;
@@ -209,6 +220,21 @@ export async function POST(req: Request) {
       "SELECT id, email, name, password_hash, role FROM users WHERE LOWER(email) = ? LIMIT 1",
       [identifier]
     );
+
+    if (
+      !user &&
+      (identifier === envCfg.primaryEmail || identifier === envCfg.username)
+    ) {
+      user = await dbGet<{
+        id: number | string;
+        email: string;
+        name: string;
+        password_hash: string;
+        role: string;
+      }>(
+        "SELECT id, email, name, password_hash, role FROM users WHERE role = 'admin' ORDER BY id ASC LIMIT 1"
+      );
+    }
 
     if (
       !user ||
@@ -221,16 +247,22 @@ export async function POST(req: Request) {
       );
     }
 
+    const dbSessionEmail = resolveAdminDisplayEmail(
+      user.email,
+      envCfg.primaryEmail,
+      envCfg.username
+    );
+
     await setSessionCookie({
       userId: Number(user.id),
-      email: user.email,
+      email: dbSessionEmail,
       name: user.name,
       role: user.role,
     });
 
     await recordAuditLog({
       actorUserId: Number(user.id),
-      actorEmail: user.email,
+      actorEmail: dbSessionEmail,
       action: "auth.login",
       targetType: "user",
       targetId: Number(user.id),
@@ -242,7 +274,7 @@ export async function POST(req: Request) {
       ok: true,
       user: {
         id: Number(user.id),
-        email: user.email,
+        email: dbSessionEmail,
         name: user.name,
         role: user.role,
       },

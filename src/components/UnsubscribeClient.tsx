@@ -41,7 +41,7 @@ export function UnsubscribeClient() {
             type: "success",
             text:
               data?.message ||
-              "تم إلغاء اشتراكك في نشرة الإرشاد البريدية بنجاح.",
+              "تم إلغاء اشتراكك في نشرة مجلة مليار الرقمية البريدية بنجاح.",
             maskedEmail: data?.maskedEmail,
           });
         }

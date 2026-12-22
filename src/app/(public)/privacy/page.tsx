@@ -1,9 +1,11 @@
 import React from "react";
+import Link from "next/link";
 import type { Metadata } from "next";
+import { OFFICIAL_CONTACT_EMAIL } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "سياسة الخصوصية",
-  description: "سياسة الخصوصية الخاصة بأرشيف الإرشاد الرقمي.",
+  description: "سياسة الخصوصية الخاصة بموقع مجلة مليار الرقمية.",
 };
 
 export default function PrivacyPage() {
@@ -16,10 +18,25 @@ export default function PrivacyPage() {
         </header>
         <div className="space-y-4 text-sm sm:text-base text-[#282421]/90 leading-[1.95] font-reading">
           <p>
-            تحترم منصة الإرشاد خصوصية زوارها وقرائها، ولا تجمع بيانات شخصية دون موافقة صريحة من المستخدم.
+            تحترم مجلة مليار الرقمية خصوصية زوارها وقرائها، ولا تجمع بيانات شخصية دون موافقة صريحة من المستخدم.
           </p>
           <p>
             يُستخدم تصفح الأرشيف والمكتبة لأغراض القراءة والبحث العلمي والثقافي دون تتبع إعلاني أو مشاركة لبيانات الزوار مع أطراف خارجية.
+          </p>
+          <p>
+            لأي استفسار يتعلق بالخصوصية أو بيانات الاشتراك، يمكنكم التواصل معنا عبر البريد الرسمي{" "}
+            <a
+              href={`mailto:${OFFICIAL_CONTACT_EMAIL}`}
+              dir="ltr"
+              className="font-bold text-[#76232C] underline underline-offset-4"
+            >
+              {OFFICIAL_CONTACT_EMAIL}
+            </a>{" "}
+            أو من خلال{" "}
+            <Link href="/contact" className="font-bold text-[#76232C] underline underline-offset-4">
+              صفحة التواصل
+            </Link>
+            .
           </p>
         </div>
       </article>

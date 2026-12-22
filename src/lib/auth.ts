@@ -9,6 +9,7 @@ import {
   isVercelRuntime,
   isVercelWithoutPersistentDb,
 } from "./db";
+import { OFFICIAL_CONTACT_EMAIL } from "./constants";
 import type { SessionUser } from "./types";
 
 const SESSION_COOKIE = "al_irshad_session";
@@ -298,15 +299,23 @@ export function getConfiguredAdminUsername(): string {
   return (process.env.ADMIN_USERNAME || "admin123").trim().toLowerCase();
 }
 
+export function getConfiguredAdminEmail(): string {
+  return (process.env.ADMIN_EMAIL || OFFICIAL_CONTACT_EMAIL)
+    .trim()
+    .toLowerCase();
+}
+
 export function getEnvAdminConfig(): {
   configured: boolean;
   username: string;
+  primaryEmail: string;
   legacyEmail: string;
   passwordHash: string;
   plainPassword: string;
   fingerprint: string;
 } {
   const username = getConfiguredAdminUsername();
+  const primaryEmail = getConfiguredAdminEmail();
   const legacyEmail = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
   const rawHash = (process.env.ADMIN_PASSWORD_HASH || "").trim();
   const rawPlain = process.env.ADMIN_PASSWORD || "";
@@ -325,7 +334,7 @@ export function getEnvAdminConfig(): {
   const fingerprint = configured
     ? crypto
         .createHash("sha256")
-        .update(`${username}|${legacyEmail}|${validHash || rawPlain}`, "utf8")
+        .update(`${username}|${primaryEmail}|${validHash || rawPlain}`, "utf8")
         .digest("hex")
         .slice(0, 24)
     : "";
@@ -333,6 +342,7 @@ export function getEnvAdminConfig(): {
   return {
     configured,
     username,
+    primaryEmail,
     legacyEmail,
     passwordHash: validHash,
     plainPassword: plainOk ? rawPlain : "",
@@ -350,6 +360,7 @@ export function verifyEnvAdminCredentials(
   }
   const normalizedId = identifierInput.trim().toLowerCase();
   const idMatches =
+    timingSafeCompareStrings(normalizedId, cfg.primaryEmail) ||
     timingSafeCompareStrings(normalizedId, cfg.username) ||
     (Boolean(cfg.legacyEmail) && timingSafeCompareStrings(normalizedId, cfg.legacyEmail));
 
@@ -365,6 +376,23 @@ export function verifyEnvAdminCredentials(
   }
 
   return { configured: true, valid: passMatches };
+}
+
+export function resolveAdminDisplayEmail(
+  storedEmail: string | undefined,
+  envPrimaryEmail: string,
+  envUsername: string
+): string {
+  const cleaned = String(storedEmail ?? "").trim().toLowerCase();
+  if (
+    cleaned &&
+    cleaned.includes("@") &&
+    !cleaned.endsWith("@alirshad.org") &&
+    cleaned !== envUsername
+  ) {
+    return cleaned;
+  }
+  return envPrimaryEmail;
 }
 
 export async function requireAdmin(): Promise<SessionUser | null> {
@@ -386,7 +414,11 @@ export async function requireAdmin(): Promise<SessionUser | null> {
       }
       return {
         userId: Number(dbUser.id),
-        email: dbUser.email,
+        email: resolveAdminDisplayEmail(
+          dbUser.email,
+          getConfiguredAdminEmail(),
+          getConfiguredAdminUsername()
+        ),
         name: dbUser.name,
         role: dbUser.role,
       };

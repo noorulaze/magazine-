@@ -131,3 +131,15 @@ export function detectImageFormat(
 
   return null;
 }
+
+/**
+ * Normalizes and strips control characters from plain-text enquiry inputs.
+ */
+export function sanitizePlainText(raw: unknown, maxLength: number): string {
+  return String(raw ?? "")
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, " ")
+    .replace(/<[^>]*>/g, "")
+    .replace(/\r\n/g, "\n")
+    .trim()
+    .slice(0, maxLength);
+}

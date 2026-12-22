@@ -38,7 +38,7 @@ function AdaptiveCarouselMedia({
         aria-hidden="true"
         className="w-full h-full flex items-center justify-center bg-[#EFE2D1]/55 text-[#76232C]/25 font-reading font-bold select-none text-2xl sm:text-3xl"
       >
-        الإرشاد
+        مجلة مليار الرقمية
       </div>
     );
   }

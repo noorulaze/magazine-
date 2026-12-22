@@ -19,7 +19,7 @@ const NAV_LINKS = [
   { href: "/", label: "الرئيسية" },
   { href: "/archive", label: "الأرشيف" },
   { href: "/books", label: "المكتبة" },
-  { href: "/about", label: "عن الإرشاد" },
+  { href: "/about", label: "عن مجلة مليار الرقمية" },
 ] as const;
 
 function isRouteActive(pathname: string, href: string) {
@@ -88,14 +88,14 @@ function MobileNavLinksView({
             key={l.href}
             href={l.href}
             onClick={onNavigate}
-            className={`min-h-[44px] px-4 rounded-lg border flex items-center justify-between text-sm font-bold transition-colors duration-150 ${
+            className={`min-h-[44px] px-3 sm:px-4 rounded-lg border flex items-center justify-between gap-1.5 text-xs sm:text-sm font-bold leading-snug transition-colors duration-150 ${
               active
                 ? "bg-[#76232C] border-[#76232C] text-[#FAF6EF]"
                 : "bg-[#EFE2D1]/60 border-[#E3D8C9] text-[#282421] hover:border-[#76232C]"
             }`}
           >
             <span>{l.label}</span>
-            <ArrowLeft className="w-3.5 h-3.5" />
+            <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
           </Link>
         );
       })}
@@ -319,14 +319,14 @@ export function SiteHeader() {
               >
                 <BookOpen className="w-4 h-4" />
               </span>
-              <span className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#76232C] font-reading">
-                الإرشاد
+              <span className="text-base sm:text-lg lg:text-xl font-extrabold tracking-tight text-[#76232C] font-reading whitespace-nowrap">
+                مجلة مليار الرقمية
               </span>
             </Link>
           </div>
 
           {/* Center: 4 Primary Navigation Links with Instant Underlines */}
-          <div className="hidden md:flex items-center gap-7 lg:gap-10 text-sm lg:text-[15px]">
+          <div className="hidden md:flex items-center gap-4 lg:gap-7 xl:gap-10 text-[13px] lg:text-[15px]">
             <Suspense
               fallback={NAV_LINKS.map((item) => (
                 <NavLinkItem

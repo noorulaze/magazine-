@@ -105,7 +105,7 @@ export function buildPublicationPdfDocument(article: Publication): {
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <title>${safeTitle} | الإرشاد</title>
+  <title>${safeTitle} | مجلة مليار الرقمية</title>
   <style>
     ${fullCss}
 
@@ -347,7 +347,7 @@ export function buildPublicationPdfDocument(article: Publication): {
   <header class="masthead">
     <div class="masthead-top">
       <div class="brand-mark">
-        الإرشاد <span class="brand-sub">| الأرشيف الأدبي والفكري</span>
+        مجلة مليار الرقمية <span class="brand-sub">| الأرشيف الأدبي والفكري</span>
       </div>
       <span class="category-badge">${categoryLabel}</span>
     </div>
@@ -361,7 +361,7 @@ export function buildPublicationPdfDocument(article: Publication): {
   </main>
 
   <footer class="doc-colophon">
-    <span>الأرشيف الرقمي لمجلة الإرشاد</span>
+    <span>الأرشيف الرقمي — مجلة مليار الرقمية</span>
     <span>نسخة مقروءة محفوظة بصيغة PDF</span>
   </footer>
 </body>
@@ -394,7 +394,7 @@ export function buildPublicationPdfDocument(article: Publication): {
 </head>
 <body>
   <div class="h">
-    <span class="b">الإرشاد</span>
+    <span class="b">مجلة مليار الرقمية</span>
     <span>${escapeHtml(headerTitle)}</span>
   </div>
 </body>
@@ -424,7 +424,7 @@ export function buildPublicationPdfDocument(article: Publication): {
 <body>
   <div class="f">
     <span>صفحة <span class="pageNumber"></span> من <span class="totalPages"></span></span>
-    <span>أرشيف الإرشاد للأدب والفكر</span>
+    <span>مجلة مليار الرقمية للأدب والفكر</span>
   </div>
 </body>
 </html>`;

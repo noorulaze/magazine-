@@ -51,7 +51,7 @@ export default async function HomePage() {
             >
               <EditorialImage
                 src="/images/editorial/hero-al-irshad-desk.jpg"
-                alt="محبرة نحاسية وأقلام قصب ومجلدات علمية وتراثية فوق المكتب التحريري لمنصة الإرشاد"
+                alt="محبرة نحاسية وأقلام قصب ومجلدات علمية وتراثية فوق المكتب التحريري لموقع مجلة مليار الرقمية"
                 mode="fill"
                 objectPosition="object-center"
                 priority
@@ -76,7 +76,7 @@ export default async function HomePage() {
                 <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-[#D5BE94] bg-[#FFFDF9]/95 shadow-xs">
                   <span className="w-2 h-2 rounded-full bg-[#76232C]" />
                   <span className="text-xs sm:text-sm font-extrabold text-[#76232C]">
-                    الإرشاد
+                    مجلة مليار الرقمية
                   </span>
                   <span className="text-[#D5BE94]" aria-hidden="true">
                     |

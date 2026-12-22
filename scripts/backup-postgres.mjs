@@ -50,6 +50,7 @@ const TABLES = [
   "books",
   "publications",
   "subscribers",
+  "contact_messages",
   "notification_campaigns",
   "notification_deliveries",
   "media_assets",
@@ -121,7 +122,7 @@ async function run() {
       }
     }
 
-    for (const seqTable of ["users", "books", "publications", "subscribers", "notification_campaigns", "notification_deliveries", "media_assets", "audit_logs"]) {
+    for (const seqTable of ["users", "books", "publications", "subscribers", "contact_messages", "notification_campaigns", "notification_deliveries", "media_assets", "audit_logs"]) {
       if (counts[seqTable] !== undefined) {
         sqlLines.push(
           `SELECT setval(pg_get_serial_sequence('public.${seqTable}', 'id'), COALESCE((SELECT MAX(id) FROM public."${seqTable}"), 1), EXISTS (SELECT 1 FROM public."${seqTable}"));`

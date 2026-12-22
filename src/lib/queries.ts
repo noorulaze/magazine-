@@ -2,13 +2,19 @@ import {
   assertDatabaseReadable,
   dbAll,
   dbGet,
+  dbInsert,
   dbRun,
+  isPreviewReadOnlyDemoMode,
   PersistenceUnavailableError,
 } from "./db";
+import { MOCK_BOOKS, MOCK_PROFILE, MOCK_PUBLICATIONS } from "./mock-data";
 import type { CategorySlug, LegacyCategorySlug } from "./constants";
 import type {
   AdminStats,
   Book,
+  ContactMessage,
+  ContactMessageCounts,
+  ContactMessageStatus,
   NotificationCampaign,
   Publication,
   ScholarMilestone,
@@ -250,6 +256,9 @@ function mapCampaign(row: RawNotificationCampaign): NotificationCampaign {
 }
 
 export async function getScholarProfile(): Promise<ScholarProfile> {
+  if (isPreviewReadOnlyDemoMode()) {
+    return MOCK_PROFILE;
+  }
   await dbReady();
   const row = await dbGet<RawScholarProfile>(
     "SELECT * FROM scholar_profile WHERE id = 1"
@@ -263,6 +272,13 @@ export async function getScholarProfile(): Promise<ScholarProfile> {
 }
 
 export async function getHeroPublications(limit = 5): Promise<Publication[]> {
+  if (isPreviewReadOnlyDemoMode()) {
+    const published = MOCK_PUBLICATIONS.filter((p) => p.status === "published").sort(
+      (a, b) => b.publishedAt.localeCompare(a.publishedAt) || b.id - a.id
+    );
+    const heroes = published.filter((p) => p.heroFeatured);
+    return (heroes.length > 0 ? heroes : published).slice(0, limit);
+  }
   await dbReady();
   const rows = await dbAll<RawPublication>(
     `SELECT ${PUBLICATION_SUMMARY_COLS} FROM publications
@@ -283,6 +299,11 @@ export async function getHeroPublications(limit = 5): Promise<Publication[]> {
 }
 
 export async function getFeaturedPublications(limit = 4): Promise<Publication[]> {
+  if (isPreviewReadOnlyDemoMode()) {
+    return MOCK_PUBLICATIONS.filter((p) => p.status === "published" && p.featured)
+      .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt) || b.id - a.id)
+      .slice(0, limit);
+  }
   await dbReady();
   const rows = await dbAll<RawPublication>(
     `SELECT ${PUBLICATION_SUMMARY_COLS} FROM publications
@@ -294,6 +315,11 @@ export async function getFeaturedPublications(limit = 4): Promise<Publication[]>
 }
 
 export async function getLatestPublications(limit = 4): Promise<Publication[]> {
+  if (isPreviewReadOnlyDemoMode()) {
+    return MOCK_PUBLICATIONS.filter((p) => p.status === "published")
+      .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt) || b.id - a.id)
+      .slice(0, limit);
+  }
   await dbReady();
   const rows = await dbAll<RawPublication>(
     `SELECT ${PUBLICATION_SUMMARY_COLS} FROM publications
@@ -333,6 +359,47 @@ export async function queryPublications(
     pageSize = 9,
     summaryOnly = false,
   } = opts;
+
+  if (isPreviewReadOnlyDemoMode()) {
+    const filtered = MOCK_PUBLICATIONS.filter((p) => {
+      if (status !== "all" && p.status !== status) return false;
+      if (category && category !== "all") {
+        if (category === "articles") {
+          if (!["articles", "research", "essays", "publications"].includes(p.category)) {
+            return false;
+          }
+        } else if (p.category !== category) {
+          return false;
+        }
+      }
+      if (featuredOnly && !p.featured) return false;
+      if (search && search.trim()) {
+        const q = search.trim().toLowerCase();
+        const hit =
+          p.title.toLowerCase().includes(q) ||
+          p.excerpt.toLowerCase().includes(q) ||
+          p.authorName.toLowerCase().includes(q) ||
+          p.tags.some((t) => t.toLowerCase().includes(q));
+        if (!hit) return false;
+      }
+      return true;
+    }).sort((a, b) =>
+      sort === "oldest"
+        ? a.publishedAt.localeCompare(b.publishedAt) || a.id - b.id
+        : b.publishedAt.localeCompare(a.publishedAt) || b.id - a.id
+    );
+    const safePageSize = Math.max(1, Math.min(100, pageSize));
+    const total = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(total / safePageSize));
+    const safePage = Math.max(1, Math.min(page, totalPages));
+    const offset = (safePage - 1) * safePageSize;
+    return {
+      items: filtered.slice(offset, offset + safePageSize),
+      total,
+      totalPages,
+      page: safePage,
+    };
+  }
 
   await dbReady();
 
@@ -399,6 +466,13 @@ export async function getPublicationBySlug(
   includeDrafts = false
 ): Promise<Publication | null> {
   const decoded = decodeURIComponent(slug);
+  if (isPreviewReadOnlyDemoMode()) {
+    return (
+      MOCK_PUBLICATIONS.find(
+        (p) => p.slug === decoded && (includeDrafts || p.status === "published")
+      ) ?? null
+    );
+  }
   await dbReady();
   const row = await dbGet<RawPublication>(
     includeDrafts
@@ -412,6 +486,9 @@ export async function getPublicationBySlug(
 export async function getPublicationById(
   id: number
 ): Promise<Publication | null> {
+  if (isPreviewReadOnlyDemoMode()) {
+    return MOCK_PUBLICATIONS.find((p) => p.id === id) ?? null;
+  }
   await dbReady();
   const row = await dbGet<RawPublication>(
     "SELECT * FROM publications WHERE id = ? LIMIT 1",
@@ -424,6 +501,28 @@ export async function getAdjacentPublications(
   publishedAt: string,
   currentId: number
 ): Promise<{ prev: Publication | null; next: Publication | null }> {
+  if (isPreviewReadOnlyDemoMode()) {
+    const published = MOCK_PUBLICATIONS.filter((p) => p.status === "published");
+    const prev =
+      published
+        .filter(
+          (p) =>
+            p.publishedAt < publishedAt ||
+            (p.publishedAt === publishedAt && p.id < currentId)
+        )
+        .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt) || b.id - a.id)[0] ??
+      null;
+    const next =
+      published
+        .filter(
+          (p) =>
+            p.publishedAt > publishedAt ||
+            (p.publishedAt === publishedAt && p.id > currentId)
+        )
+        .sort((a, b) => a.publishedAt.localeCompare(b.publishedAt) || a.id - b.id)[0] ??
+      null;
+    return { prev, next };
+  }
   await dbReady();
   const [prevRow, nextRow] = await Promise.all([
     dbGet<RawPublication>(
@@ -451,6 +550,15 @@ export async function getRelatedPublications(
   excludeId: number,
   limit = 3
 ): Promise<Publication[]> {
+  if (isPreviewReadOnlyDemoMode()) {
+    return MOCK_PUBLICATIONS.filter((p) => p.status === "published" && p.id !== excludeId)
+      .sort((a, b) => {
+        const ca = a.category === category ? 0 : 1;
+        const cb = b.category === category ? 0 : 1;
+        return ca - cb || b.publishedAt.localeCompare(a.publishedAt);
+      })
+      .slice(0, limit);
+  }
   await dbReady();
   const rows = await dbAll<RawPublication>(
     `SELECT ${PUBLICATION_SUMMARY_COLS} FROM publications
@@ -466,6 +574,11 @@ export async function getBooks(
   opts: { includeDrafts?: boolean; limit?: number } = {}
 ): Promise<Book[]> {
   const { includeDrafts = false, limit = 50 } = opts;
+  if (isPreviewReadOnlyDemoMode()) {
+    return MOCK_BOOKS.filter((b) => includeDrafts || b.status === "published")
+      .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt) || b.id - a.id)
+      .slice(0, limit);
+  }
   await dbReady();
   const rows = await dbAll<RawBook>(
     includeDrafts
@@ -481,6 +594,13 @@ export async function getBookBySlug(
   includeDrafts = false
 ): Promise<Book | null> {
   const decoded = decodeURIComponent(slug);
+  if (isPreviewReadOnlyDemoMode()) {
+    return (
+      MOCK_BOOKS.find(
+        (b) => b.slug === decoded && (includeDrafts || b.status === "published")
+      ) ?? null
+    );
+  }
   await dbReady();
   const row = await dbGet<RawBook>(
     includeDrafts
@@ -492,6 +612,9 @@ export async function getBookBySlug(
 }
 
 export async function getBookById(id: number): Promise<Book | null> {
+  if (isPreviewReadOnlyDemoMode()) {
+    return MOCK_BOOKS.find((b) => b.id === id) ?? null;
+  }
   await dbReady();
   const row = await dbGet<RawBook>("SELECT * FROM books WHERE id = ? LIMIT 1", [
     id,
@@ -502,6 +625,11 @@ export async function getBookById(id: number): Promise<Book | null> {
 export async function getRelatedArticlesForBook(
   bookId: number
 ): Promise<Publication[]> {
+  if (isPreviewReadOnlyDemoMode()) {
+    return MOCK_PUBLICATIONS.filter(
+      (p) => p.status === "published" && p.bookId === bookId
+    ).sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+  }
   await dbReady();
   const rows = await dbAll<RawPublication>(
     `SELECT ${PUBLICATION_SUMMARY_COLS} FROM publications
@@ -531,6 +659,19 @@ export async function getTopicalRelatedPublicationsForBook(
     }
     return score;
   };
+
+  if (isPreviewReadOnlyDemoMode()) {
+    const pool = MOCK_PUBLICATIONS.filter(
+      (p) => p.status === "published" && !excluded.has(p.id)
+    );
+    return [...pool]
+      .sort((a, b) => {
+        const diff = scoreItem(b) - scoreItem(a);
+        if (diff !== 0) return diff;
+        return b.publishedAt.localeCompare(a.publishedAt);
+      })
+      .slice(0, limit);
+  }
 
   await dbReady();
   const rows = await dbAll<RawPublication>(
@@ -579,7 +720,10 @@ export async function getAdminStats(): Promise<AdminStats> {
      FROM books`
   );
 
-  const subCounts = await getSubscriberCounts();
+  const [subCounts, contactRes] = await Promise.all([
+    getSubscriberCounts(),
+    getContactMessageCounts(),
+  ]);
 
   return {
     totalPubs: Number(pubCounts?.total ?? 0),
@@ -592,6 +736,8 @@ export async function getAdminStats(): Promise<AdminStats> {
     subscribers: subCounts.total,
     subscribersActive: subCounts.active,
     subscribersUnsubscribed: subCounts.unsubscribed,
+    contactMessagesTotal: contactRes.counts.total,
+    contactMessagesNew: contactRes.counts.newCount,
   };
 }
 
@@ -693,6 +839,31 @@ export async function searchAllPublic(query: string): Promise<{
   const trimmed = query.trim();
   if (!trimmed) return { publications: [], books: [] };
 
+  if (isPreviewReadOnlyDemoMode()) {
+    const q = trimmed.toLowerCase();
+    return {
+      publications: MOCK_PUBLICATIONS.filter(
+        (p) =>
+          p.status === "published" &&
+          (p.title.toLowerCase().includes(q) ||
+            p.excerpt.toLowerCase().includes(q) ||
+            p.authorName.toLowerCase().includes(q) ||
+            p.tags.some((t) => t.toLowerCase().includes(q)))
+      )
+        .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+        .slice(0, 12),
+      books: MOCK_BOOKS.filter(
+        (b) =>
+          b.status === "published" &&
+          (b.title.toLowerCase().includes(q) ||
+            b.shortDescription.toLowerCase().includes(q) ||
+            b.author.toLowerCase().includes(q))
+      )
+        .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+        .slice(0, 6),
+    };
+  }
+
   await dbReady();
   const q = `%${trimmed}%`;
 
@@ -717,4 +888,222 @@ export async function searchAllPublic(query: string): Promise<{
     publications: pubs.map(mapPublication),
     books: books.map(mapBook),
   };
+}
+
+interface RawContactMessage {
+  id: number | string;
+  sender_name: string;
+  sender_email: string;
+  subject: string;
+  message: string;
+  status: string;
+  admin_note: string;
+  created_at: Date | string;
+  updated_at: Date | string;
+}
+
+export class ContactTableNotReadyError extends Error {
+  constructor(
+    message = "جدول رسائل التواصل (contact_messages) لم يُفعّل على قاعدة البيانات المستضافة بعد."
+  ) {
+    super(message);
+    this.name = "ContactTableNotReadyError";
+  }
+}
+
+function isMissingContactTableError(err: unknown): boolean {
+  const code = (err as { code?: string } | null)?.code;
+  const msg = String((err as { message?: string } | null)?.message || "").toLowerCase();
+  return (
+    code === "42P01" ||
+    msg.includes("contact_messages") &&
+      (msg.includes("does not exist") || msg.includes("no such table"))
+  );
+}
+
+function mapContactMessage(row: RawContactMessage): ContactMessage {
+  const status: ContactMessageStatus =
+    row.status === "read" || row.status === "archived" ? row.status : "new";
+  return {
+    id: Number(row.id),
+    senderName: row.sender_name,
+    senderEmail: row.sender_email,
+    subject: row.subject || "",
+    message: row.message,
+    status,
+    adminNote: row.admin_note || "",
+    createdAt: formatIsoTimestamp(row.created_at),
+    updatedAt: formatIsoTimestamp(row.updated_at || row.created_at),
+  };
+}
+
+export async function getContactMessageCounts(): Promise<{
+  counts: ContactMessageCounts;
+  tableReady: boolean;
+}> {
+  await dbReady();
+  try {
+    const row = await dbGet<{
+      total: number | string;
+      new_count: number | string;
+      read_count: number | string;
+      archived_count: number | string;
+    }>(
+      `SELECT
+        COUNT(*) AS total,
+        COALESCE(SUM(CASE WHEN status = 'new' THEN 1 ELSE 0 END), 0) AS new_count,
+        COALESCE(SUM(CASE WHEN status = 'read' THEN 1 ELSE 0 END), 0) AS read_count,
+        COALESCE(SUM(CASE WHEN status = 'archived' THEN 1 ELSE 0 END), 0) AS archived_count
+       FROM contact_messages`
+    );
+    return {
+      tableReady: true,
+      counts: {
+        total: Number(row?.total ?? 0),
+        newCount: Number(row?.new_count ?? 0),
+        readCount: Number(row?.read_count ?? 0),
+        archivedCount: Number(row?.archived_count ?? 0),
+      },
+    };
+  } catch (err) {
+    if (isMissingContactTableError(err)) {
+      return {
+        tableReady: false,
+        counts: { total: 0, newCount: 0, readCount: 0, archivedCount: 0 },
+      };
+    }
+    throw err;
+  }
+}
+
+export async function queryContactMessages(
+  opts: { status?: "all" | ContactMessageStatus; search?: string } = {}
+): Promise<{
+  items: ContactMessage[];
+  counts: ContactMessageCounts;
+  tableReady: boolean;
+}> {
+  await dbReady();
+  const where: string[] = [];
+  const params: unknown[] = [];
+
+  if (opts.status && opts.status !== "all") {
+    where.push("status = ?");
+    params.push(opts.status);
+  }
+  if (opts.search && opts.search.trim()) {
+    const q = `%${opts.search.trim()}%`;
+    where.push(
+      "(LOWER(sender_name) LIKE LOWER(?) OR LOWER(sender_email) LIKE LOWER(?) OR LOWER(subject) LIKE LOWER(?) OR LOWER(message) LIKE LOWER(?))"
+    );
+    params.push(q, q, q, q);
+  }
+
+  const whereClause = where.length ? `WHERE ${where.join(" AND ")}` : "";
+
+  try {
+    const rows = await dbAll<RawContactMessage>(
+      `SELECT id, sender_name, sender_email, subject, message, status, admin_note, created_at, updated_at
+       FROM contact_messages ${whereClause}
+       ORDER BY created_at DESC, id DESC LIMIT 250`,
+      params
+    );
+    const { counts } = await getContactMessageCounts();
+    return {
+      tableReady: true,
+      items: rows.map(mapContactMessage),
+      counts,
+    };
+  } catch (err) {
+    if (isMissingContactTableError(err)) {
+      return {
+        tableReady: false,
+        items: [],
+        counts: { total: 0, newCount: 0, readCount: 0, archivedCount: 0 },
+      };
+    }
+    throw err;
+  }
+}
+
+export async function insertContactMessage(input: {
+  senderName: string;
+  senderEmail: string;
+  subject: string;
+  message: string;
+  ipAddress: string;
+}): Promise<number> {
+  await dbReady();
+  const now = new Date().toISOString();
+  try {
+    const inserted = await dbInsert(
+      `INSERT INTO contact_messages (
+        sender_name, sender_email, subject, message, status, admin_note, ip_address, created_at, updated_at
+      ) VALUES (?, ?, ?, ?, 'new', '', ?, ?, ?)`,
+      [
+        input.senderName,
+        input.senderEmail,
+        input.subject,
+        input.message,
+        input.ipAddress,
+        now,
+        now,
+      ]
+    );
+    return inserted.lastInsertId;
+  } catch (err) {
+    if (isMissingContactTableError(err)) {
+      throw new ContactTableNotReadyError();
+    }
+    throw err;
+  }
+}
+
+export async function updateContactMessageById(
+  id: number,
+  updates: { status?: ContactMessageStatus; adminNote?: string }
+): Promise<ContactMessage | null> {
+  await dbReady();
+  try {
+    const existing = await dbGet<RawContactMessage>(
+      "SELECT id, sender_name, sender_email, subject, message, status, admin_note, created_at, updated_at FROM contact_messages WHERE id = ? LIMIT 1",
+      [id]
+    );
+    if (!existing) return null;
+
+    const nextStatus = updates.status ?? (existing.status as ContactMessageStatus);
+    const nextNote =
+      updates.adminNote !== undefined ? updates.adminNote : existing.admin_note;
+    const now = new Date().toISOString();
+
+    await dbRun(
+      "UPDATE contact_messages SET status = ?, admin_note = ?, updated_at = ? WHERE id = ?",
+      [nextStatus, nextNote, now, id]
+    );
+
+    return mapContactMessage({
+      ...existing,
+      status: nextStatus,
+      admin_note: nextNote,
+      updated_at: now,
+    });
+  } catch (err) {
+    if (isMissingContactTableError(err)) {
+      throw new ContactTableNotReadyError();
+    }
+    throw err;
+  }
+}
+
+export async function deleteContactMessageById(id: number): Promise<boolean> {
+  await dbReady();
+  try {
+    const res = await dbRun("DELETE FROM contact_messages WHERE id = ?", [id]);
+    return res.changes > 0;
+  } catch (err) {
+    if (isMissingContactTableError(err)) {
+      throw new ContactTableNotReadyError();
+    }
+    throw err;
+  }
 }

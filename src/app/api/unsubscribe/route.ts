@@ -79,7 +79,7 @@ export async function POST(req: Request) {
       return NextResponse.json({
         ok: true,
         maskedEmail: maskEmail(sub.email),
-        message: "تم إلغاء اشتراكك في نشرة الإرشاد البريدية بنجاح.",
+        message: "تم إلغاء اشتراكك في نشرة مجلة مليار الرقمية البريدية بنجاح.",
       });
     }
 

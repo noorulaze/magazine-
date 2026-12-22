@@ -10,7 +10,12 @@ import {
 import { ensureSeeded } from "@/lib/seed";
 import { getScholarProfile } from "@/lib/queries";
 import { invalidatePublicArchiveCache } from "@/lib/public-cache";
-import { getClientIp, verifySameOrigin } from "@/lib/security";
+import {
+  getClientIp,
+  isValidEmail,
+  normalizeEmail,
+  verifySameOrigin,
+} from "@/lib/security";
 
 export async function GET() {
   const admin = await requireAdmin();
@@ -36,6 +41,17 @@ export async function PUT(req: Request) {
     const body = await req.json();
     const existing = await getScholarProfile();
     await ensureSeeded();
+
+    const rawContactEmail =
+      body?.contactEmail !== undefined
+        ? normalizeEmail(body.contactEmail)
+        : existing.contactEmail;
+    if (rawContactEmail && !isValidEmail(rawContactEmail)) {
+      return NextResponse.json(
+        { error: "يرجى إدخال بريد إلكتروني رسمي صحيح للتواصل." },
+        { status: 400 }
+      );
+    }
 
     const milestones = Array.isArray(body?.milestones)
       ? body.milestones
@@ -65,7 +81,7 @@ export async function PUT(req: Request) {
         String(body?.socialInstagram ?? existing.socialInstagram).trim(),
         String(body?.socialFacebook ?? existing.socialFacebook).trim(),
         String(body?.socialTelegram ?? existing.socialTelegram).trim(),
-        String(body?.contactEmail ?? existing.contactEmail).trim(),
+        rawContactEmail,
         new Date().toISOString(),
       ]
     );

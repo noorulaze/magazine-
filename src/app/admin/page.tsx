@@ -9,6 +9,7 @@ import {
   getBooks,
   getNotificationCampaigns,
   getScholarProfile,
+  queryContactMessages,
   queryPublications,
   querySubscribers,
 } from "@/lib/queries";
@@ -16,7 +17,7 @@ import { AdminDashboardClient } from "@/components/admin/AdminDashboardClient";
 import { PageSkeleton } from "@/components/PageSkeleton";
 
 export const metadata: Metadata = {
-  title: "لوحة الإدارة | الإرشاد",
+  title: "لوحة الإدارة | مجلة مليار الرقمية",
   robots: { index: false, follow: false },
 };
 
@@ -27,14 +28,16 @@ async function AdminContent() {
     redirect("/admin/login");
   }
 
-  const [stats, pubs, books, profile, subsResult, campaigns] = await Promise.all([
-    getAdminStats(),
-    queryPublications({ status: "all", page: 1, pageSize: 100 }),
-    getBooks({ includeDrafts: true, limit: 100 }),
-    getScholarProfile(),
-    querySubscribers({ status: "all" }),
-    getNotificationCampaigns(30),
-  ]);
+  const [stats, pubs, books, profile, subsResult, contactsResult, campaigns] =
+    await Promise.all([
+      getAdminStats(),
+      queryPublications({ status: "all", page: 1, pageSize: 100 }),
+      getBooks({ includeDrafts: true, limit: 100 }),
+      getScholarProfile(),
+      querySubscribers({ status: "all" }),
+      queryContactMessages({ status: "all" }),
+      getNotificationCampaigns(30),
+    ]);
 
   const infrastructure = getInfrastructureStatus();
 
@@ -46,6 +49,9 @@ async function AdminContent() {
       initialBooks={books}
       initialProfile={profile}
       initialSubscribers={subsResult.items}
+      initialContactMessages={contactsResult.items}
+      initialContactCounts={contactsResult.counts}
+      contactTableReady={contactsResult.tableReady}
       initialCampaigns={campaigns}
       infrastructure={infrastructure}
     />

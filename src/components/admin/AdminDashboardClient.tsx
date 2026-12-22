@@ -27,6 +27,7 @@ import {
   Database,
   ShieldAlert,
   Search,
+  MessageSquare,
 } from "lucide-react";
 import { RichTextEditor } from "./RichTextEditor";
 import {
@@ -35,11 +36,15 @@ import {
   getLegacyCategoryAdminLabel,
   isLegacyArchiveCategory,
   isValidCategory,
+  resolvePublicContactEmail,
 } from "@/lib/constants";
 import { formatArabicDate, toArabicDigits } from "@/lib/format";
 import type {
   AdminStats,
   Book,
+  ContactMessage,
+  ContactMessageCounts,
+  ContactMessageStatus,
   InfrastructureStatus,
   NotificationCampaign,
   Publication,
@@ -56,6 +61,9 @@ interface AdminDashboardClientProps {
   initialBooks: Book[];
   initialProfile: ScholarProfile;
   initialSubscribers: Subscriber[];
+  initialContactMessages: ContactMessage[];
+  initialContactCounts: ContactMessageCounts;
+  contactTableReady: boolean;
   initialCampaigns: NotificationCampaign[];
   infrastructure: InfrastructureStatus;
 }
@@ -66,6 +74,7 @@ type TabKey =
   | "editor"
   | "books"
   | "subscribers"
+  | "contacts"
   | "notifications"
   | "profile"
   | "account";
@@ -90,6 +99,9 @@ export function AdminDashboardClient({
   initialBooks,
   initialProfile,
   initialSubscribers,
+  initialContactMessages,
+  initialContactCounts,
+  contactTableReady,
   initialCampaigns,
   infrastructure,
 }: AdminDashboardClientProps) {
@@ -100,9 +112,19 @@ export function AdminDashboardClient({
   const [publications, setPublications] =
     useState<Publication[]>(initialPublications);
   const [books, setBooks] = useState<Book[]>(initialBooks);
-  const [profile, setProfile] = useState<ScholarProfile>(initialProfile);
+  const [profile, setProfile] = useState<ScholarProfile>(() => ({
+    ...initialProfile,
+    contactEmail: resolvePublicContactEmail(initialProfile.contactEmail),
+  }));
   const [subscribers, setSubscribers] =
     useState<Subscriber[]>(initialSubscribers);
+  const [contactMessages, setContactMessages] = useState<ContactMessage[]>(
+    initialContactMessages
+  );
+  const [contactCounts, setContactCounts] =
+    useState<ContactMessageCounts>(initialContactCounts);
+  const [isContactTableReady, setIsContactTableReady] =
+    useState<boolean>(contactTableReady);
   const [campaigns, setCampaigns] =
     useState<NotificationCampaign[]>(initialCampaigns);
   const [stats, setStats] = useState<AdminStats>(initialStats);
@@ -114,7 +136,7 @@ export function AdminDashboardClient({
   } | null>(null);
 
   const [confirmTarget, setConfirmTarget] = useState<{
-    type: "publication" | "book" | "subscriber";
+    type: "publication" | "book" | "subscriber" | "contact";
     id: number;
     label: string;
   } | null>(null);
@@ -130,6 +152,13 @@ export function AdminDashboardClient({
   const [subStatusFilter, setSubStatusFilter] = useState<
     "all" | "active" | "unsubscribed"
   >("all");
+
+  // Contact enquiry filters
+  const [contactSearch, setContactSearch] = useState<string>("");
+  const [contactStatusFilter, setContactStatusFilter] = useState<
+    "all" | ContactMessageStatus
+  >("all");
+  const [busyContactId, setBusyContactId] = useState<number | null>(null);
 
   // Publication Editor state
   const [editingPubId, setEditingPubId] = useState<number | null>(null);
@@ -168,7 +197,7 @@ export function AdminDashboardClient({
   const [bookFull, setBookFull] = useState("");
   const [bookCover, setBookCover] = useState("");
   const [bookYear, setBookYear] = useState("١٤٤٧ هـ");
-  const [bookPublisher, setBookPublisher] = useState("أرشيف الإرشاد");
+  const [bookPublisher, setBookPublisher] = useState("مجلة مليار الرقمية");
   const [bookPages, setBookPages] = useState("");
   const [bookEdition, setBookEdition] = useState("الإصدار الأول");
   const [bookIsbn, setBookIsbn] = useState("");
@@ -198,13 +227,15 @@ export function AdminDashboardClient({
   }
 
   async function refreshAllData() {
-    const [pubsRes, booksRes, profRes, subsRes, ovRes] = await Promise.all([
-      fetch("/api/admin/publications?status=all&pageSize=100"),
-      fetch("/api/admin/books"),
-      fetch("/api/admin/profile"),
-      fetch("/api/admin/subscribers?status=all"),
-      fetch("/api/admin/overview"),
-    ]);
+    const [pubsRes, booksRes, profRes, subsRes, contactsRes, ovRes] =
+      await Promise.all([
+        fetch("/api/admin/publications?status=all&pageSize=100"),
+        fetch("/api/admin/books"),
+        fetch("/api/admin/profile"),
+        fetch("/api/admin/subscribers?status=all"),
+        fetch("/api/admin/contacts?status=all"),
+        fetch("/api/admin/overview"),
+      ]);
 
     if (pubsRes.ok) {
       const pData = await pubsRes.json();
@@ -216,17 +247,50 @@ export function AdminDashboardClient({
     }
     if (profRes.ok) {
       const prData = await profRes.json();
-      if (prData.profile) setProfile(prData.profile);
+      if (prData.profile) {
+        setProfile({
+          ...prData.profile,
+          contactEmail: resolvePublicContactEmail(prData.profile.contactEmail),
+        });
+      }
     }
     if (subsRes.ok) {
       const sData = await subsRes.json();
       setSubscribers(sData.items || []);
+    }
+    if (contactsRes.ok) {
+      const cData = await contactsRes.json();
+      setContactMessages(cData.items || []);
+      if (cData.counts) setContactCounts(cData.counts);
+      if (typeof cData.tableReady === "boolean") {
+        setIsContactTableReady(cData.tableReady);
+      }
     }
     if (ovRes.ok) {
       const oData = await ovRes.json();
       if (oData.stats) setStats(oData.stats);
       if (oData.campaigns) setCampaigns(oData.campaigns);
       if (oData.infrastructure) setInfra(oData.infrastructure);
+    }
+  }
+
+  async function updateContactStatus(id: number, status: ContactMessageStatus) {
+    setBusyContactId(id);
+    try {
+      const res = await fetch(`/api/admin/contacts/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        notify("error", data?.error || "تعذر تحديث حالة الرسالة.");
+        return;
+      }
+      await refreshAllData();
+      notify("success", "تم تحديث حالة الرسالة بنجاح.");
+    } finally {
+      setBusyContactId(null);
     }
   }
 
@@ -400,12 +464,12 @@ export function AdminDashboardClient({
     setEditingBookPrevStatus(null);
     setEditingBookNotifiedAt(null);
     setBookTitle("");
-    setBookAuthor(profile.name || "هيئة تحرير الإرشاد");
+    setBookAuthor(profile.name || "هيئة تحرير مجلة مليار الرقمية");
     setBookShort("");
     setBookFull("");
     setBookCover("");
     setBookYear("١٤٤٧ هـ");
-    setBookPublisher("أرشيف الإرشاد");
+    setBookPublisher("مجلة مليار الرقمية");
     setBookPages("");
     setBookEdition("الإصدار الأول");
     setBookIsbn("");
@@ -499,7 +563,9 @@ export function AdminDashboardClient({
           ? `/api/admin/publications/${confirmTarget.id}`
           : confirmTarget.type === "book"
             ? `/api/admin/books/${confirmTarget.id}`
-            : `/api/admin/subscribers/${confirmTarget.id}`;
+            : confirmTarget.type === "contact"
+              ? `/api/admin/contacts/${confirmTarget.id}`
+              : `/api/admin/subscribers/${confirmTarget.id}`;
 
       const res = await fetch(endpoint, { method: "DELETE" });
       const data = await res.json().catch(() => ({}));
@@ -598,6 +664,22 @@ export function AdminDashboardClient({
     return true;
   });
 
+  const filteredContacts = contactMessages.filter((c) => {
+    if (contactStatusFilter !== "all" && c.status !== contactStatusFilter) {
+      return false;
+    }
+    if (contactSearch.trim()) {
+      const q = contactSearch.trim().toLowerCase();
+      return (
+        c.senderName.toLowerCase().includes(q) ||
+        c.senderEmail.toLowerCase().includes(q) ||
+        c.subject.toLowerCase().includes(q) ||
+        c.message.toLowerCase().includes(q)
+      );
+    }
+    return true;
+  });
+
   const navItems: {
     key: TabKey;
     label: string;
@@ -631,6 +713,15 @@ export function AdminDashboardClient({
       label: "المشتركون",
       icon: <Mail className="w-4 h-4" />,
       badge: toArabicDigits(stats.subscribersActive),
+    },
+    {
+      key: "contacts",
+      label: "رسائل التواصل",
+      icon: <MessageSquare className="w-4 h-4" />,
+      badge:
+        contactCounts.newCount > 0
+          ? toArabicDigits(contactCounts.newCount)
+          : undefined,
     },
     {
       key: "notifications",
@@ -680,7 +771,7 @@ export function AdminDashboardClient({
               href="/"
               className="flex items-center gap-2 text-2xl font-extrabold text-[#76232C] font-reading"
             >
-              <span>الإرشاد</span>
+              <span>مجلة مليار الرقمية</span>
             </Link>
             <span className="hidden sm:inline-block px-3 py-1 rounded-full border border-[#D5BE94] bg-[#EFE2D1]/70 text-xs font-bold text-[#244C3B]">
               لوحة إدارة الأرشيف الخاصة
@@ -834,7 +925,11 @@ export function AdminDashboardClient({
               <div className="flex items-center justify-between">
                 <span>خدمة البريد:</span>
                 <span className="font-bold text-[#282421]">
-                  {infra.emailProviderConfigured ? "Resend مفعّل" : "غير مضبوط"}
+                  {infra.emailProviderConfigured
+                    ? infra.emailProviderMode === "gmail_smtp"
+                      ? "Gmail SMTP مفعّل"
+                      : "Resend مفعّل"
+                    : "معطّل بأمان"}
                 </span>
               </div>
             </div>
@@ -851,13 +946,13 @@ export function AdminDashboardClient({
                 {!infra.databaseDurable && (
                   <p>
                     <strong className="text-[#76232C]">تنبيه قاعدة البيانات:</strong>{" "}
-                    أضف متغير <code>DATABASE_URL</code> لقاعدة PostgreSQL في إعدادات فيرسل لضمان حفظ التعديلات والمشتركين بشكل دائم.
+                    أضف متغير <code>DATABASE_URL</code> لقاعدة PostgreSQL في إعدادات الخادم لضمان حفظ التعديلات والرسائل بشكل دائم.
                   </p>
                 )}
                 {!infra.emailProviderConfigured && (
                   <p>
-                    <strong className="text-[#244C3B]">إعداد البريد الإلكتروني:</strong>{" "}
-                    أضف <code>RESEND_API_KEY</code> و<code>EMAIL_FROM</code> لتفعيل الإرسال التلقائي للإشعارات البريدية عند النشر.
+                    <strong className="text-[#244C3B]">حالة البريد الصادر:</strong>{" "}
+                    الإرسال التلقائي معطّل بأمان حالياً لحين ضبط <code>EMAIL_ENABLED=true</code> وبيانات <code>GMAIL_SMTP_USER</code> / <code>GMAIL_APP_PASSWORD</code> على الخادم.
                   </p>
                 )}
               </div>
@@ -1923,6 +2018,165 @@ export function AdminDashboardClient({
             </div>
           )}
 
+          {/* SECTION E2: CONTACT MESSAGES / ENQUIRIES */}
+          {tab === "contacts" && (
+            <div className="rounded-2xl border border-[#D5BE94] bg-[#FFFDF9] p-5 sm:p-6 space-y-5 animate-editorial">
+              <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#E3D8C9]">
+                <div>
+                  <h2 className="text-xl font-extrabold text-[#76232C]">
+                    رسائل واستفسارات الزوار
+                  </h2>
+                  <p className="text-xs text-[#77716A] mt-1">
+                    الإجمالي: {toArabicDigits(contactCounts.total)} • جديدة:{" "}
+                    {toArabicDigits(contactCounts.newCount)} • مقروءة:{" "}
+                    {toArabicDigits(contactCounts.readCount)} • مؤرشفة:{" "}
+                    {toArabicDigits(contactCounts.archivedCount)}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  {(
+                    [
+                      { k: "all", label: "الكل" },
+                      { k: "new", label: "جديدة" },
+                      { k: "read", label: "مقروءة" },
+                      { k: "archived", label: "مؤرشفة" },
+                    ] as const
+                  ).map((item) => (
+                    <button
+                      key={item.k}
+                      type="button"
+                      onClick={() => setContactStatusFilter(item.k)}
+                      className={`px-3.5 py-2 rounded-full border text-xs font-bold ${
+                        contactStatusFilter === item.k
+                          ? "bg-[#76232C] border-[#76232C] text-[#FAF6EF]"
+                          : "border-[#D5BE94] bg-[#FAF6EF]"
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {!isContactTableReady && (
+                <div className="rounded-xl border border-[#B89554] bg-[#EFE2D1]/60 p-4 text-xs sm:text-sm text-[#76232C] font-medium">
+                  جدول <code>contact_messages</code> بانتظار اعتماد وتنفيذ الترحيل على قاعدة البيانات المستضافة. بمجرد تفعيله ستظهر جميع رسائل صفحة التواصل هنا.
+                </div>
+              )}
+
+              <div className="relative max-w-md">
+                <Search className="w-4 h-4 text-[#76232C] absolute right-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="search"
+                  value={contactSearch}
+                  onChange={(e) => setContactSearch(e.target.value)}
+                  placeholder="ابحث باسم المرسل أو البريد أو الموضوع..."
+                  className="w-full rounded-xl border border-[#D5BE94] bg-[#FAF6EF] pr-9 pl-4 py-2 text-xs sm:text-sm"
+                />
+              </div>
+
+              {filteredContacts.length === 0 ? (
+                <div className="py-10 text-center text-sm text-[#77716A]">
+                  لا توجد رسائل مطابقة حالياً.
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {filteredContacts.map((msg) => (
+                    <div
+                      key={msg.id}
+                      className="rounded-xl border border-[#E3D8C9] bg-[#FAF6EF]/50 p-4 space-y-3"
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span
+                              className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                                msg.status === "new"
+                                  ? "bg-[#76232C] text-[#FAF6EF]"
+                                  : msg.status === "read"
+                                    ? "bg-[#244C3B]/15 text-[#244C3B]"
+                                    : "bg-[#E3D8C9] text-[#5E5750]"
+                              }`}
+                            >
+                              {msg.status === "new"
+                                ? "جديدة"
+                                : msg.status === "read"
+                                  ? "مقروءة"
+                                  : "مؤرشفة"}
+                            </span>
+                            <span className="font-bold text-sm text-[#282421]">
+                              {msg.senderName}
+                            </span>
+                            <a
+                              href={`mailto:${msg.senderEmail}`}
+                              dir="ltr"
+                              className="text-xs font-medium text-[#76232C] hover:underline"
+                            >
+                              {msg.senderEmail}
+                            </a>
+                          </div>
+                          {msg.subject && (
+                            <p className="text-xs sm:text-sm font-bold text-[#76523B]">
+                              الموضوع: {msg.subject}
+                            </p>
+                          )}
+                        </div>
+
+                        <span className="text-[11px] text-[#77716A]">
+                          {formatArabicDate(msg.createdAt.slice(0, 10))}
+                        </span>
+                      </div>
+
+                      <p className="text-xs sm:text-sm text-[#282421] leading-relaxed whitespace-pre-line bg-[#FFFDF9] border border-[#E3D8C9] rounded-lg p-3">
+                        {msg.message}
+                      </p>
+
+                      <div className="flex flex-wrap items-center justify-end gap-2">
+                        {msg.status !== "read" && (
+                          <button
+                            type="button"
+                            disabled={busyContactId === msg.id}
+                            onClick={() => updateContactStatus(msg.id, "read")}
+                            className="px-3 py-1.5 rounded-full border border-[#244C3B]/35 bg-[#244C3B]/10 text-[#244C3B] text-xs font-bold hover:bg-[#244C3B] hover:text-[#FAF6EF] transition-colors"
+                          >
+                            تمييز كمقروءة
+                          </button>
+                        )}
+                        {msg.status !== "archived" && (
+                          <button
+                            type="button"
+                            disabled={busyContactId === msg.id}
+                            onClick={() =>
+                              updateContactStatus(msg.id, "archived")
+                            }
+                            className="px-3 py-1.5 rounded-full border border-[#D5BE94] bg-[#FFFDF9] text-[#5E5750] text-xs font-bold hover:border-[#76232C]"
+                          >
+                            أرشفة
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setConfirmTarget({
+                              type: "contact",
+                              id: msg.id,
+                              label: `رسالة ${msg.senderName}`,
+                            })
+                          }
+                          className="p-2 rounded-lg text-[#76232C] hover:bg-[#76232C]/10"
+                          title="حذف الرسالة"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
           {/* SECTION F: NOTIFICATION HISTORY */}
           {tab === "notifications" && (
             <div className="rounded-2xl border border-[#D5BE94] bg-[#FFFDF9] p-5 sm:p-7 space-y-5 animate-editorial">
@@ -2090,6 +2344,22 @@ export function AdminDashboardClient({
                         setProfile({ ...profile, tagline: e.target.value })
                       }
                       className="w-full rounded-xl border border-[#D5BE94] bg-[#FAF6EF] px-3.5 py-2.5 text-sm"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-xs font-bold">
+                      البريد الإلكتروني الرسمي للتواصل
+                    </label>
+                    <input
+                      type="email"
+                      dir="ltr"
+                      value={profile.contactEmail}
+                      onChange={(e) =>
+                        setProfile({ ...profile, contactEmail: e.target.value })
+                      }
+                      placeholder="malabardigitalmagazine@gmail.com"
+                      className="w-full rounded-xl border border-[#D5BE94] bg-[#FAF6EF] px-3.5 py-2.5 text-sm text-left"
                     />
                   </div>
 

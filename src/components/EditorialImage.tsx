@@ -186,7 +186,7 @@ export function EditorialImage({
         aria-hidden="true"
         className={`flex items-center justify-center bg-[#EFE2D1]/55 text-[#76232C]/25 font-reading font-bold select-none ${className}`.trim()}
       >
-        الإرشاد
+        مجلة مليار الرقمية
       </div>
     );
   }

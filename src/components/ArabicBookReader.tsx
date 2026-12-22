@@ -87,7 +87,7 @@ function PageSurface({
         style={{ background: paperBg, boxShadow: gutterShadow }}
       >
         <div className="text-[11px] font-sans text-[#77716A]/70 text-center">
-          الإرشاد
+          مجلة مليار الرقمية
         </div>
         <div className="my-auto text-center space-y-3 px-4">
           <div className="w-10 h-0.5 bg-[#B89554]/70 mx-auto" />
@@ -95,7 +95,7 @@ function PageSurface({
             تمّت المادة بحمد الله
           </p>
           <p className="font-sans text-xs text-[#77716A]">
-            الأرشيف الرقمي لمجلة الإرشاد
+            الأرشيف الرقمي — مجلة مليار الرقمية
           </p>
           <div className="w-10 h-0.5 bg-[#B89554]/70 mx-auto" />
         </div>
@@ -117,7 +117,7 @@ function PageSurface({
       {/* Subtle top running header */}
       <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-[#D5BE94]/45 text-[10.5px] font-sans text-[#77716A] shrink-0">
         <span className="truncate font-medium">
-          {page.isTitlePage ? "الإرشاد — الأرشيف الأدبي" : articleTitle}
+          {page.isTitlePage ? "مجلة مليار الرقمية — الأرشيف الأدبي" : articleTitle}
         </span>
         {side !== "single" && (
           <span className="text-[#B89554] font-bold shrink-0">
@@ -136,7 +136,7 @@ function PageSurface({
 
       {/* Bottom Arabic Page Number Footer */}
       <div className="pt-2 mt-2 border-t border-[#D5BE94]/40 flex items-center justify-between text-[11px] font-sans text-[#77716A] shrink-0">
-        <span className="text-[#B89554]/90 font-medium">الإرشاد</span>
+        <span className="text-[#B89554]/90 font-medium">مجلة مليار الرقمية</span>
         <span className="font-bold text-[#282421]/80">
           {toArabicDigits(page.pageNumber)} / {toArabicDigits(totalPages)}
         </span>

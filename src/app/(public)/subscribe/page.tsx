@@ -4,9 +4,9 @@ import { CATEGORIES } from "@/lib/constants";
 import { SubscribeForm } from "@/components/SubscribeForm";
 
 export const metadata: Metadata = {
-  title: "اشترك في الإرشاد",
+  title: "اشترك في مجلة مليار الرقمية",
   description:
-    "تابع جديد الإرشاد من المراجعات والمقالات والقصائد والقصص والآراء والإصدارات الجديدة.",
+    "تابع جديد مجلة مليار الرقمية من المراجعات والمقالات والقصائد والقصص والآراء والإصدارات الجديدة.",
 };
 
 export default function SubscribePage() {
@@ -32,7 +32,7 @@ export default function SubscribePage() {
                 id="subscribe-heading"
                 className="text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-[#76232C] leading-[1.32] font-reading"
               >
-                اشترك في الإرشاد
+                اشترك في مجلة مليار الرقمية
               </h1>
               <div
                 aria-hidden="true"
@@ -41,7 +41,7 @@ export default function SubscribePage() {
             </div>
 
             <p className="text-sm sm:text-base text-[#282421]/90 leading-[1.9] font-reading">
-              تابع جديد الإرشاد، وكن أول من يطّلع على أحدث المقالات والقصائد
+              تابع جديد مجلة مليار الرقمية، وكن أول من يطّلع على أحدث المقالات والقصائد
               والمراجعات والقصص والآراء والإصدارات الجديدة فور نشرها في الأرشيف.
             </p>
 

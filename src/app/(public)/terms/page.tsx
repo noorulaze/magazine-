@@ -1,9 +1,11 @@
 import React from "react";
+import Link from "next/link";
 import type { Metadata } from "next";
+import { OFFICIAL_CONTACT_EMAIL } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "شروط الاستخدام",
-  description: "شروط استخدام المحتوى والمواد المنشورة في أرشيف الإرشاد.",
+  description: "شروط استخدام المحتوى والمواد المنشورة في مجلة مليار الرقمية.",
 };
 
 export default function TermsPage() {
@@ -16,10 +18,25 @@ export default function TermsPage() {
         </header>
         <div className="space-y-4 text-sm sm:text-base text-[#282421]/90 leading-[1.95] font-reading">
           <p>
-            جميع النصوص والمقالات والبحوث والمواد المعروضة في أرشيف الإرشاد متاحة للقراءة والاطلاع والاستفادة المعرفية والبحثية.
+            جميع النصوص والمقالات والبحوث والمواد المعروضة في مجلة مليار الرقمية متاحة للقراءة والاطلاع والاستفادة المعرفية والبحثية.
           </p>
           <p>
             يُرجى عند الاقتباس من أي مادة أو بحث ذكر المصدر وتوثيق العنوان بدقة حفاظاً على الأمانة العلمية وحقوق التأليف والنشر.
+          </p>
+          <p>
+            لطلبات الإذن أو الملاحظات التحريرية وحقوق النشر، يرجى مراسلتنا عبر البريد الرسمي{" "}
+            <a
+              href={`mailto:${OFFICIAL_CONTACT_EMAIL}`}
+              dir="ltr"
+              className="font-bold text-[#76232C] underline underline-offset-4"
+            >
+              {OFFICIAL_CONTACT_EMAIL}
+            </a>{" "}
+            أو عبر{" "}
+            <Link href="/contact" className="font-bold text-[#76232C] underline underline-offset-4">
+              نموذج التواصل
+            </Link>
+            .
           </p>
         </div>
       </article>

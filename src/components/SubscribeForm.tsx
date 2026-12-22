@@ -47,7 +47,7 @@ async function submitSubscription(email: string): Promise<
 
   return {
     kind: "success",
-    text: data.message || "تم تسجيل اشتراكك في الإرشاد بنجاح.",
+    text: data.message || "تم تسجيل اشتراكك في مجلة مليار الرقمية بنجاح.",
   };
 }
 

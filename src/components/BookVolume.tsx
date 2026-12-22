@@ -97,7 +97,7 @@ export function BookVolume({
             <span
               className={`block text-[7.5px] leading-none sm:leading-normal sm:text-[10px] font-bold tracking-wider ${theme.sub}`}
             >
-              ✦ مكتبة الإرشاد ✦
+              ✦ مكتبة مجلة مليار الرقمية ✦
             </span>
             <h4
               className={`font-reading font-extrabold line-clamp-2 ${theme.text} ${
@@ -122,7 +122,7 @@ export function BookVolume({
               />
             ) : (
               <span className="font-reading text-xs sm:text-sm font-bold text-[#76232C]/65 px-2 text-center">
-                {book.author || "الإرشاد"}
+                {book.author || "مجلة مليار الرقمية"}
               </span>
             )}
           </div>

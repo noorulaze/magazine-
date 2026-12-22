@@ -2,7 +2,7 @@ import type { Book, Publication, ScholarProfile } from "./types";
 
 export const MOCK_PROFILE: ScholarProfile = {
   id: 1,
-  name: "الإرشاد",
+  name: "مجلة مليار الرقمية",
   title: "أرشيف رقمي للمعرفة والأدب والبحوث والإسهامات الفكرية",
   tagline: "أرشيف رقمي يُعنى بحفظ المعرفة والأدب والبحوث والإسهامات الفكرية.",
   portraitUrl: "/images/editorial/about-sanctuary.jpg",
@@ -13,13 +13,13 @@ export const MOCK_PROFILE: ScholarProfile = {
   literaryContributions:
     "تنتظم مواد الأرشيف في تصنيفات دقيقة تشمل المراجعات، والمقالات، والقصائد، والقصص، والآراء، إلى جانب قسم المؤلفات، بما يتيح للباحث والقارئ الوصول السريع إلى النصوص المترابطة.",
   intellectualJourney:
-    "يسعى أرشيف الإرشاد إلى بناء ذاكرة رقمية رصينة تصون الإنتاج الفكري والأدبي، وتُيسّر مطالعته عبر فهرسة موضوعية وزمنية متماسكة.",
+    "تسعى مجلة مليار الرقمية إلى بناء ذاكرة رقمية رصينة تصون الإنتاج الفكري والأدبي، وتُيسّر مطالعته عبر فهرسة موضوعية وزمنية متماسكة.",
   milestones: [],
   socialX: "",
   socialInstagram: "",
   socialFacebook: "",
   socialTelegram: "",
-  contactEmail: "",
+  contactEmail: "malabardigitalmagazine@gmail.com",
   updatedAt: "2026-12-01T00:00:00.000Z",
 };
 

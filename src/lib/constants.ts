@@ -1,3 +1,14 @@
+export const OFFICIAL_SITE_NAME = "مجلة مليار الرقمية";
+export const OFFICIAL_CONTACT_EMAIL = "malabardigitalmagazine@gmail.com";
+
+export function resolvePublicContactEmail(stored?: string | null): string {
+  const cleaned = String(stored ?? "").trim();
+  if (!cleaned || cleaned.toLowerCase().endsWith("@alirshad.org")) {
+    return OFFICIAL_CONTACT_EMAIL;
+  }
+  return cleaned;
+}
+
 export type CategorySlug =
   | "reviews"
   | "articles"

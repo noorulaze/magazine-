@@ -1,19 +1,21 @@
 import React from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowLeft, BookOpen, Compass, Target } from "lucide-react";
+import { ArrowLeft, BookOpen, Compass, Mail, Target } from "lucide-react";
 import { BotanicalCorner } from "@/components/EditorialDecor";
 import { EditorialImage } from "@/components/EditorialImage";
+import { resolvePublicContactEmail } from "@/lib/constants";
 import { getCachedScholarProfile } from "@/lib/public-cache";
 
 export const metadata: Metadata = {
-  title: "عن الإرشاد",
+  title: "عن مجلة مليار الرقمية",
   description:
-    "التعريف بمشروع الإرشاد الرقمي، رسالته ورؤيته وأهدافه في حفظ المعرفة والأدب والبحوث.",
+    "التعريف بمشروع مجلة مليار الرقمية، رسالته ورؤيته وأهدافه في حفظ المعرفة والأدب والبحوث.",
 };
 
 export default async function AboutPage() {
   const profile = await getCachedScholarProfile();
+  const contactEmail = resolvePublicContactEmail(profile.contactEmail);
 
   return (
       <div className="space-y-8 animate-editorial">
@@ -26,7 +28,7 @@ export default async function AboutPage() {
                 التعريف بالمنصة
               </span>
               <h1 className="text-3xl sm:text-4xl font-extrabold text-[#76232C] font-reading">
-                عن الإرشاد
+                عن مجلة مليار الرقمية
               </h1>
               <p className="text-base sm:text-lg font-bold text-[#282421] leading-relaxed font-reading">
                 {profile.tagline}
@@ -97,6 +99,17 @@ export default async function AboutPage() {
               <li>تقديم المحتوى العربي بإخراج طباعي يحترم جمالية الخط العربي.</li>
               <li>تيسير البحث والتصنيف عبر المراجعات والمقالات والقصائد والقصص والآراء والمؤلفات.</li>
             </ul>
+            <p className="text-sm sm:text-base text-[#FAF6EF]/90 pt-1">
+              للتواصل والاستفسارات التحريرية:{" "}
+              <a
+                href={`mailto:${contactEmail}`}
+                dir="ltr"
+                className="inline-flex items-center gap-1.5 font-bold text-[#DFC79A] hover:text-[#FAF6EF] underline underline-offset-4"
+              >
+                <Mail className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>{contactEmail}</span>
+              </a>
+            </p>
           </div>
 
           <div className="relative flex flex-wrap gap-3 shrink-0">
@@ -112,6 +125,12 @@ export default async function AboutPage() {
               className="min-h-[44px] px-5 rounded-full border border-[#FAF6EF]/35 bg-white/10 text-xs sm:text-sm font-bold text-[#FAF6EF] hover:bg-white/20 transition-colors inline-flex items-center"
             >
               المكتبة
+            </Link>
+            <Link
+              href="/contact"
+              className="min-h-[44px] px-5 rounded-full border border-[#FAF6EF]/35 bg-white/10 text-xs sm:text-sm font-bold text-[#FAF6EF] hover:bg-white/20 transition-colors inline-flex items-center"
+            >
+              تواصل معنا
             </Link>
           </div>
         </section>

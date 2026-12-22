@@ -1,8 +1,110 @@
+import nodemailer from "nodemailer";
 import { Resend } from "resend";
-import { getCategoryLabel } from "./constants";
+import {
+  getCategoryLabel,
+  OFFICIAL_CONTACT_EMAIL,
+  OFFICIAL_SITE_NAME,
+} from "./constants";
 import { dbAll, dbInsert, dbRun, isVercelWithoutPersistentDb } from "./db";
 import { getActiveSubscribersForNotification } from "./queries";
 import { escapeHtml } from "./security";
+
+export type EmailTransportConfig =
+  | {
+      enabled: false;
+      mode: "disabled";
+      reason: string;
+      replyTo: string;
+    }
+  | {
+      enabled: true;
+      mode: "gmail_smtp";
+      user: string;
+      appPassword: string;
+      replyTo: string;
+    }
+  | {
+      enabled: true;
+      mode: "resend";
+      apiKey: string;
+      from: string;
+      replyTo: string;
+    };
+
+export function resolveEmailTransportConfig(): EmailTransportConfig {
+  const replyTo = process.env.EMAIL_REPLY_TO?.trim() || OFFICIAL_CONTACT_EMAIL;
+  const explicitlyEnabled =
+    process.env.EMAIL_ENABLED?.trim().toLowerCase() === "true";
+
+  if (!explicitlyEnabled) {
+    return {
+      enabled: false,
+      mode: "disabled",
+      reason:
+        "تم إبقاء إرسال البريد الإلكتروني معطّلاً بأمان (EMAIL_ENABLED غير مفعّل).",
+      replyTo,
+    };
+  }
+
+  const provider = (process.env.EMAIL_PROVIDER || "disabled")
+    .trim()
+    .toLowerCase();
+
+  if (provider === "gmail_smtp") {
+    const user = process.env.GMAIL_SMTP_USER?.trim() || "";
+    const appPassword = process.env.GMAIL_APP_PASSWORD?.trim() || "";
+    if (!user || !appPassword) {
+      return {
+        enabled: false,
+        mode: "disabled",
+        reason:
+          "إعدادات Gmail SMTP غير مكتملة على الخادم (GMAIL_SMTP_USER / GMAIL_APP_PASSWORD).",
+        replyTo,
+      };
+    }
+    return {
+      enabled: true,
+      mode: "gmail_smtp",
+      user,
+      appPassword,
+      replyTo,
+    };
+  }
+
+  if (provider === "resend") {
+    const apiKey = process.env.RESEND_API_KEY?.trim() || "";
+    const from = process.env.EMAIL_FROM?.trim() || "";
+    const lowerFrom = from.toLowerCase();
+    const isVerifiedCustomSender =
+      Boolean(from) &&
+      !lowerFrom.endsWith("@gmail.com") &&
+      !lowerFrom.endsWith("@resend.dev") &&
+      !lowerFrom.includes("onboarding@resend.dev");
+    if (!apiKey || !isVerifiedCustomSender) {
+      return {
+        enabled: false,
+        mode: "disabled",
+        reason:
+          "إعداد Resend يتطلب مفتاح API ونطاق إرسال مخصّص موثّق (لا يقبل @gmail.com مباشرة).",
+        replyTo,
+      };
+    }
+    return {
+      enabled: true,
+      mode: "resend",
+      apiKey,
+      from,
+      replyTo,
+    };
+  }
+
+  return {
+    enabled: false,
+    mode: "disabled",
+    reason: "مزود الإرسال البريدي (EMAIL_PROVIDER) غير مهيأ بعد على الخادم.",
+    replyTo,
+  };
+}
 
 export interface NotificationTargetItem {
   itemType: "publication" | "book";
@@ -47,7 +149,7 @@ function buildEmailHtml(params: {
   const safeTitle = escapeHtml(item.title);
   const safeDesc = escapeHtml(item.description);
   const safeCat = escapeHtml(categoryLabel);
-  const safeAuthor = escapeHtml(item.authorName || "الإرشاد");
+  const safeAuthor = escapeHtml(item.authorName || "مجلة مليار الرقمية");
   const actionLabel =
     item.itemType === "book" ? "استعرض الكتاب في المكتبة" : "اقرأ المادة كاملة";
 
@@ -56,7 +158,7 @@ function buildEmailHtml(params: {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${safeTitle} — الإرشاد</title>
+  <title>${safeTitle} — مجلة مليار الرقمية</title>
 </head>
 <body style="margin:0;padding:0;background-color:#FAF6EF;color:#282421;font-family:'Segoe UI',Tahoma,Arial,sans-serif;direction:rtl;">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#FAF6EF;padding:28px 14px;">
@@ -65,7 +167,7 @@ function buildEmailHtml(params: {
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background-color:#FFFDF9;border:1px solid #D5BE94;border-radius:16px;overflow:hidden;">
           <tr>
             <td style="background-color:#76232C;padding:24px 28px;border-bottom:3px solid #B89554;text-align:right;">
-              <div style="font-size:26px;font-weight:800;color:#FAF6EF;line-height:1.2;">الإرشاد</div>
+              <div style="font-size:26px;font-weight:800;color:#FAF6EF;line-height:1.2;">مجلة مليار الرقمية</div>
               <div style="font-size:12px;color:#EFE2D1;margin-top:4px;">أرشيف رقمي للمعرفة والأدب والبحوث والإسهامات الفكرية</div>
             </td>
           </tr>
@@ -96,7 +198,7 @@ function buildEmailHtml(params: {
           </tr>
           <tr>
             <td style="background-color:#EFE2D1;padding:18px 28px;border-top:1px solid #D5BE94;text-align:right;font-size:12px;line-height:1.8;color:#5E5750;">
-              <div>تصلكم هذه الرسالة لاشتراككم في النشرة البريدية لموقع <strong>الإرشاد</strong>.</div>
+              <div>تصلكم هذه الرسالة لاشتراككم في النشرة البريدية لموقع <strong>مجلة مليار الرقمية</strong>.</div>
               <div style="margin-top:6px;">
                 <a href="${escapeHtml(unsubscribeUrl)}" style="color:#76232C;font-weight:700;text-decoration:underline;">
                   إلغاء الاشتراك من النشرة البريدية
@@ -120,10 +222,10 @@ function buildEmailText(params: {
 }): string {
   const { item, itemUrl, unsubscribeUrl, categoryLabel } = params;
   return [
-    `الإرشاد — إصدار جديد (${categoryLabel})`,
+    `مجلة مليار الرقمية — إصدار جديد (${categoryLabel})`,
     "",
     item.title,
-    `بقلم: ${item.authorName || "الإرشاد"}`,
+    `بقلم: ${item.authorName || "مجلة مليار الرقمية"}`,
     "",
     item.description,
     "",
@@ -175,13 +277,9 @@ export async function notifyActiveSubscribersForItem(
       (s) => !alreadySentSet.has(s.email.toLowerCase())
     );
 
-    const apiKey = process.env.RESEND_API_KEY?.trim() || "";
-    const emailFrom = process.env.EMAIL_FROM?.trim() || "";
-    const replyTo = process.env.EMAIL_REPLY_TO?.trim() || undefined;
+    const transport = resolveEmailTransportConfig();
 
-    if (!apiKey || !emailFrom) {
-      const reason =
-        "مزود البريد الإلكتروني (RESEND_API_KEY / EMAIL_FROM) غير مهيأ على الخادم.";
+    if (!transport.enabled) {
       await dbInsert(
         `INSERT INTO notification_campaigns (
           item_type, item_id, item_title, item_slug, category, provider, status,
@@ -194,7 +292,7 @@ export async function notifyActiveSubscribersForItem(
           item.slug,
           categoryLabel,
           pendingRecipients.length,
-          reason,
+          transport.reason,
           opts.triggeredBy ?? null,
           now,
         ]
@@ -206,7 +304,7 @@ export async function notifyActiveSubscribersForItem(
         sentCount: 0,
         failedCount: 0,
         message:
-          "تم النشر بنجاح، لكن لم تُرسل الإشعارات لعدم ضبط إعدادات مزود البريد الإلكتروني بعد.",
+          "تم النشر بنجاح، وإرسال الإشعارات البريدية معطّل بأمان لحين استكمال تهيئة خادم البريد.",
       };
     }
 
@@ -215,13 +313,14 @@ export async function notifyActiveSubscribersForItem(
         `INSERT INTO notification_campaigns (
           item_type, item_id, item_title, item_slug, category, provider, status,
           total_recipients, sent_count, failed_count, error_summary, triggered_by, created_at
-        ) VALUES (?, ?, ?, ?, ?, 'resend', 'skipped', 0, 0, 0, ?, ?, ?)`,
+        ) VALUES (?, ?, ?, ?, ?, ?, 'skipped', 0, 0, 0, ?, ?, ?)`,
         [
           item.itemType,
           item.itemId,
           item.title,
           item.slug,
           categoryLabel,
+          transport.mode,
           activeSubscribers.length === 0
             ? "لا يوجد مشتركون نشطون حالياً."
             : "تم إشعار جميع المشتركين النشطين مسبقاً.",
@@ -243,13 +342,14 @@ export async function notifyActiveSubscribersForItem(
       `INSERT INTO notification_campaigns (
         item_type, item_id, item_title, item_slug, category, provider, status,
         total_recipients, sent_count, failed_count, error_summary, triggered_by, created_at
-      ) VALUES (?, ?, ?, ?, ?, 'resend', 'partial', ?, 0, 0, '', ?, ?)`,
+      ) VALUES (?, ?, ?, ?, ?, ?, 'partial', ?, 0, 0, '', ?, ?)`,
       [
         item.itemType,
         item.itemId,
         item.title,
         item.slug,
         categoryLabel,
+        transport.mode,
         pendingRecipients.length,
         opts.triggeredBy ?? null,
         now,
@@ -257,7 +357,21 @@ export async function notifyActiveSubscribersForItem(
     );
     const campaignId = campaignInsert.lastInsertId;
 
-    const resend = new Resend(apiKey);
+    const smtpTransporter =
+      transport.mode === "gmail_smtp"
+        ? nodemailer.createTransport({
+            host: "smtp.gmail.com",
+            port: 465,
+            secure: true,
+            auth: {
+              user: transport.user,
+              pass: transport.appPassword,
+            },
+          })
+        : null;
+    const resendClient =
+      transport.mode === "resend" ? new Resend(transport.apiKey) : null;
+
     let sentCount = 0;
     let failedCount = 0;
     const errors: string[] = [];
@@ -280,67 +394,62 @@ export async function notifyActiveSubscribersForItem(
       });
 
       try {
-        const res = await resend.emails.send({
-          from: emailFrom,
-          to: [sub.email],
-          subject: `إصدار جديد في الإرشاد: ${item.title}`,
-          html,
-          text,
-          replyTo,
-          headers: {
-            "List-Unsubscribe": `<${unsubscribeUrl}>`,
-            "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
-          },
-        });
-
-        if (res.error) {
-          failedCount += 1;
-          const errMsg = res.error.message || "خطأ من مزود البريد";
-          errors.push(errMsg);
-          await dbRun(
-            `INSERT INTO notification_deliveries (
-              campaign_id, subscriber_id, recipient_email, item_type, item_id,
-              provider_message_id, status, error_message, created_at
-            ) VALUES (?, ?, ?, ?, ?, NULL, 'failed', ?, ?)
-            ON CONFLICT(item_type, item_id, recipient_email) DO UPDATE SET
-              campaign_id = excluded.campaign_id,
-              status = 'failed',
-              error_message = excluded.error_message,
-              created_at = excluded.created_at`,
-            [
-              campaignId,
-              sub.id,
-              sub.email,
-              item.itemType,
-              item.itemId,
-              errMsg,
-              new Date().toISOString(),
-            ]
-          );
-        } else {
-          sentCount += 1;
-          await dbRun(
-            `INSERT INTO notification_deliveries (
-              campaign_id, subscriber_id, recipient_email, item_type, item_id,
-              provider_message_id, status, error_message, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, 'sent', '', ?)
-            ON CONFLICT(item_type, item_id, recipient_email) DO UPDATE SET
-              campaign_id = excluded.campaign_id,
-              provider_message_id = excluded.provider_message_id,
-              status = 'sent',
-              error_message = '',
-              created_at = excluded.created_at`,
-            [
-              campaignId,
-              sub.id,
-              sub.email,
-              item.itemType,
-              item.itemId,
-              res.data?.id ?? null,
-              new Date().toISOString(),
-            ]
-          );
+        let messageId: string | null = null;
+        if (transport.mode === "gmail_smtp" && smtpTransporter) {
+          const info = await smtpTransporter.sendMail({
+            from: `"${OFFICIAL_SITE_NAME}" <${transport.user}>`,
+            to: sub.email,
+            replyTo: transport.replyTo,
+            subject: `إصدار جديد في مجلة مليار الرقمية: ${item.title}`,
+            html,
+            text,
+            headers: {
+              "List-Unsubscribe": `<${unsubscribeUrl}>`,
+              "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+            },
+          });
+          messageId = info.messageId ?? null;
+        } else if (transport.mode === "resend" && resendClient) {
+          const res = await resendClient.emails.send({
+            from: transport.from,
+            to: [sub.email],
+            subject: `إصدار جديد في مجلة مليار الرقمية: ${item.title}`,
+            html,
+            text,
+            replyTo: transport.replyTo,
+            headers: {
+              "List-Unsubscribe": `<${unsubscribeUrl}>`,
+              "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+            },
+          });
+          if (res.error) {
+            throw new Error(res.error.message || "خطأ من مزود البريد");
+          }
+          messageId = res.data?.id ?? null;
         }
+
+        sentCount += 1;
+        await dbRun(
+          `INSERT INTO notification_deliveries (
+            campaign_id, subscriber_id, recipient_email, item_type, item_id,
+            provider_message_id, status, error_message, created_at
+          ) VALUES (?, ?, ?, ?, ?, ?, 'sent', '', ?)
+          ON CONFLICT(item_type, item_id, recipient_email) DO UPDATE SET
+            campaign_id = excluded.campaign_id,
+            provider_message_id = excluded.provider_message_id,
+            status = 'sent',
+            error_message = '',
+            created_at = excluded.created_at`,
+          [
+            campaignId,
+            sub.id,
+            sub.email,
+            item.itemType,
+            item.itemId,
+            messageId,
+            new Date().toISOString(),
+          ]
+        );
       } catch (err) {
         failedCount += 1;
         const errMsg = err instanceof Error ? err.message : "فشل الاتصال بمزود البريد";

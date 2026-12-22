@@ -69,7 +69,7 @@ export async function POST(req: Request) {
       if (existing.status === "active") {
         return NextResponse.json(
           {
-            error: "هذا البريد الإلكتروني مشترك بالفعل في نشرة الإرشاد البريدية.",
+            error: "هذا البريد الإلكتروني مشترك بالفعل في نشرة مجلة مليار الرقمية البريدية.",
             alreadySubscribed: true,
           },
           { status: 409 }
@@ -91,7 +91,7 @@ export async function POST(req: Request) {
 
       return NextResponse.json({
         ok: true,
-        message: "تمت إعادة تفعيل اشتراكك في نشرة الإرشاد البريدية بنجاح.",
+        message: "تمت إعادة تفعيل اشتراكك في نشرة مجلة مليار الرقمية البريدية بنجاح.",
       });
     }
 
@@ -106,7 +106,7 @@ export async function POST(req: Request) {
     return NextResponse.json(
       {
         ok: true,
-        message: "تم تسجيل اشتراكك في نشرة الإرشاد البريدية بنجاح.",
+        message: "تم تسجيل اشتراكك في نشرة مجلة مليار الرقمية البريدية بنجاح.",
       },
       { status: 201 }
     );

@@ -95,6 +95,27 @@ export interface SubscriberCounts {
   unsubscribed: number;
 }
 
+export type ContactMessageStatus = "new" | "read" | "archived";
+
+export interface ContactMessage {
+  id: number;
+  senderName: string;
+  senderEmail: string;
+  subject: string;
+  message: string;
+  status: ContactMessageStatus;
+  adminNote: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ContactMessageCounts {
+  total: number;
+  newCount: number;
+  readCount: number;
+  archivedCount: number;
+}
+
 export interface NotificationCampaign {
   id: number;
   itemType: "publication" | "book";
@@ -122,6 +143,8 @@ export interface AdminStats {
   subscribers: number;
   subscribersActive: number;
   subscribersUnsubscribed: number;
+  contactMessagesTotal?: number;
+  contactMessagesNew?: number;
 }
 
 export interface InfrastructureStatus {
@@ -131,6 +154,7 @@ export interface InfrastructureStatus {
   supabaseStorageConfigured: boolean;
   blobConfigured: boolean;
   emailProviderConfigured: boolean;
+  emailProviderMode?: "disabled" | "gmail_smtp" | "resend";
   sessionSecretConfigured: boolean;
   customAdminPasswordConfigured: boolean;
 }

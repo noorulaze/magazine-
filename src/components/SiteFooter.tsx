@@ -2,7 +2,8 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowUp } from "lucide-react";
+import { ArrowUp, Mail } from "lucide-react";
+import { resolvePublicContactEmail } from "@/lib/constants";
 import type { ScholarProfile } from "@/lib/types";
 
 const FOOTER_LINK_CLASS =
@@ -12,8 +13,8 @@ const NAV_LINKS = [
   { href: "/", label: "الرئيسية" },
   { href: "/archive", label: "الأرشيف" },
   { href: "/books", label: "المكتبة" },
-  { href: "/about", label: "عن الإرشاد" },
-  { href: "/subscribe", label: "اشترك في الإرشاد" },
+  { href: "/about", label: "عن مجلة مليار الرقمية" },
+  { href: "/subscribe", label: "اشترك في مجلة مليار الرقمية" },
 ] as const;
 
 const ARCHIVE_LINKS = [
@@ -25,11 +26,13 @@ const ARCHIVE_LINKS = [
 ] as const;
 
 const LEGAL_LINKS = [
+  { href: "/contact", label: "تواصل معنا" },
   { href: "/privacy", label: "سياسة الخصوصية" },
   { href: "/terms", label: "شروط الاستخدام" },
 ] as const;
 
 export function SiteFooter({ profile }: { profile: ScholarProfile }) {
+  const contactEmail = resolvePublicContactEmail(profile.contactEmail);
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -52,14 +55,22 @@ export function SiteFooter({ profile }: { profile: ScholarProfile }) {
           <div className="col-span-2 sm:col-span-3 md:col-span-4 lg:col-span-5 pb-3 border-b border-[#FAF6EF]/12 sm:pb-0 sm:border-b-0 space-y-1 lg:space-y-2">
             <Link
               href="/"
-              className="inline-flex items-center gap-2.5 text-[26px] lg:text-3xl font-extrabold text-[#FAF6EF] font-reading hover:text-[#EFE2D1] transition-colors duration-150"
+              className="inline-flex items-center gap-2.5 text-2xl lg:text-3xl font-extrabold text-[#FAF6EF] font-reading hover:text-[#EFE2D1] transition-colors duration-150"
             >
-              <span>الإرشاد</span>
-              <span className="w-2 h-2 rounded-full bg-[#B89554]" />
+              <span>مجلة مليار الرقمية</span>
+              <span className="w-2 h-2 rounded-full bg-[#B89554] shrink-0" />
             </Link>
             <p className="text-sm text-[#FAF6EF]/80 leading-relaxed max-w-sm">
               {profile.tagline}
             </p>
+            <a
+              href={`mailto:${contactEmail}`}
+              dir="ltr"
+              className="inline-flex items-center gap-1.5 pt-1 text-xs sm:text-sm font-medium text-[#DFC79A] hover:text-[#FAF6EF] transition-colors duration-150 break-all"
+            >
+              <Mail className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>{contactEmail}</span>
+            </a>
           </div>
 
           {/* Main Navigation */}
@@ -106,7 +117,7 @@ export function SiteFooter({ profile }: { profile: ScholarProfile }) {
         </div>
 
         <div className="pt-3 lg:pt-4 flex items-center justify-between gap-4 text-xs text-[#FAF6EF]/75">
-          <p>© ٢٠٢٦ الإرشاد. جميع الحقوق محفوظة.</p>
+          <p>© ٢٠٢٦ مجلة مليار الرقمية. جميع الحقوق محفوظة.</p>
           <button
             type="button"
             onClick={scrollToTop}

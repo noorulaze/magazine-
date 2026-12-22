@@ -8,7 +8,7 @@ import { getCachedArchiveData } from "@/lib/public-cache";
 export const metadata: Metadata = {
   title: "الأرشيف",
   description:
-    "تصفح المراجعات والمقالات والقصائد والقصص والآراء في أرشيف الإرشاد.",
+    "تصفح المراجعات والمقالات والقصائد والقصص والآراء في مجلة مليار الرقمية.",
 };
 
 function ArchiveControlsPlaceholder() {
@@ -60,7 +60,7 @@ export default async function ArchivePage() {
             <div className="hidden lg:block lg:col-span-5 relative h-52 xl:h-56 bg-[#EFE2D1]">
               <EditorialImage
                 src="/images/editorial/banner-archive-shelves.jpg"
-                alt="خزائن مكتبة الإرشاد المصفوفة بالمجلدات ولفائف المخطوطات بجانب نافذة مضيئة"
+                alt="خزائن مكتبة مجلة مليار الرقمية المصفوفة بالمجلدات ولفائف المخطوطات بجانب نافذة مضيئة"
                 mode="fill"
                 objectPosition="object-center"
                 priority

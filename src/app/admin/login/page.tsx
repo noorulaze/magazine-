@@ -47,7 +47,7 @@ export default function AdminLoginPage() {
             <span className="w-9 h-9 rounded-lg bg-[#76232C]/10 border border-[#D5BE94] flex items-center justify-center text-[#76232C]">
               <BookOpen className="w-5 h-5" />
             </span>
-            <span>الإرشاد</span>
+            <span>مجلة مليار الرقمية</span>
           </Link>
           <p className="text-sm text-[#77716A]">
             بوابة إدارة الأرشيف والمحتوى والنشرة البريدية
@@ -78,7 +78,7 @@ export default function AdminLoginPage() {
                 htmlFor="username"
                 className="block text-xs font-bold text-[#282421]"
               >
-                اسم المستخدم
+                البريد الإلكتروني أو اسم المستخدم
               </label>
               <input
                 id="username"
@@ -89,8 +89,8 @@ export default function AdminLoginPage() {
                 autoComplete="username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="أدخل اسم المستخدم"
-                className="w-full min-h-[46px] rounded-xl border border-[#D5BE94] bg-[#FAF6EF] px-4 py-2.5 text-sm text-left text-[#282421] placeholder:text-right placeholder:text-[#77716A] focus:outline-none focus:border-[#76232C] focus:ring-2 focus:ring-[#76232C]/15"
+                placeholder="malabardigitalmagazine@gmail.com"
+                className="w-full min-h-[46px] rounded-xl border border-[#D5BE94] bg-[#FAF6EF] px-4 py-2.5 text-sm text-left text-[#282421] placeholder:text-left placeholder:text-[#77716A]/80 focus:outline-none focus:border-[#76232C] focus:ring-2 focus:ring-[#76232C]/15"
               />
             </div>
 
