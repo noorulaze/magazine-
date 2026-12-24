@@ -237,43 +237,54 @@ export default async function HomePage() {
               </Link>
             </div>
 
-            <div className="relative grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-7 xl:gap-10 items-end">
-              {selectedBooks.map((book, idx) => (
-                <Link
-                  key={book.id}
-                  href={`/books/${book.slug}`}
-                  className="group block space-y-4 text-center"
-                >
-                  <div className="px-1 sm:px-3">
-                    <BookVolume book={book} index={idx} />
-                  </div>
-                  {/* Grounded walnut shelf rail beneath every pair/row */}
-                  <div
-                    aria-hidden="true"
-                    className="library-shelf-ledge h-2.5 w-full rounded-full opacity-90"
-                  />
-                  <div className="space-y-1.5 pt-0.5">
-                    <div className="flex items-center justify-center gap-2 text-[11px] font-bold text-[#244C3B]">
-                      <span>{book.publicationYear}</span>
-                      {book.pagesCount && (
-                        <>
-                          <span className="text-[#B89554]">•</span>
-                          <span className="text-[#77716A] font-medium">
-                            {book.pagesCount}
-                          </span>
-                        </>
-                      )}
+            {selectedBooks.length === 0 ? (
+              <div className="relative py-10 px-6 rounded-xl border border-dashed border-[#76523B]/30 bg-[#FFFDF9]/70 text-center space-y-2">
+                <p className="text-base font-extrabold text-[#76232C] font-reading">
+                  لا توجد كتب منشورة في المكتبة حالياً.
+                </p>
+                <p className="text-xs sm:text-sm text-[#5E5750] max-w-md mx-auto leading-relaxed">
+                  يجري إعداد المؤلفات والإصدارات لإضافتها إلى خزانة المكتبة قريباً.
+                </p>
+              </div>
+            ) : (
+              <div className="relative grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-7 xl:gap-10 items-end">
+                {selectedBooks.map((book, idx) => (
+                  <Link
+                    key={book.id}
+                    href={`/books/${book.slug}`}
+                    className="group block space-y-4 text-center"
+                  >
+                    <div className="px-1 sm:px-3">
+                      <BookVolume book={book} index={idx} />
                     </div>
-                    <h3 className="text-sm sm:text-base xl:text-lg font-extrabold text-[#282421] line-clamp-2 font-reading animated-underline inline-block group-hover:text-[#76232C]">
-                      {book.title}
-                    </h3>
-                    <span className="block text-xs font-medium text-[#76523B]">
-                      {book.author}
-                    </span>
-                  </div>
-                </Link>
-              ))}
-            </div>
+                    {/* Grounded walnut shelf rail beneath every pair/row */}
+                    <div
+                      aria-hidden="true"
+                      className="library-shelf-ledge h-2.5 w-full rounded-full opacity-90"
+                    />
+                    <div className="space-y-1.5 pt-0.5">
+                      <div className="flex items-center justify-center gap-2 text-[11px] font-bold text-[#244C3B]">
+                        <span>{book.publicationYear}</span>
+                        {book.pagesCount && (
+                          <>
+                            <span className="text-[#B89554]">•</span>
+                            <span className="text-[#77716A] font-medium">
+                              {book.pagesCount}
+                            </span>
+                          </>
+                        )}
+                      </div>
+                      <h3 className="text-sm sm:text-base xl:text-lg font-extrabold text-[#282421] line-clamp-2 font-reading animated-underline inline-block group-hover:text-[#76232C]">
+                        {book.title}
+                      </h3>
+                      <span className="block text-xs font-medium text-[#76523B]">
+                        {book.author}
+                      </span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
           </section>
         </ScrollReveal>
       </div>

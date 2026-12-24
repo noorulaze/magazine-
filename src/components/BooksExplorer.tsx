@@ -80,7 +80,16 @@ export function BooksExplorer({ books }: { books: Book[] }) {
         </div>
       </div>
 
-      {filtered.length === 0 ? (
+      {books.length === 0 ? (
+        <div className="py-14 px-6 rounded-2xl border border-dashed border-[#D5BE94] bg-[#EFE2D1]/40 text-center space-y-2.5">
+          <p className="text-base font-extrabold text-[#76232C] font-reading">
+            لا توجد كتب منشورة في المكتبة حالياً.
+          </p>
+          <p className="text-xs sm:text-sm text-[#5E5750] max-w-md mx-auto leading-relaxed">
+            ستُضاف المؤلفات والإصدارات المحقّقة هنا فور اعتمادها وتجهيزها للنشر.
+          </p>
+        </div>
+      ) : filtered.length === 0 ? (
         <div className="py-12 rounded-xl border border-dashed border-[#D5BE94] bg-[#EFE2D1]/40 text-center space-y-2">
           <p className="text-sm font-bold text-[#282421]">
             لا توجد كتب مطابقة لعبارة البحث «{query}»
