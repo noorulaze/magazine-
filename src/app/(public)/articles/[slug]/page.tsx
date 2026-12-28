@@ -130,7 +130,7 @@ async function ArticleContent({
           __html: JSON.stringify(articleJsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <article className="space-y-8 animate-editorial">
+      <article className="space-y-6 lg:space-y-8">
           {/* Breadcrumbs */}
           <nav
             aria-label="مسار التصفح"
@@ -154,55 +154,71 @@ async function ArticleContent({
             <span className="text-[#282421] line-clamp-1">{article.title}</span>
           </nav>
 
-          {/* Atmospheric Editorial Article Header */}
-          <header className="relative overflow-hidden rounded-2xl border border-[#D5BE94]/80 bg-gradient-to-bl from-[#FAF6EF] via-[#EFE2D1]/50 to-[#FAF6EF] p-5 sm:p-8 lg:p-10 max-w-[1080px] mx-auto space-y-5 shadow-xs">
-            <BotanicalCorner className="hidden sm:block w-16 h-16 absolute -top-1 -left-1 rotate-90 opacity-65" />
+          {/* Editorial Article Header — balanced so article text begins immediately above the fold */}
+          <header className="relative overflow-hidden rounded-2xl border border-[#D5BE94]/80 bg-gradient-to-bl from-[#FAF6EF] via-[#EFE2D1]/50 to-[#FAF6EF] p-4 sm:p-6 lg:p-8 max-w-[1160px] mx-auto shadow-xs">
+            <BotanicalCorner className="hidden sm:block w-14 h-14 absolute -top-1 -left-1 rotate-90 opacity-60" />
 
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <Link
-                href={`/archive?category=${article.category}`}
-                className="inline-block px-3 py-1 rounded-full bg-[#76232C] text-[#FAF6EF] text-xs font-bold"
+            <div
+              className={
+                Boolean(article.coverImage.trim())
+                  ? "grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-center"
+                  : "space-y-4"
+              }
+            >
+              <div
+                className={
+                  Boolean(article.coverImage.trim())
+                    ? "lg:col-span-7 space-y-3.5"
+                    : "space-y-3.5"
+                }
               >
-                {getCategoryLabel(article.category)}
-              </Link>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <Link
+                    href={`/archive?category=${article.category}`}
+                    className="inline-block px-3 py-1 rounded-full bg-[#76232C] text-[#FAF6EF] text-xs font-bold"
+                  >
+                    {getCategoryLabel(article.category)}
+                  </Link>
 
-              <div className="flex flex-wrap items-center gap-4 text-xs text-[#77716A]">
-                {Boolean(article.publishedAt.trim()) && (
-                  <span className="inline-flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-[#B89554]" />
-                    {formatArabicDate(article.publishedAt)}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-4 text-xs text-[#77716A]">
+                    {Boolean(article.publishedAt.trim()) && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <Calendar className="w-3.5 h-3.5 text-[#B89554]" />
+                        {formatArabicDate(article.publishedAt)}
+                      </span>
+                    )}
+                    <span className="inline-flex items-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5 text-[#244C3B]" />
+                      {toArabicDigits(article.readingMinutes)} دقائق للقراءة
+                    </span>
+                  </div>
+                </div>
+
+                <h1 className="text-2xl sm:text-3xl lg:text-[2.05rem] font-extrabold text-[#76232C] leading-[1.4] font-reading">
+                  {article.title}
+                </h1>
+
+                {Boolean(article.excerpt.trim()) && (
+                  <p className="text-sm sm:text-base text-[#282421]/85 leading-[1.85] font-reading border-r-2 border-[#B89554] pr-4">
+                    {article.excerpt}
+                  </p>
                 )}
-                <span className="inline-flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-[#244C3B]" />
-                  {toArabicDigits(article.readingMinutes)} دقائق للقراءة
-                </span>
+
+                <PublicationReaderActions article={article} />
               </div>
+
+              {Boolean(article.coverImage.trim()) && (
+                <div className="lg:col-span-5 overflow-hidden rounded-xl border border-[#E3D8C9] aspect-[16/9] bg-[#FAF6EF] w-full">
+                  <EditorialImage
+                    src={article.coverImage}
+                    alt={article.title}
+                    mode="editorial"
+                    priority
+                    className="w-full h-full"
+                  />
+                </div>
+              )}
             </div>
-
-            <h1 className="text-2xl sm:text-4xl font-extrabold text-[#76232C] leading-[1.38] font-reading">
-              {article.title}
-            </h1>
-
-            {Boolean(article.excerpt.trim()) && (
-              <p className="text-base sm:text-lg text-[#282421]/85 leading-[1.9] font-reading border-r-2 border-[#B89554] pr-4">
-                {article.excerpt}
-              </p>
-            )}
-
-            <PublicationReaderActions article={article} />
-
-            {Boolean(article.coverImage.trim()) && (
-              <div className="overflow-hidden rounded-xl border border-[#E3D8C9] aspect-[16/9] bg-[#FAF6EF]">
-                <EditorialImage
-                  src={article.coverImage}
-                  alt={article.title}
-                  mode="editorial"
-                  priority
-                  className="w-full h-full"
-                />
-              </div>
-            )}
           </header>
 
           {/* 2-Column Reading Spread: Sidebar + Reading Column */}
@@ -284,6 +300,7 @@ async function ArticleContent({
 
             <div className="lg:col-span-9 order-1 lg:order-2">
               <div
+                dir="rtl"
                 className="editorial-prose max-w-[70ch] mx-auto"
                 dangerouslySetInnerHTML={{ __html: safeContentHtml }}
               />
@@ -357,9 +374,9 @@ async function ArticleContent({
 
 function ArticleContentFallback() {
   return (
-    <div className="space-y-8 min-h-[85vh]" aria-hidden="true">
+    <div className="space-y-6 lg:space-y-8 min-h-[85vh]" aria-hidden="true">
       <div className="h-5 w-60 rounded bg-[#EFE2D1]/45 animate-pulse" />
-      <div className="h-[460px] sm:h-[580px] lg:h-[640px] rounded-2xl border border-[#E3D8C9] bg-[#EFE2D1]/40 max-w-[1080px] mx-auto animate-pulse" />
+      <div className="h-[340px] sm:h-[380px] lg:h-[290px] rounded-2xl border border-[#E3D8C9] bg-[#EFE2D1]/40 max-w-[1160px] mx-auto animate-pulse" />
       <div className="space-y-3 max-w-[70ch] mx-auto">
         <div className="h-5 w-3/4 rounded bg-[#EFE2D1]/50 animate-pulse" />
         <div className="h-5 w-full rounded bg-[#EFE2D1]/40 animate-pulse" />

@@ -212,11 +212,13 @@ body {
 /* Long-form Arabic editorial reading typography */
 .editorial-prose {
   font-family: var(--font-naskh-arabic), "Noto Naskh Arabic", serif;
-  font-size: 1.18rem;
-  line-height: 2.05;
+  direction: rtl;
+  font-size: 1.15rem;
+  line-height: 2.02;
   color: var(--text-primary);
   text-align: right;
   overflow-wrap: break-word;
+  word-wrap: break-word;
 }
 
 @media (max-width: 767px) {
@@ -312,6 +314,95 @@ body {
   color: var(--primary);
   text-decoration: underline;
   text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+}
+
+.editorial-prose h2,
+.editorial-prose h3,
+.editorial-prose h4,
+.editorial-prose [id] {
+  scroll-margin-top: 6rem;
+}
+
+.editorial-prose blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.editorial-prose strong,
+.editorial-prose b {
+  font-weight: 700;
+  color: #1F1A17;
+}
+
+.editorial-prose sup,
+.editorial-prose sub {
+  font-size: 0.72em;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+
+.editorial-prose sup {
+  top: -0.45em;
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.editorial-prose sub {
+  bottom: -0.25em;
+}
+
+.editorial-prose hr {
+  border: none;
+  border-top: 1px solid var(--border-gold);
+  margin: 2rem 0;
+}
+
+.editorial-prose table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  font-size: 0.95em;
+}
+
+.editorial-prose th,
+.editorial-prose td {
+  border: 1px solid var(--border);
+  padding: 0.6rem 0.85rem;
+  text-align: right;
+  vertical-align: top;
+}
+
+.editorial-prose th {
+  background-color: var(--bg-sand);
+  color: var(--primary);
+  font-family: var(--font-sans-arabic), "Noto Sans Arabic", sans-serif;
+  font-weight: 700;
+}
+
+.editorial-prose pre {
+  overflow-x: auto;
+  padding: 1rem 1.25rem;
+  margin: 1.5rem 0;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  background-color: var(--bg-sand);
+  font-size: 0.9em;
+  line-height: 1.75;
+}
+
+.editorial-prose code {
+  font-size: 0.92em;
+  padding: 0.1em 0.35em;
+  border-radius: 0.25rem;
+  background-color: rgba(239, 226, 209, 0.7);
+}
+
+.editorial-prose pre code {
+  padding: 0;
+  background: transparent;
 }
 
 /* Classical Arabic poetry hemistichs */
@@ -337,7 +428,7 @@ body {
 }
 
 @media (min-width: 640px) {
-  .editorial-prose .poetry-line {
+  .editorial-prose .poetry-line:has(> :nth-child(2)) {
     grid-template-columns: 1fr 1fr;
     gap: 1.75rem;
   }
