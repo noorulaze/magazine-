@@ -148,7 +148,7 @@ export const ArticleCard = memo(function ArticleCard({
         <div className="pt-2.5 border-t border-[#D5BE94]/50 flex items-center justify-between gap-2 text-[11px] text-[#77716A]">
           <span className="inline-flex items-center gap-1">
             <Clock className="w-3 h-3 text-[#244C3B]" />
-            {toArabicDigits(item.readingMinutes)} د • {formatArabicDate(item.publishedAt)}
+            {toArabicDigits(item.readingMinutes)} د{item.publishedAt.trim() ? ` • ${formatArabicDate(item.publishedAt)}` : ""}
           </span>
           <Link
             href={`/articles/${item.slug}`}

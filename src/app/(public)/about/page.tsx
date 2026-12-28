@@ -8,9 +8,12 @@ import { resolvePublicContactEmail } from "@/lib/constants";
 import { getCachedScholarProfile } from "@/lib/public-cache";
 
 export const metadata: Metadata = {
-  title: "عن مجلة مليار الرقمية",
+  title: "عن المجلة",
   description:
-    "التعريف بمشروع مجلة مليار الرقمية، رسالته ورؤيته وأهدافه في حفظ المعرفة والأدب والبحوث.",
+    "التعريف بمشروع مجلة مليبار الرقمية، رسالته ورؤيته وأهدافه في حفظ المعرفة والأدب والبحوث.",
+  alternates: {
+    canonical: "/about",
+  },
 };
 
 export default async function AboutPage() {
@@ -28,13 +31,13 @@ export default async function AboutPage() {
                 التعريف بالمنصة
               </span>
               <h1 className="text-3xl sm:text-4xl font-extrabold text-[#76232C] font-reading">
-                عن مجلة مليار الرقمية
+                عن مجلة مليبار الرقمية
               </h1>
               <p className="text-base sm:text-lg font-bold text-[#282421] leading-relaxed font-reading">
-                {profile.tagline}
+                منصة رقمية للمعرفة والأدب والبحوث والإسهامات الفكرية باللغة العربية.
               </p>
               <p className="text-sm sm:text-base text-[#282421]/80 leading-[1.9] font-reading">
-                {profile.shortBio}
+                مجلة مليبار الرقمية منصة رقمية تُعنى بنشر المقالات الفكرية، والبحوث والدراسات، والمراجعات، والقصائد، والقصص، والآراء، والمؤلفات، وحفظها في أرشيف عربي منظم ييسّر وصول القراء والباحثين إليها.
               </p>
             </div>
             <div className="md:col-span-5 relative h-56 md:h-full min-h-[240px] md:min-h-[260px] bg-[#EFE2D1]">
@@ -62,7 +65,7 @@ export default async function AboutPage() {
             </div>
             <h2 className="text-lg font-bold text-[#244C3B]">رسالتنا</h2>
             <p className="text-sm text-[#282421]/85 leading-[1.85] font-reading">
-              {profile.education}
+              توثيق الأعمال المكتوبة القيّمة وعرضها في بيئة قراءة عربية هادئة تحترم أصالة النص ودقة التوثيق ووضوح الإخراج الطباعي.
             </p>
           </div>
 
@@ -72,7 +75,7 @@ export default async function AboutPage() {
             </div>
             <h2 className="text-lg font-bold text-[#76232C]">رؤيتنا</h2>
             <p className="text-sm text-[#282421]/85 leading-[1.85] font-reading">
-              {profile.intellectualJourney}
+              الإسهام في إتاحة الكتابات العلمية والأدبية والفكرية للقراء والباحثين عبر منصة رقمية منظمة تدعم البحث المتأني والتلقي الموثّق.
             </p>
           </div>
 
@@ -82,7 +85,7 @@ export default async function AboutPage() {
             </div>
             <h2 className="text-lg font-bold text-[#8A6A30]">هدفنا</h2>
             <p className="text-sm text-[#282421]/85 leading-[1.85] font-reading">
-              {profile.literaryContributions}
+              جمع المحتوى الأدبي والفكري في تصنيفات واضحة تشمل المراجعات والمقالات والقصائد والقصص والآراء، إلى جانب قسم المكتبة عند نشر المؤلفات، بما يسهل استكشاف النصوص والرجوع إليها.
             </p>
           </div>
         </section>

@@ -38,7 +38,7 @@ function AdaptiveCarouselMedia({
         aria-hidden="true"
         className="w-full h-full flex items-center justify-center bg-[#EFE2D1]/55 text-[#76232C]/25 font-reading font-bold select-none text-2xl sm:text-3xl"
       >
-        مجلة مليار الرقمية
+        مجلة مليبار الرقمية
       </div>
     );
   }
@@ -250,10 +250,12 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
           <div className="md:col-span-6 xl:col-span-5 h-[282px] sm:h-[268px] md:h-full p-5 sm:p-6 xl:p-7 flex flex-col justify-between gap-3 sm:gap-4 overflow-hidden">
             <div className="space-y-2.5 sm:space-y-3 min-w-0">
               <div className="flex flex-wrap items-center gap-3 text-xs text-[#77716A]">
-                <span className="inline-flex items-center gap-1">
-                  <Calendar className="w-3.5 h-3.5 text-[#B89554]" />
-                  {formatArabicDate(active.publishedAt)}
-                </span>
+                {Boolean(active.publishedAt.trim()) && (
+                  <span className="inline-flex items-center gap-1">
+                    <Calendar className="w-3.5 h-3.5 text-[#B89554]" />
+                    {formatArabicDate(active.publishedAt)}
+                  </span>
+                )}
                 <span className="inline-flex items-center gap-1">
                   <Clock className="w-3.5 h-3.5 text-[#244C3B]" />
                   {toArabicDigits(active.readingMinutes)} د قراءة
@@ -386,8 +388,12 @@ export function FeaturedCarousel({ items }: { items: Publication[] }) {
               <div className="flex items-center gap-2 text-[11px] text-[#77716A] truncate">
                 <Clock className="w-3 h-3 text-[#B89554] shrink-0" />
                 <span>{toArabicDigits(item.readingMinutes)} د</span>
-                <span>•</span>
-                <span className="truncate">{formatArabicDate(item.publishedAt)}</span>
+                {Boolean(item.publishedAt.trim()) && (
+                  <>
+                    <span>•</span>
+                    <span className="truncate">{formatArabicDate(item.publishedAt)}</span>
+                  </>
+                )}
               </div>
             </div>
           </div>

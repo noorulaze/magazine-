@@ -9,7 +9,11 @@ import { PublicationReaderActions } from "@/components/PublicationReaderActions"
 import { ArticleCard } from "@/components/ArticleCard";
 import { EditorialImage } from "@/components/EditorialImage";
 import { BotanicalCorner } from "@/components/EditorialDecor";
-import { getCategoryLabel } from "@/lib/constants";
+import {
+  getCategoryLabel,
+  OFFICIAL_SITE_NAME,
+  OFFICIAL_SITE_URL,
+} from "@/lib/constants";
 import { formatArabicDate, toArabicDigits } from "@/lib/format";
 import { sanitizeEditorialHtml } from "@/lib/html-sanitizer";
 import {
@@ -44,9 +48,33 @@ export async function generateMetadata({
   if (!article) {
     return { title: "مادة غير موجودة" };
   }
+  const canonicalUrl = `${OFFICIAL_SITE_URL}/articles/${encodeURIComponent(article.slug)}`;
+  const ogImages = article.coverImage.trim()
+    ? [{ url: article.coverImage.trim(), alt: article.title }]
+    : [{ url: "/images/editorial/hero-al-irshad-desk.jpg", alt: article.title }];
   return {
     title: article.title,
     description: article.excerpt,
+    alternates: {
+      canonical: `/articles/${encodeURIComponent(article.slug)}`,
+    },
+    openGraph: {
+      type: "article",
+      title: article.title,
+      description: article.excerpt,
+      url: canonicalUrl,
+      locale: "ar_AR",
+      siteName: OFFICIAL_SITE_NAME,
+      publishedTime: article.publishedAt || undefined,
+      authors: article.authorName.trim() ? [article.authorName.trim()] : undefined,
+      images: ogImages,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: article.title,
+      description: article.excerpt,
+      images: ogImages.map((img) => img.url),
+    },
   };
 }
 
@@ -65,9 +93,43 @@ async function ArticleContent({
   const { prev, next } = adjacent;
   const safeContentHtml = sanitizeEditorialHtml(article.contentHtml);
 
+  const canonicalUrl = `${OFFICIAL_SITE_URL}/articles/${encodeURIComponent(article.slug)}`;
+  const articleJsonLd: Record<string, unknown> = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: article.title,
+    description: article.excerpt,
+    inLanguage: "ar",
+    url: canonicalUrl,
+    mainEntityOfPage: canonicalUrl,
+    publisher: {
+      "@type": "Organization",
+      name: OFFICIAL_SITE_NAME,
+      url: OFFICIAL_SITE_URL,
+    },
+    ...(article.authorName.trim()
+      ? { author: { "@type": "Person", name: article.authorName.trim() } }
+      : {}),
+    ...(article.publishedAt.trim() ? { datePublished: article.publishedAt.trim() } : {}),
+    ...(article.updatedAt.trim() ? { dateModified: article.updatedAt.trim() } : {}),
+    ...(article.coverImage.trim()
+      ? {
+          image: article.coverImage.startsWith("http")
+            ? article.coverImage
+            : `${OFFICIAL_SITE_URL}${article.coverImage}`,
+        }
+      : {}),
+  };
+
   return (
     <>
       <ReadingProgress />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(articleJsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       <article className="space-y-8 animate-editorial">
           {/* Breadcrumbs */}
           <nav
@@ -159,7 +221,7 @@ async function ArticleContent({
                       <Feather className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
-                      <span className="text-[11px] text-[#77716A]">تحرير</span>
+                      <span className="text-[11px] text-[#77716A]">بقلم</span>
                       <h2 className="text-sm font-bold text-[#282421]">
                         {article.authorName}
                       </h2>

@@ -97,7 +97,7 @@ export function validateServerEnvironment(): EnvValidationReport {
     global.__alIrshadEnvValidated = true;
     if (missingCritical.length > 0 && isVercel) {
       console.error(
-        `[AL IRSHAD ENV] Missing critical production server environment variables: ${missingCritical.join(", ")}`
+        `[MALABAR ENV] Missing critical production server environment variables: ${missingCritical.join(", ")}`
       );
     }
   }

@@ -5,7 +5,10 @@ import { OFFICIAL_CONTACT_EMAIL } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "شروط الاستخدام",
-  description: "شروط استخدام المحتوى والمواد المنشورة في مجلة مليار الرقمية.",
+  description: "شروط استخدام المحتوى والمواد المنشورة في مجلة مليبار الرقمية.",
+  alternates: {
+    canonical: "/terms",
+  },
 };
 
 export default function TermsPage() {
@@ -18,7 +21,7 @@ export default function TermsPage() {
         </header>
         <div className="space-y-4 text-sm sm:text-base text-[#282421]/90 leading-[1.95] font-reading">
           <p>
-            جميع النصوص والمقالات والبحوث والمواد المعروضة في مجلة مليار الرقمية متاحة للقراءة والاطلاع والاستفادة المعرفية والبحثية.
+            جميع النصوص والمقالات والبحوث والمواد المعروضة في مجلة مليبار الرقمية متاحة للقراءة والاطلاع والاستفادة المعرفية والبحثية.
           </p>
           <p>
             يُرجى عند الاقتباس من أي مادة أو بحث ذكر المصدر وتوثيق العنوان بدقة حفاظاً على الأمانة العلمية وحقوق التأليف والنشر.

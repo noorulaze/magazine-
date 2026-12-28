@@ -3,7 +3,7 @@ import { isPreviewReadOnlyDemoMode } from "@/lib/db";
 import { AdminLoginForm } from "@/components/admin/AdminLoginForm";
 
 export const metadata: Metadata = {
-  title: "دخول الإدارة | مجلة مليار الرقمية",
+  title: "دخول الإدارة | مجلة مليبار الرقمية",
   robots: { index: false, follow: false },
 };
 

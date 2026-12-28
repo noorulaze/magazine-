@@ -4,7 +4,9 @@ import { UnsubscribeClient } from "@/components/UnsubscribeClient";
 
 export const metadata: Metadata = {
   title: "إلغاء الاشتراك",
-  description: "إلغاء الاشتراك من النشرة البريدية لموقع مجلة مليار الرقمية.",
+  description: "إلغاء الاشتراك من النشرة البريدية لموقع مجلة مليبار الرقمية.",
+  alternates: { canonical: "/unsubscribe" },
+  robots: { index: false, follow: false },
 };
 
 export default function UnsubscribePage() {

@@ -5,7 +5,10 @@ import { OFFICIAL_CONTACT_EMAIL } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "سياسة الخصوصية",
-  description: "سياسة الخصوصية الخاصة بموقع مجلة مليار الرقمية.",
+  description: "سياسة الخصوصية الخاصة بموقع مجلة مليبار الرقمية.",
+  alternates: {
+    canonical: "/privacy",
+  },
 };
 
 export default function PrivacyPage() {
@@ -18,7 +21,7 @@ export default function PrivacyPage() {
         </header>
         <div className="space-y-4 text-sm sm:text-base text-[#282421]/90 leading-[1.95] font-reading">
           <p>
-            تحترم مجلة مليار الرقمية خصوصية زوارها وقرائها، ولا تجمع بيانات شخصية دون موافقة صريحة من المستخدم.
+            تحترم مجلة مليبار الرقمية خصوصية زوارها وقرائها، ولا تجمع بيانات شخصية دون موافقة صريحة من المستخدم.
           </p>
           <p>
             يُستخدم تصفح الأرشيف والمكتبة لأغراض القراءة والبحث العلمي والثقافي دون تتبع إعلاني أو مشاركة لبيانات الزوار مع أطراف خارجية.

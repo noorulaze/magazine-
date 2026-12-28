@@ -39,7 +39,7 @@ export async function GET(req: Request) {
       status: 200,
       headers: {
         "Content-Type": "text/csv; charset=utf-8",
-        "Content-Disposition": 'attachment; filename="al-irshad-subscribers.csv"',
+        "Content-Disposition": 'attachment; filename="malabar-subscribers.csv"',
         "Cache-Control": "no-store",
       },
     });

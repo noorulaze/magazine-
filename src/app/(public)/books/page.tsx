@@ -7,7 +7,10 @@ import { getCachedBooksList } from "@/lib/public-cache";
 
 export const metadata: Metadata = {
   title: "المكتبة",
-  description: "مكتبة المؤلفات والإصدارات في مجلة مليار الرقمية.",
+  description: "مكتبة المؤلفات والإصدارات في مجلة مليبار الرقمية.",
+  alternates: {
+    canonical: "/books",
+  },
 };
 
 export default async function BooksPage() {

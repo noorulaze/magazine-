@@ -16,7 +16,11 @@ import {
   BotanicalCorner,
   ScrollReveal,
 } from "@/components/EditorialDecor";
-import { getCategoryLabel } from "@/lib/constants";
+import {
+  getCategoryLabel,
+  OFFICIAL_SITE_NAME,
+  OFFICIAL_SITE_URL,
+} from "@/lib/constants";
 import {
   getCachedBookBySlug,
   getCachedBookDetailData,
@@ -48,9 +52,27 @@ export async function generateMetadata({
   }
   const book = await getCachedBookBySlug(decoded);
   if (!book) return { title: "كتاب غير موجود" };
+  const canonicalPath = `/books/${encodeURIComponent(book.slug)}`;
+  const ogImg = book.coverImage.trim() || "/images/editorial/banner-books-bindery.jpg";
   return {
     title: book.title,
     description: book.shortDescription,
+    alternates: { canonical: canonicalPath },
+    openGraph: {
+      type: "book",
+      title: book.title,
+      description: book.shortDescription,
+      url: `${OFFICIAL_SITE_URL}${canonicalPath}`,
+      locale: "ar_AR",
+      siteName: OFFICIAL_SITE_NAME,
+      images: [{ url: ogImg, alt: book.title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: book.title,
+      description: book.shortDescription,
+      images: [ogImg],
+    },
   };
 }
 

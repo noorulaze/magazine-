@@ -149,7 +149,7 @@ function buildEmailHtml(params: {
   const safeTitle = escapeHtml(item.title);
   const safeDesc = escapeHtml(item.description);
   const safeCat = escapeHtml(categoryLabel);
-  const safeAuthor = escapeHtml(item.authorName || "مجلة مليار الرقمية");
+  const safeAuthor = escapeHtml(item.authorName || "مجلة مليبار الرقمية");
   const actionLabel =
     item.itemType === "book" ? "استعرض الكتاب في المكتبة" : "اقرأ المادة كاملة";
 
@@ -158,7 +158,7 @@ function buildEmailHtml(params: {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${safeTitle} — مجلة مليار الرقمية</title>
+  <title>${safeTitle} — مجلة مليبار الرقمية</title>
 </head>
 <body style="margin:0;padding:0;background-color:#FAF6EF;color:#282421;font-family:'Segoe UI',Tahoma,Arial,sans-serif;direction:rtl;">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#FAF6EF;padding:28px 14px;">
@@ -167,7 +167,7 @@ function buildEmailHtml(params: {
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background-color:#FFFDF9;border:1px solid #D5BE94;border-radius:16px;overflow:hidden;">
           <tr>
             <td style="background-color:#76232C;padding:24px 28px;border-bottom:3px solid #B89554;text-align:right;">
-              <div style="font-size:26px;font-weight:800;color:#FAF6EF;line-height:1.2;">مجلة مليار الرقمية</div>
+              <div style="font-size:26px;font-weight:800;color:#FAF6EF;line-height:1.2;">مجلة مليبار الرقمية</div>
               <div style="font-size:12px;color:#EFE2D1;margin-top:4px;">أرشيف رقمي للمعرفة والأدب والبحوث والإسهامات الفكرية</div>
             </td>
           </tr>
@@ -198,7 +198,7 @@ function buildEmailHtml(params: {
           </tr>
           <tr>
             <td style="background-color:#EFE2D1;padding:18px 28px;border-top:1px solid #D5BE94;text-align:right;font-size:12px;line-height:1.8;color:#5E5750;">
-              <div>تصلكم هذه الرسالة لاشتراككم في النشرة البريدية لموقع <strong>مجلة مليار الرقمية</strong>.</div>
+              <div>تصلكم هذه الرسالة لاشتراككم في النشرة البريدية لموقع <strong>مجلة مليبار الرقمية</strong>.</div>
               <div style="margin-top:6px;">
                 <a href="${escapeHtml(unsubscribeUrl)}" style="color:#76232C;font-weight:700;text-decoration:underline;">
                   إلغاء الاشتراك من النشرة البريدية
@@ -222,10 +222,10 @@ function buildEmailText(params: {
 }): string {
   const { item, itemUrl, unsubscribeUrl, categoryLabel } = params;
   return [
-    `مجلة مليار الرقمية — إصدار جديد (${categoryLabel})`,
+    `مجلة مليبار الرقمية — إصدار جديد (${categoryLabel})`,
     "",
     item.title,
-    `بقلم: ${item.authorName || "مجلة مليار الرقمية"}`,
+    `بقلم: ${item.authorName || "مجلة مليبار الرقمية"}`,
     "",
     item.description,
     "",
@@ -400,7 +400,7 @@ export async function notifyActiveSubscribersForItem(
             from: `"${OFFICIAL_SITE_NAME}" <${transport.user}>`,
             to: sub.email,
             replyTo: transport.replyTo,
-            subject: `إصدار جديد في مجلة مليار الرقمية: ${item.title}`,
+            subject: `إصدار جديد في مجلة مليبار الرقمية: ${item.title}`,
             html,
             text,
             headers: {
@@ -413,7 +413,7 @@ export async function notifyActiveSubscribersForItem(
           const res = await resendClient.emails.send({
             from: transport.from,
             to: [sub.email],
-            subject: `إصدار جديد في مجلة مليار الرقمية: ${item.title}`,
+            subject: `إصدار جديد في مجلة مليبار الرقمية: ${item.title}`,
             html,
             text,
             replyTo: transport.replyTo,

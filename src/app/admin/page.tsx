@@ -17,7 +17,7 @@ import { AdminDashboardClient } from "@/components/admin/AdminDashboardClient";
 import { PageSkeleton } from "@/components/PageSkeleton";
 
 export const metadata: Metadata = {
-  title: "لوحة الإدارة | مجلة مليار الرقمية",
+  title: "لوحة الإدارة | مجلة مليبار الرقمية",
   robots: { index: false, follow: false },
 };
 

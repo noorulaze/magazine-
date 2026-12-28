@@ -55,7 +55,7 @@ export function AdminLoginForm({
             <span className="w-9 h-9 rounded-lg bg-[#76232C]/10 border border-[#D5BE94] flex items-center justify-center text-[#76232C]">
               <BookOpen className="w-5 h-5" />
             </span>
-            <span>مجلة مليار الرقمية</span>
+            <span>مجلة مليبار الرقمية</span>
           </Link>
           <p className="text-sm text-[#77716A]">
             بوابة إدارة الأرشيف والمحتوى والنشرة البريدية

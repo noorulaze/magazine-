@@ -197,7 +197,7 @@ export function AdminDashboardClient({
   const [bookFull, setBookFull] = useState("");
   const [bookCover, setBookCover] = useState("");
   const [bookYear, setBookYear] = useState("١٤٤٧ هـ");
-  const [bookPublisher, setBookPublisher] = useState("مجلة مليار الرقمية");
+  const [bookPublisher, setBookPublisher] = useState("مجلة مليبار الرقمية");
   const [bookPages, setBookPages] = useState("");
   const [bookEdition, setBookEdition] = useState("الإصدار الأول");
   const [bookIsbn, setBookIsbn] = useState("");
@@ -464,12 +464,12 @@ export function AdminDashboardClient({
     setEditingBookPrevStatus(null);
     setEditingBookNotifiedAt(null);
     setBookTitle("");
-    setBookAuthor(profile.name || "هيئة تحرير مجلة مليار الرقمية");
+    setBookAuthor(profile.name || "هيئة تحرير مجلة مليبار الرقمية");
     setBookShort("");
     setBookFull("");
     setBookCover("");
     setBookYear("١٤٤٧ هـ");
-    setBookPublisher("مجلة مليار الرقمية");
+    setBookPublisher("مجلة مليبار الرقمية");
     setBookPages("");
     setBookEdition("الإصدار الأول");
     setBookIsbn("");
@@ -771,7 +771,7 @@ export function AdminDashboardClient({
               href="/"
               className="flex items-center gap-2 text-2xl font-extrabold text-[#76232C] font-reading"
             >
-              <span>مجلة مليار الرقمية</span>
+              <span>مجلة مليبار الرقمية</span>
             </Link>
             <span className="hidden sm:inline-block px-3 py-1 rounded-full border border-[#D5BE94] bg-[#EFE2D1]/70 text-xs font-bold text-[#244C3B]">
               لوحة إدارة الأرشيف الخاصة

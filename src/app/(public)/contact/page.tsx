@@ -12,7 +12,10 @@ import { getCachedScholarProfile } from "@/lib/public-cache";
 export const metadata: Metadata = {
   title: "تواصل معنا",
   description:
-    "تواصل مع هيئة تحرير مجلة مليار الرقمية للاستفسارات العلمية والأدبية والمراسلات الرسمية.",
+    "تواصل مع هيئة تحرير مجلة مليبار الرقمية للاستفسارات العلمية والأدبية والمراسلات الرسمية.",
+  alternates: {
+    canonical: "/contact",
+  },
 };
 
 export default async function ContactPage() {
@@ -52,7 +55,7 @@ export default async function ContactPage() {
             </div>
 
             <p className="text-sm sm:text-base text-[#282421]/90 leading-[1.9] font-reading">
-              يسعد فريق مجلة مليار الرقمية باستقبال استفسارات الباحثين والقراء،
+              يسعد فريق مجلة مليبار الرقمية باستقبال استفسارات الباحثين والقراء،
               والملاحظات التحريرية، ومقترحات النشر والتوثيق الأدبي والفكري.
             </p>
 
@@ -96,7 +99,7 @@ export default async function ContactPage() {
               إرسال رسالة أو استفسار
             </h2>
             <p className="text-xs text-[#77716A]">
-              تُحفظ رسالتك بأمان ليراجعها المشرف على تحرير مجلة مليار الرقمية.
+              تُحفظ رسالتك بأمان ليراجعها المشرف على تحرير مجلة مليبار الرقمية.
             </p>
           </div>
 

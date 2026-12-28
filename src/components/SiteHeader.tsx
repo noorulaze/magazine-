@@ -19,7 +19,7 @@ const NAV_LINKS = [
   { href: "/", label: "الرئيسية" },
   { href: "/archive", label: "الأرشيف" },
   { href: "/books", label: "المكتبة" },
-  { href: "/about", label: "عن مجلة مليار الرقمية" },
+  { href: "/about", label: "عن مجلة مليبار الرقمية" },
 ] as const;
 
 function isRouteActive(pathname: string, href: string) {
@@ -320,7 +320,7 @@ export function SiteHeader() {
                 <BookOpen className="w-4 h-4" />
               </span>
               <span className="text-base sm:text-lg lg:text-xl font-extrabold tracking-tight text-[#76232C] font-reading whitespace-nowrap">
-                مجلة مليار الرقمية
+                مجلة مليبار الرقمية
               </span>
             </Link>
           </div>
@@ -381,8 +381,8 @@ export function SiteHeader() {
                   searchOpen ? "text-[#FAF6EF]" : "text-[#76232C]"
                 }`}
               />
-              <span className="md:hidden">بحث</span>
-              <span className="hidden md:inline text-[#77716A]">
+              <span className="lg:hidden">بحث</span>
+              <span className="hidden lg:inline text-[#77716A]">
                 {searchOpen ? "إغلاق البحث" : "ابحث في الأرشيف..."}
               </span>
             </button>
@@ -518,10 +518,15 @@ export function SiteHeader() {
                       <FileText className="w-4 h-4 text-[#76232C] mt-1 shrink-0" />
                       <div className="min-w-0">
                         <span className="text-[11px] font-bold text-[#244C3B]">
-                          {getCategoryLabel(pub.category)} •{" "}
-                          <span className="font-normal text-[#77716A]">
-                            {formatArabicDate(pub.publishedAt)}
-                          </span>
+                          {getCategoryLabel(pub.category)}
+                          {pub.publishedAt.trim() ? (
+                            <>
+                              {" • "}
+                              <span className="font-normal text-[#77716A]">
+                                {formatArabicDate(pub.publishedAt)}
+                              </span>
+                            </>
+                          ) : null}
                         </span>
                         <h4 className="text-sm font-bold text-[#282421] line-clamp-1">
                           {pub.title}

@@ -4,7 +4,11 @@ import React from "react";
 import Link from "next/link";
 import { ArrowUp, Mail } from "lucide-react";
 import { resolvePublicContactEmail } from "@/lib/constants";
-import type { ScholarProfile } from "@/lib/types";
+
+export interface FooterBrandInfo {
+  tagline: string;
+  contactEmail: string;
+}
 
 const FOOTER_LINK_CLASS =
   "inline-flex w-full items-center min-h-[30px] py-0.5 lg:inline lg:w-auto lg:min-h-0 lg:py-0 hover:text-[#B89554] transition-colors duration-150";
@@ -13,8 +17,8 @@ const NAV_LINKS = [
   { href: "/", label: "الرئيسية" },
   { href: "/archive", label: "الأرشيف" },
   { href: "/books", label: "المكتبة" },
-  { href: "/about", label: "عن مجلة مليار الرقمية" },
-  { href: "/subscribe", label: "اشترك في مجلة مليار الرقمية" },
+  { href: "/about", label: "عن مجلة مليبار الرقمية" },
+  { href: "/subscribe", label: "اشترك في مجلة مليبار الرقمية" },
 ] as const;
 
 const ARCHIVE_LINKS = [
@@ -31,8 +35,8 @@ const LEGAL_LINKS = [
   { href: "/terms", label: "شروط الاستخدام" },
 ] as const;
 
-export function SiteFooter({ profile }: { profile: ScholarProfile }) {
-  const contactEmail = resolvePublicContactEmail(profile.contactEmail);
+export function SiteFooter({ info }: { info: FooterBrandInfo }) {
+  const contactEmail = resolvePublicContactEmail(info.contactEmail);
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -57,11 +61,11 @@ export function SiteFooter({ profile }: { profile: ScholarProfile }) {
               href="/"
               className="inline-flex items-center gap-2.5 text-2xl lg:text-3xl font-extrabold text-[#FAF6EF] font-reading hover:text-[#EFE2D1] transition-colors duration-150"
             >
-              <span>مجلة مليار الرقمية</span>
+              <span>مجلة مليبار الرقمية</span>
               <span className="w-2 h-2 rounded-full bg-[#B89554] shrink-0" />
             </Link>
             <p className="text-sm text-[#FAF6EF]/80 leading-relaxed max-w-sm">
-              {profile.tagline}
+              {info.tagline}
             </p>
             <a
               href={`mailto:${contactEmail}`}
@@ -117,7 +121,7 @@ export function SiteFooter({ profile }: { profile: ScholarProfile }) {
         </div>
 
         <div className="pt-3 lg:pt-4 flex items-center justify-between gap-4 text-xs text-[#FAF6EF]/75">
-          <p>© ٢٠٢٦ مجلة مليار الرقمية. جميع الحقوق محفوظة.</p>
+          <p>© ٢٠٢٦ مجلة مليبار الرقمية. جميع الحقوق محفوظة.</p>
           <button
             type="button"
             onClick={scrollToTop}

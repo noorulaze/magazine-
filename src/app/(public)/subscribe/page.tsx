@@ -4,9 +4,12 @@ import { CATEGORIES } from "@/lib/constants";
 import { SubscribeForm } from "@/components/SubscribeForm";
 
 export const metadata: Metadata = {
-  title: "اشترك في مجلة مليار الرقمية",
+  title: "اشترك في النشرة البريدية",
   description:
-    "تابع جديد مجلة مليار الرقمية من المراجعات والمقالات والقصائد والقصص والآراء والإصدارات الجديدة.",
+    "تابع جديد مجلة مليبار الرقمية من المراجعات والمقالات والقصائد والقصص والآراء والإصدارات الجديدة.",
+  alternates: {
+    canonical: "/subscribe",
+  },
 };
 
 export default function SubscribePage() {
@@ -32,7 +35,7 @@ export default function SubscribePage() {
                 id="subscribe-heading"
                 className="text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-[#76232C] leading-[1.32] font-reading"
               >
-                اشترك في مجلة مليار الرقمية
+                اشترك في مجلة مليبار الرقمية
               </h1>
               <div
                 aria-hidden="true"
@@ -41,7 +44,7 @@ export default function SubscribePage() {
             </div>
 
             <p className="text-sm sm:text-base text-[#282421]/90 leading-[1.9] font-reading">
-              تابع جديد مجلة مليار الرقمية، وكن أول من يطّلع على أحدث المقالات والقصائد
+              تابع جديد مجلة مليبار الرقمية، وكن أول من يطّلع على أحدث المقالات والقصائد
               والمراجعات والقصص والآراء والإصدارات الجديدة فور نشرها في الأرشيف.
             </p>
 
@@ -62,10 +65,15 @@ export default function SubscribePage() {
             </div>
           </div>
 
-          <p className="pt-4 border-t border-[#D5BE94]/70 text-xs sm:text-sm text-[#5E5750] leading-relaxed font-reading">
-            نرسل إليك تحديثات مختارة عند نشر محتوى جديد، دون رسائل غير ضرورية.
-            ويمكنك إلغاء الاشتراك في أي وقت.
-          </p>
+          <div className="pt-4 border-t border-[#D5BE94]/70 space-y-2 text-xs sm:text-sm text-[#5E5750] leading-relaxed font-reading">
+            <p>
+              يُحفظ بريدك الإلكتروني بأمان لإشعارك عند نشر محتوى جديد دون رسائل غير ضرورية،
+              ويمكنك إلغاء الاشتراك في أي وقت.
+            </p>
+            <p className="text-[11px] sm:text-xs text-[#76523B]">
+              ملاحظة: خدمة إرسال الإشعارات البريدية التلقائية متوقفة مؤقتاً حالياً لحين اكتمال تهيئة خادم البريد، بينما تُحفظ طلبات الاشتراك الجديدة بأمان في قاعدة البيانات.
+            </p>
+          </div>
         </section>
 
         {/* Desktop/Tablet RIGHT SIDE (md:order-1 in RTL) | Mobile BOTTOM (order-2): Subscription Form */}

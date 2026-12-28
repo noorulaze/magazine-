@@ -68,8 +68,8 @@ function buildSafeContentDisposition(slug: string): string {
   const safeAscii = slug
     .replace(/[^a-zA-Z0-9_-]+/g, "-")
     .replace(/^-+|-+$/g, "");
-  const asciiFilename = `al-irshad-${safeAscii || "article"}.pdf`;
-  const utf8Filename = `al-irshad-${slug}.pdf`;
+  const asciiFilename = `malabar-${safeAscii || "article"}.pdf`;
+  const utf8Filename = `malabar-${slug}.pdf`;
   return `attachment; filename="${asciiFilename}"; filename*=UTF-8''${encodeURIComponent(utf8Filename)}`;
 }
 

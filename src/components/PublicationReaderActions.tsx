@@ -67,7 +67,7 @@ export function PublicationReaderActions({
       const blobUrl = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = blobUrl;
-      a.download = `al-irshad-${article.slug}.pdf`;
+      a.download = `malabar-${article.slug}.pdf`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -82,13 +82,18 @@ export function PublicationReaderActions({
   return (
     <>
       <div className="space-y-2.5 pt-1">
-        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+        <div
+          role="group"
+          aria-label="خيارات القراءة والتحميل"
+          className="flex flex-wrap items-center gap-3"
+        >
           <button
             type="button"
             onClick={() => setReaderOpen(true)}
+            aria-label="فتح المادة في قارئ الكتب التفاعلي"
             className="min-h-[44px] px-5 py-2.5 rounded-full bg-[#76232C] text-[#FAF6EF] text-xs sm:text-sm font-bold hover:bg-[#5C1820] active:scale-[0.99] transition-[transform,background-color] duration-150 inline-flex items-center gap-2 shadow-xs"
           >
-            <BookOpen className="w-4 h-4 text-[#EFE2D1]" />
+            <BookOpen className="w-4 h-4 text-[#EFE2D1]" aria-hidden="true" />
             <span>اقرأ ككتاب</span>
           </button>
 
@@ -96,12 +101,13 @@ export function PublicationReaderActions({
             type="button"
             onClick={handleDownloadPdf}
             disabled={isDownloadingPdf}
+            aria-label="تحميل المادة بصيغة PDF"
             className="min-h-[44px] px-5 py-2.5 rounded-full border border-[#244C3B]/45 bg-[#FFFDF9] text-[#244C3B] text-xs sm:text-sm font-bold hover:bg-[#244C3B] hover:text-[#FAF6EF] hover:border-[#244C3B] disabled:opacity-65 transition-colors duration-150 inline-flex items-center gap-2 shadow-xs"
           >
             {isDownloadingPdf ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
             ) : (
-              <FileDown className="w-4 h-4" />
+              <FileDown className="w-4 h-4" aria-hidden="true" />
             )}
             <span>{isDownloadingPdf ? "جاري تجهيز PDF..." : "تحميل PDF"}</span>
           </button>

@@ -69,7 +69,7 @@ export class PersistenceUnavailableError extends Error {
 export function assertDatabaseReadable(): void {
   if (isVercelWithoutPersistentDb() && !isPreviewReadOnlyDemoMode()) {
     throw new PersistenceUnavailableError(
-      "تعذر الاتصال بقاعدة بيانات مجلة مليار الرقمية في بيئة الإنتاج (DATABASE_URL غير مهيأ)."
+      "تعذر الاتصال بقاعدة بيانات مجلة مليبار الرقمية في بيئة الإنتاج (DATABASE_URL غير مهيأ)."
     );
   }
 }

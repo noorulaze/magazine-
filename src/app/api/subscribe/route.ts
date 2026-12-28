@@ -23,7 +23,15 @@ export async function POST(req: Request) {
   }
 
   try {
-    const body = await req.json();
+    let body: Record<string, unknown>;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json(
+        { error: "صيغة الطلب غير صالحة." },
+        { status: 400 }
+      );
+    }
     const rawEmail = String(body?.email ?? "");
 
     // Discreet admin shortcut: never stores in subscribers, never authenticates automatically
@@ -69,7 +77,7 @@ export async function POST(req: Request) {
       if (existing.status === "active") {
         return NextResponse.json(
           {
-            error: "هذا البريد الإلكتروني مشترك بالفعل في نشرة مجلة مليار الرقمية البريدية.",
+            error: "هذا البريد الإلكتروني مشترك بالفعل في نشرة مجلة مليبار الرقمية البريدية.",
             alreadySubscribed: true,
           },
           { status: 409 }
@@ -91,7 +99,7 @@ export async function POST(req: Request) {
 
       return NextResponse.json({
         ok: true,
-        message: "تمت إعادة تفعيل اشتراكك في نشرة مجلة مليار الرقمية البريدية بنجاح.",
+        message: "تمت إعادة تفعيل اشتراكك في نشرة مجلة مليبار الرقمية البريدية بنجاح.",
       });
     }
 
@@ -106,7 +114,7 @@ export async function POST(req: Request) {
     return NextResponse.json(
       {
         ok: true,
-        message: "تم تسجيل اشتراكك في نشرة مجلة مليار الرقمية البريدية بنجاح.",
+        message: "تم تسجيل اشتراكك في نشرة مجلة مليبار الرقمية البريدية بنجاح.",
       },
       { status: 201 }
     );

@@ -8,5 +8,14 @@ export default async function PublicLayout({
   children: React.ReactNode;
 }) {
   const profile = await getCachedScholarProfile();
-  return <PublicShell profile={profile}>{children}</PublicShell>;
+  return (
+    <PublicShell
+      footerInfo={{
+        tagline: profile.tagline,
+        contactEmail: profile.contactEmail,
+      }}
+    >
+      {children}
+    </PublicShell>
+  );
 }

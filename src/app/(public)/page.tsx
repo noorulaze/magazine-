@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import type { Metadata } from "next";
 import { ArrowLeft, BookOpen, Library } from "lucide-react";
 import { ArticleCard } from "@/components/ArticleCard";
 import { FeaturedCarousel } from "@/components/FeaturedCarousel";
@@ -10,8 +11,19 @@ import {
   EditorialDivider,
   ScrollReveal,
 } from "@/components/EditorialDecor";
-import { CATEGORIES } from "@/lib/constants";
+import {
+  CATEGORIES,
+  OFFICIAL_CONTACT_EMAIL,
+  OFFICIAL_SITE_NAME,
+  OFFICIAL_SITE_URL,
+} from "@/lib/constants";
 import { getCachedHomeData } from "@/lib/public-cache";
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "/",
+  },
+};
 
 const CATEGORY_DOT_COLORS: Record<string, string> = {
   reviews: "bg-[#244C3B]",
@@ -26,20 +38,43 @@ export default async function HomePage() {
 
   const carouselIds = new Set(featuredItems.slice(0, 4).map((p) => p.id));
   const nonCarouselPubs = latestItems.filter((p) => !carouselIds.has(p.id));
-  const latestPool =
-    nonCarouselPubs.length >= 4
-      ? nonCarouselPubs
-      : [...nonCarouselPubs, ...latestItems.filter((p) => carouselIds.has(p.id))].slice(
-          0,
-          4
-        );
+  const latestPool = nonCarouselPubs.slice(0, 4);
   const latestLead = latestPool[0];
   const latestWide = latestPool[1];
   const latestPair = latestPool.slice(2, 4);
   const selectedBooks = booksList.slice(0, 4);
 
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        name: OFFICIAL_SITE_NAME,
+        url: OFFICIAL_SITE_URL,
+        email: OFFICIAL_CONTACT_EMAIL,
+      },
+      {
+        "@type": "WebSite",
+        name: OFFICIAL_SITE_NAME,
+        url: OFFICIAL_SITE_URL,
+        inLanguage: "ar",
+        potentialAction: {
+          "@type": "SearchAction",
+          target: `${OFFICIAL_SITE_URL}/archive?q={search_term_string}`,
+          "query-input": "required name=search_term_string",
+        },
+      },
+    ],
+  };
+
   return (
       <div className="space-y-10 sm:space-y-12 lg:space-y-14">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+          }}
+        />
         {/* 1. Seamless Blended Atmospheric Editorial Hero */}
         <section className="relative overflow-hidden rounded-2xl border border-[#D5BE94] bg-[#FAF6EF] shadow-[0_14px_40px_rgba(40,36,33,0.07)] animate-editorial">
           {/* Full-height Right-to-Left Parchment & Manuscript Artwork Blend */}
@@ -51,7 +86,7 @@ export default async function HomePage() {
             >
               <EditorialImage
                 src="/images/editorial/hero-al-irshad-desk.jpg"
-                alt="محبرة نحاسية وأقلام قصب ومجلدات علمية وتراثية فوق المكتب التحريري لموقع مجلة مليار الرقمية"
+                alt="محبرة نحاسية وأقلام قصب ومجلدات علمية وتراثية فوق المكتب التحريري لموقع مجلة مليبار الرقمية"
                 mode="fill"
                 objectPosition="object-center"
                 priority
@@ -76,7 +111,7 @@ export default async function HomePage() {
                 <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-[#D5BE94] bg-[#FFFDF9]/95 shadow-xs">
                   <span className="w-2 h-2 rounded-full bg-[#76232C]" />
                   <span className="text-xs sm:text-sm font-extrabold text-[#76232C]">
-                    مجلة مليار الرقمية
+                    مجلة مليبار الرقمية
                   </span>
                   <span className="text-[#D5BE94]" aria-hidden="true">
                     |
@@ -164,7 +199,8 @@ export default async function HomePage() {
           </section>
         </ScrollReveal>
 
-        {/* 3. Asymmetric Editorial Magazine Spread — Latest Writings */}
+        {/* 3. Asymmetric Editorial Magazine Spread — Latest Writings (no duplicates of featured carousel) */}
+        {latestPool.length > 0 && (
         <ScrollReveal delayMs={80}>
           <section className="space-y-6">
             <div className="flex flex-wrap items-end justify-between gap-4 pb-3 border-b border-[#D5BE94]/80">
@@ -188,7 +224,7 @@ export default async function HomePage() {
               </Link>
             </div>
 
-            {latestLead && latestWide && (
+            {latestPool.length >= 4 && latestLead && latestWide ? (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
                 {/* Right Column (Start in RTL): Tall Forest-Accented Lead Feature */}
                 <div className="lg:col-span-5 flex">
@@ -209,9 +245,28 @@ export default async function HomePage() {
                   </div>
                 </div>
               </div>
+            ) : (
+              <div
+                className={`grid grid-cols-1 gap-6 items-stretch ${
+                  latestPool.length === 1
+                    ? "max-w-3xl"
+                    : latestPool.length === 2
+                      ? "md:grid-cols-2"
+                      : "md:grid-cols-3"
+                }`}
+              >
+                {latestPool.map((item) => (
+                  <ArticleCard
+                    key={item.id}
+                    item={item}
+                    variant={latestPool.length === 1 ? "horizontal" : "default"}
+                  />
+                ))}
+              </div>
             )}
           </section>
         </ScrollReveal>
+        )}
 
         {/* 4. Curated Hardcover Digital Library Cabinet */}
         <ScrollReveal delayMs={100}>
