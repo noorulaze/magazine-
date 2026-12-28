@@ -190,10 +190,7 @@ async function ArticleContent({
               </p>
             )}
 
-            <PublicationReaderActions
-              article={article}
-              safeContentHtml={safeContentHtml}
-            />
+            <PublicationReaderActions article={article} />
 
             {Boolean(article.coverImage.trim()) && (
               <div className="overflow-hidden rounded-xl border border-[#E3D8C9] aspect-[16/9] bg-[#FAF6EF]">

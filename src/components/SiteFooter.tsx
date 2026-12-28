@@ -121,7 +121,20 @@ export function SiteFooter({ info }: { info: FooterBrandInfo }) {
         </div>
 
         <div className="pt-3 lg:pt-4 flex items-center justify-between gap-4 text-xs text-[#FAF6EF]/75">
-          <p>© ٢٠٢٦ مجلة مليبار الرقمية. جميع الحقوق محفوظة.</p>
+          <div className="space-y-1">
+            <p>© ٢٠٢٦ مجلة مليبار الرقمية. جميع الحقوق محفوظة.</p>
+            <p className="text-[11px] text-[#FAF6EF]/65">
+              تصميم وتطوير:{" "}
+              <a
+                href="https://creaftiq.vercel.app/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#DFC79A] hover:text-[#B89554] underline-offset-4 hover:underline transition-colors duration-150 focus-visible:outline-none focus-visible:underline"
+              >
+                فريق كريافتِق
+              </a>
+            </p>
+          </div>
           <button
             type="button"
             onClick={scrollToTop}
