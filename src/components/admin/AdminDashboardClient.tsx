@@ -952,7 +952,7 @@ export function AdminDashboardClient({
                 {!infra.emailProviderConfigured && (
                   <p>
                     <strong className="text-[#244C3B]">حالة البريد الصادر:</strong>{" "}
-                    الإرسال التلقائي معطّل بأمان حالياً لحين ضبط <code>EMAIL_ENABLED=true</code> وبيانات <code>GMAIL_SMTP_USER</code> / <code>GMAIL_APP_PASSWORD</code> على الخادم.
+                    الإرسال التلقائي معطّل بأمان حالياً لحين ضبط <code>EMAIL_ENABLED=true</code> و<code>EMAIL_PROVIDER=resend</code> و<code>RESEND_API_KEY</code> و<code>EMAIL_FROM</code> على الخادم.
                   </p>
                 )}
               </div>

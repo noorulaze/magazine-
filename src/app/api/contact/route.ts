@@ -6,6 +6,7 @@ import {
   recordAuditLog,
 } from "@/lib/db";
 import { OFFICIAL_CONTACT_EMAIL } from "@/lib/constants";
+import { sendAdminContactNotificationEmail } from "@/lib/email";
 import { ContactTableNotReadyError, insertContactMessage } from "@/lib/queries";
 import {
   getClientIp,
@@ -104,6 +105,15 @@ export async function POST(req: Request) {
       metadata: { hasSubject: Boolean(subject) },
       ipAddress: ip,
     });
+
+    await sendAdminContactNotificationEmail({
+      messageId,
+      senderName,
+      senderEmail,
+      subject,
+      message,
+      requestOrigin: req.headers.get("origin") || undefined,
+    }).catch(() => {});
 
     return NextResponse.json(
       {

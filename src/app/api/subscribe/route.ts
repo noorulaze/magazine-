@@ -9,6 +9,7 @@ import {
   PersistenceUnavailableError,
 } from "@/lib/db";
 import { ensureSeeded } from "@/lib/seed";
+import { sendSubscriptionConfirmationEmail } from "@/lib/email";
 import {
   getClientIp,
   isAdminShortcutInput,
@@ -97,8 +98,16 @@ export async function POST(req: Request) {
         [token, now, now, Number(existing.id)]
       );
 
+      const confirmation = await sendSubscriptionConfirmationEmail({
+        email,
+        unsubscribeToken: token,
+        requestOrigin: req.headers.get("origin") || undefined,
+        isReactivation: true,
+      }).catch(() => ({ status: "failed" as const }));
+
       return NextResponse.json({
         ok: true,
+        confirmationEmailSent: confirmation.status === "sent",
         message: "تمت إعادة تفعيل اشتراكك في نشرة مجلة مليبار الرقمية البريدية بنجاح.",
       });
     }
@@ -111,9 +120,17 @@ export async function POST(req: Request) {
       [email, unsubscribeToken, now, now, now]
     );
 
+    const confirmation = await sendSubscriptionConfirmationEmail({
+      email,
+      unsubscribeToken,
+      requestOrigin: req.headers.get("origin") || undefined,
+      isReactivation: false,
+    }).catch(() => ({ status: "failed" as const }));
+
     return NextResponse.json(
       {
         ok: true,
+        confirmationEmailSent: confirmation.status === "sent",
         message: "تم تسجيل اشتراكك في نشرة مجلة مليبار الرقمية البريدية بنجاح.",
       },
       { status: 201 }
